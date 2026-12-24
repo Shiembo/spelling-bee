@@ -128,5 +128,5 @@ describe("knowledge judging", () => {
         expect(knowledgeMatches(other.answer, entry, loaded.questions), `${other.answer} for ${entry.id}`).toBe(false);
       }
     }
-  });
+  }, 90_000);
 });

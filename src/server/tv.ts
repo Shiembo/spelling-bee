@@ -82,7 +82,7 @@ export function tvRoundMessage(
       game: "knowledge",
       answered: active.filter((player) => player.submitted).length,
       answering: active.length,
-    };
+    } as ServerMessage;
   }
   if (isMathsRoom(room)) {
     if (!room.currentMaths || room.playAt == null || room.answerOpensAt == null || room.answerClosesAt == null) return null;

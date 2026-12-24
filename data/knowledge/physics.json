@@ -1,0 +1,1174 @@
+[
+  {
+    "id": "physics-001",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What force pulls objects towards the Earth?",
+    "answer": "gravity",
+    "accept": [
+      "gravitation",
+      "gravitational force"
+    ],
+    "strict": false,
+    "fact": "Gravity also keeps the Moon in orbit around the Earth.",
+    "source": "https://en.wikipedia.org/wiki/Gravity"
+  },
+  {
+    "id": "physics-002",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the SI unit of force?",
+    "answer": "newton",
+    "accept": [
+      "N"
+    ],
+    "strict": true,
+    "fact": "The newton is named after Isaac Newton.",
+    "source": "https://en.wikipedia.org/wiki/Newton_(unit)"
+  },
+  {
+    "id": "physics-003",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the SI unit of energy?",
+    "answer": "joule",
+    "accept": [
+      "J"
+    ],
+    "strict": true,
+    "fact": "The joule is named after James Prescott Joule.",
+    "source": "https://en.wikipedia.org/wiki/Joule"
+  },
+  {
+    "id": "physics-004",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the SI unit of power?",
+    "answer": "watt",
+    "accept": [
+      "W"
+    ],
+    "strict": true,
+    "fact": "One watt is one joule of energy transferred each second.",
+    "source": "https://en.wikipedia.org/wiki/Watt"
+  },
+  {
+    "id": "physics-005",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the SI unit of electric current?",
+    "answer": "ampere",
+    "accept": [
+      "amp",
+      "A"
+    ],
+    "strict": true,
+    "fact": "The ampere is named after Andre-Marie Ampere.",
+    "source": "https://en.wikipedia.org/wiki/Ampere"
+  },
+  {
+    "id": "physics-006",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is a push or a pull called in science?",
+    "answer": "force",
+    "accept": [
+      "forces"
+    ],
+    "strict": false,
+    "fact": "Forces can change an object's speed, direction or shape.",
+    "source": "https://en.wikipedia.org/wiki/Force"
+  },
+  {
+    "id": "physics-007",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the bouncing back of light from a surface called?",
+    "answer": "reflection",
+    "accept": [],
+    "strict": false,
+    "fact": "A mirror reflects light in a regular way so you can see a clear image.",
+    "source": "https://en.wikipedia.org/wiki/Reflection_(physics)"
+  },
+  {
+    "id": "physics-008",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the bending of light as it passes into a new material called?",
+    "answer": "refraction",
+    "accept": [],
+    "strict": false,
+    "fact": "A straw looks bent in a glass of water because of refraction.",
+    "source": "https://en.wikipedia.org/wiki/Refraction"
+  },
+  {
+    "id": "physics-009",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What instrument is used to measure temperature?",
+    "answer": "thermometer",
+    "accept": [],
+    "strict": false,
+    "fact": "Many thermometers use the expansion of a liquid such as alcohol.",
+    "source": "https://en.wikipedia.org/wiki/Thermometer"
+  },
+  {
+    "id": "physics-010",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the SI unit of length?",
+    "answer": "metre",
+    "accept": [
+      "meter",
+      "m"
+    ],
+    "strict": true,
+    "fact": "The metre is defined using the speed of light in a vacuum.",
+    "source": "https://en.wikipedia.org/wiki/Metre"
+  },
+  {
+    "id": "physics-011",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the SI unit of mass?",
+    "answer": "kilogram",
+    "accept": [
+      "kg"
+    ],
+    "strict": true,
+    "fact": "The kilogram is defined using the Planck constant.",
+    "source": "https://en.wikipedia.org/wiki/Kilogram"
+  },
+  {
+    "id": "physics-012",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the SI unit of time?",
+    "answer": "second",
+    "accept": [
+      "s"
+    ],
+    "strict": true,
+    "fact": "The second is defined using the radiation of caesium-133 atoms.",
+    "source": "https://en.wikipedia.org/wiki/Second"
+  },
+  {
+    "id": "physics-013",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What causes sound?",
+    "answer": "vibrations",
+    "accept": [
+      "vibration",
+      "vibrating objects"
+    ],
+    "strict": false,
+    "fact": "Sound travels as a wave through solids, liquids and gases.",
+    "source": "https://en.wikipedia.org/wiki/Sound"
+  },
+  {
+    "id": "physics-014",
+    "subject": "physics",
+    "level": "easy",
+    "question": "Which colour of light is made by mixing red light and green light?",
+    "answer": "yellow",
+    "accept": [],
+    "strict": false,
+    "fact": "Red, green and blue are the primary colours of light.",
+    "source": "https://en.wikipedia.org/wiki/Additive_color"
+  },
+  {
+    "id": "physics-015",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is a material that lets electricity flow through it easily called?",
+    "answer": "conductor",
+    "accept": [
+      "electrical conductor",
+      "conductors"
+    ],
+    "strict": false,
+    "fact": "Metals such as copper are good electrical conductors.",
+    "source": "https://en.wikipedia.org/wiki/Electrical_conductor"
+  },
+  {
+    "id": "physics-016",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is a material that does not let electricity flow through it easily called?",
+    "answer": "insulator",
+    "accept": [
+      "electrical insulator",
+      "insulators"
+    ],
+    "strict": false,
+    "fact": "Plastic and rubber are common electrical insulators.",
+    "source": "https://en.wikipedia.org/wiki/Insulator_(electricity)"
+  },
+  {
+    "id": "physics-017",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What type of energy does a moving object have?",
+    "answer": "kinetic energy",
+    "accept": [
+      "kinetic",
+      "movement energy"
+    ],
+    "strict": false,
+    "fact": "Kinetic energy increases when an object moves faster.",
+    "source": "https://en.wikipedia.org/wiki/Kinetic_energy"
+  },
+  {
+    "id": "physics-018",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What simple machine is a sloping surface used to raise loads?",
+    "answer": "inclined plane",
+    "accept": [
+      "ramp",
+      "slope"
+    ],
+    "strict": false,
+    "fact": "An inclined plane lets you raise a load with a smaller force over a longer distance.",
+    "source": "https://en.wikipedia.org/wiki/Inclined_plane"
+  },
+  {
+    "id": "physics-019",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the SI unit of frequency?",
+    "answer": "hertz",
+    "accept": [
+      "Hz"
+    ],
+    "strict": true,
+    "fact": "One hertz means one cycle per second.",
+    "source": "https://en.wikipedia.org/wiki/Hertz"
+  },
+  {
+    "id": "physics-020",
+    "subject": "physics",
+    "level": "easy",
+    "question": "Which pole of a freely hanging magnet points towards the north?",
+    "answer": "north pole",
+    "accept": [
+      "north-seeking pole",
+      "N pole"
+    ],
+    "strict": false,
+    "fact": "The north pole of a magnet is attracted to Earth's magnetic south pole.",
+    "source": "https://en.wikipedia.org/wiki/Magnet"
+  },
+  {
+    "id": "physics-021",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the change of state from liquid to gas called?",
+    "answer": "vaporisation",
+    "accept": [
+      "vaporization",
+      "evaporation",
+      "boiling"
+    ],
+    "strict": false,
+    "fact": "Boiling is rapid vaporisation that happens throughout a liquid at its boiling point.",
+    "source": "https://en.wikipedia.org/wiki/Vaporization"
+  },
+  {
+    "id": "physics-022",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the transfer of heat through a solid called?",
+    "answer": "conduction",
+    "accept": [
+      "thermal conduction",
+      "heat conduction"
+    ],
+    "strict": false,
+    "fact": "Metals are usually good conductors of heat.",
+    "source": "https://en.wikipedia.org/wiki/Thermal_conduction"
+  },
+  {
+    "id": "physics-023",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is heat transfer by the movement of a liquid or gas called?",
+    "answer": "convection",
+    "accept": [],
+    "strict": false,
+    "fact": "Warm air rising and cool air sinking is an example of convection.",
+    "source": "https://en.wikipedia.org/wiki/Convection"
+  },
+  {
+    "id": "physics-024",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is heat transfer by electromagnetic waves called?",
+    "answer": "radiation",
+    "accept": [
+      "thermal radiation",
+      "infrared radiation"
+    ],
+    "strict": false,
+    "fact": "Radiation can transfer heat through the vacuum of space.",
+    "source": "https://en.wikipedia.org/wiki/Thermal_radiation"
+  },
+  {
+    "id": "physics-025",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the SI unit of electric potential difference?",
+    "answer": "volt",
+    "accept": [
+      "V"
+    ],
+    "strict": true,
+    "fact": "The volt is named after Alessandro Volta.",
+    "source": "https://en.wikipedia.org/wiki/Volt"
+  },
+  {
+    "id": "physics-026",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What natural satellite orbits the Earth?",
+    "answer": "Moon",
+    "accept": [
+      "Luna"
+    ],
+    "strict": false,
+    "fact": "The Moon's gravity is the main cause of ocean tides on Earth.",
+    "source": "https://en.wikipedia.org/wiki/Moon"
+  },
+  {
+    "id": "physics-027",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the star at the centre of our Solar System?",
+    "answer": "Sun",
+    "accept": [
+      "Sol"
+    ],
+    "strict": false,
+    "fact": "The Sun is a star made mostly of hydrogen and helium.",
+    "source": "https://en.wikipedia.org/wiki/Sun"
+  },
+  {
+    "id": "physics-028",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the name of our galaxy?",
+    "answer": "Milky Way",
+    "accept": [
+      "Milky Way galaxy"
+    ],
+    "strict": false,
+    "fact": "The Milky Way is a barred spiral galaxy.",
+    "source": "https://en.wikipedia.org/wiki/Milky_Way"
+  },
+  {
+    "id": "physics-029",
+    "subject": "physics",
+    "level": "easy",
+    "question": "Can sound travel through a vacuum?",
+    "answer": "no",
+    "accept": [],
+    "strict": true,
+    "fact": "Sound needs a material medium, so it cannot travel through empty space.",
+    "source": "https://en.wikipedia.org/wiki/Sound"
+  },
+  {
+    "id": "physics-030",
+    "subject": "physics",
+    "level": "easy",
+    "question": "What is the SI unit of electrical resistance?",
+    "answer": "ohm",
+    "accept": [
+      "Ω"
+    ],
+    "strict": true,
+    "fact": "The ohm is named after Georg Ohm.",
+    "source": "https://en.wikipedia.org/wiki/Ohm"
+  },
+  {
+    "id": "physics-031",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What is the rate of change of velocity called?",
+    "answer": "acceleration",
+    "accept": [],
+    "strict": false,
+    "fact": "Acceleration can mean speeding up, slowing down or changing direction.",
+    "source": "https://en.wikipedia.org/wiki/Acceleration"
+  },
+  {
+    "id": "physics-032",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What is mass multiplied by velocity called?",
+    "answer": "momentum",
+    "accept": [],
+    "strict": false,
+    "fact": "Momentum is conserved in a closed system when no external force acts.",
+    "source": "https://en.wikipedia.org/wiki/Momentum"
+  },
+  {
+    "id": "physics-033",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What is mass divided by volume called?",
+    "answer": "density",
+    "accept": [],
+    "strict": false,
+    "fact": "An object floats in water if its density is less than the density of water.",
+    "source": "https://en.wikipedia.org/wiki/Density"
+  },
+  {
+    "id": "physics-034",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What is the SI unit of pressure?",
+    "answer": "pascal",
+    "accept": [
+      "Pa"
+    ],
+    "strict": true,
+    "fact": "One pascal is one newton per square metre.",
+    "source": "https://en.wikipedia.org/wiki/Pascal_(unit)"
+  },
+  {
+    "id": "physics-035",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What is the turning effect of a force called?",
+    "answer": "moment",
+    "accept": [
+      "torque",
+      "moment of a force"
+    ],
+    "strict": false,
+    "fact": "The moment of a force is force multiplied by the perpendicular distance from the pivot.",
+    "source": "https://en.wikipedia.org/wiki/Moment_(physics)"
+  },
+  {
+    "id": "physics-036",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What type of wave is a sound wave?",
+    "answer": "longitudinal",
+    "accept": [
+      "longitudinal wave"
+    ],
+    "strict": false,
+    "fact": "In a longitudinal wave, particles vibrate parallel to the direction of travel.",
+    "source": "https://en.wikipedia.org/wiki/Longitudinal_wave"
+  },
+  {
+    "id": "physics-037",
+    "subject": "physics",
+    "level": "medium",
+    "question": "Is a light wave longitudinal or transverse?",
+    "answer": "transverse",
+    "accept": [
+      "transverse wave"
+    ],
+    "strict": false,
+    "fact": "In a transverse wave, the oscillation is perpendicular to the direction of travel.",
+    "source": "https://en.wikipedia.org/wiki/Transverse_wave"
+  },
+  {
+    "id": "physics-038",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What is a reflected sound called?",
+    "answer": "echo",
+    "accept": [
+      "echoes"
+    ],
+    "strict": false,
+    "fact": "Bats use echoes of ultrasound to find prey and avoid obstacles.",
+    "source": "https://en.wikipedia.org/wiki/Echo"
+  },
+  {
+    "id": "physics-039",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What is sound with a frequency above 20 kilohertz called?",
+    "answer": "ultrasound",
+    "accept": [
+      "ultrasonic",
+      "ultrasonic sound"
+    ],
+    "strict": false,
+    "fact": "Ultrasound is used in hospitals to make images of unborn babies.",
+    "source": "https://en.wikipedia.org/wiki/Ultrasound"
+  },
+  {
+    "id": "physics-040",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What property of a sound wave decides its pitch?",
+    "answer": "frequency",
+    "accept": [],
+    "strict": false,
+    "fact": "A higher frequency is heard as a higher pitch.",
+    "source": "https://en.wikipedia.org/wiki/Sound"
+  },
+  {
+    "id": "physics-041",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What property of a sound wave is linked to its loudness?",
+    "answer": "amplitude",
+    "accept": [],
+    "strict": false,
+    "fact": "A larger amplitude means the wave carries more energy.",
+    "source": "https://en.wikipedia.org/wiki/Amplitude"
+  },
+  {
+    "id": "physics-042",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What type of lens is thicker in the middle and brings rays together?",
+    "answer": "converging lens",
+    "accept": [
+      "convex lens",
+      "converging",
+      "convex"
+    ],
+    "strict": false,
+    "fact": "A converging lens can form a real image on a screen.",
+    "source": "https://en.wikipedia.org/wiki/Lens"
+  },
+  {
+    "id": "physics-043",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What type of lens is thinner in the middle and spreads rays out?",
+    "answer": "diverging lens",
+    "accept": [
+      "concave lens",
+      "diverging",
+      "concave"
+    ],
+    "strict": false,
+    "fact": "A diverging lens always forms a virtual, upright image of a real object.",
+    "source": "https://en.wikipedia.org/wiki/Lens"
+  },
+  {
+    "id": "physics-044",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What is the splitting of white light into colours called?",
+    "answer": "dispersion",
+    "accept": [],
+    "strict": false,
+    "fact": "A glass prism can disperse white light into a spectrum.",
+    "source": "https://en.wikipedia.org/wiki/Dispersion_(optics)"
+  },
+  {
+    "id": "physics-045",
+    "subject": "physics",
+    "level": "medium",
+    "question": "Which electromagnetic waves have wavelengths just longer than visible red light?",
+    "answer": "infrared",
+    "accept": [
+      "infrared radiation",
+      "IR"
+    ],
+    "strict": false,
+    "fact": "Infrared cameras can detect heat given off by warm objects.",
+    "source": "https://en.wikipedia.org/wiki/Infrared"
+  },
+  {
+    "id": "physics-046",
+    "subject": "physics",
+    "level": "medium",
+    "question": "Which electromagnetic waves have wavelengths just shorter than visible violet light?",
+    "answer": "ultraviolet",
+    "accept": [
+      "ultraviolet radiation",
+      "UV"
+    ],
+    "strict": false,
+    "fact": "Ultraviolet light from the Sun can cause sunburn.",
+    "source": "https://en.wikipedia.org/wiki/Ultraviolet"
+  },
+  {
+    "id": "physics-047",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What device changes the voltage of an alternating current supply?",
+    "answer": "transformer",
+    "accept": [
+      "transformers"
+    ],
+    "strict": false,
+    "fact": "A step-up transformer increases voltage, and a step-down transformer decreases it.",
+    "source": "https://en.wikipedia.org/wiki/Transformer"
+  },
+  {
+    "id": "physics-048",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What device converts kinetic energy into electrical energy?",
+    "answer": "generator",
+    "accept": [
+      "dynamo",
+      "electrical generator"
+    ],
+    "strict": false,
+    "fact": "A generator works by electromagnetic induction.",
+    "source": "https://en.wikipedia.org/wiki/Electric_generator"
+  },
+  {
+    "id": "physics-049",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What device converts electrical energy into kinetic energy?",
+    "answer": "motor",
+    "accept": [
+      "electric motor",
+      "electrical motor"
+    ],
+    "strict": false,
+    "fact": "A current-carrying coil in a magnetic field experiences a turning force.",
+    "source": "https://en.wikipedia.org/wiki/Electric_motor"
+  },
+  {
+    "id": "physics-050",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What is the nuclear reaction that joins light nuclei called?",
+    "answer": "fusion",
+    "accept": [
+      "nuclear fusion"
+    ],
+    "strict": false,
+    "fact": "Fusion of hydrogen nuclei is the energy source of the Sun.",
+    "source": "https://en.wikipedia.org/wiki/Nuclear_fusion"
+  },
+  {
+    "id": "physics-051",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What is the splitting of a heavy nucleus called?",
+    "answer": "fission",
+    "accept": [
+      "nuclear fission"
+    ],
+    "strict": false,
+    "fact": "Nuclear power stations use fission of uranium or plutonium nuclei.",
+    "source": "https://en.wikipedia.org/wiki/Nuclear_fission"
+  },
+  {
+    "id": "physics-052",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What is the time taken for half the nuclei in a sample to decay called?",
+    "answer": "half-life",
+    "accept": [
+      "half life"
+    ],
+    "strict": false,
+    "fact": "After two half-lives, about a quarter of the original radioactive nuclei remain.",
+    "source": "https://en.wikipedia.org/wiki/Half-life"
+  },
+  {
+    "id": "physics-053",
+    "subject": "physics",
+    "level": "medium",
+    "question": "Which type of nuclear radiation is a helium nucleus?",
+    "answer": "alpha",
+    "accept": [
+      "alpha particle",
+      "alpha radiation",
+      "α"
+    ],
+    "strict": true,
+    "fact": "Alpha particles are stopped by a sheet of paper or a few centimetres of air.",
+    "source": "https://en.wikipedia.org/wiki/Alpha_particle"
+  },
+  {
+    "id": "physics-054",
+    "subject": "physics",
+    "level": "medium",
+    "question": "Which type of nuclear radiation is a fast-moving electron?",
+    "answer": "beta",
+    "accept": [
+      "beta particle",
+      "beta radiation",
+      "β"
+    ],
+    "strict": true,
+    "fact": "Beta particles can be stopped by a thin sheet of aluminium.",
+    "source": "https://en.wikipedia.org/wiki/Beta_particle"
+  },
+  {
+    "id": "physics-055",
+    "subject": "physics",
+    "level": "medium",
+    "question": "Which type of nuclear radiation is a high-energy electromagnetic wave?",
+    "answer": "gamma",
+    "accept": [
+      "gamma ray",
+      "gamma rays",
+      "gamma radiation",
+      "γ"
+    ],
+    "strict": true,
+    "fact": "Gamma rays are the most penetrating of the three common types of nuclear radiation.",
+    "source": "https://en.wikipedia.org/wiki/Gamma_ray"
+  },
+  {
+    "id": "physics-056",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What force opposes the relative motion of two surfaces in contact?",
+    "answer": "friction",
+    "accept": [
+      "frictional force"
+    ],
+    "strict": false,
+    "fact": "Friction turns some of the kinetic energy of sliding surfaces into heat.",
+    "source": "https://en.wikipedia.org/wiki/Friction"
+  },
+  {
+    "id": "physics-057",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What is the SI unit of electric charge?",
+    "answer": "coulomb",
+    "accept": [
+      "C"
+    ],
+    "strict": true,
+    "fact": "The coulomb is named after Charles-Augustin de Coulomb.",
+    "source": "https://en.wikipedia.org/wiki/Coulomb"
+  },
+  {
+    "id": "physics-058",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What law relates voltage, current and resistance?",
+    "answer": "Ohm's law",
+    "accept": [
+      "Ohm law"
+    ],
+    "strict": false,
+    "fact": "Ohm's law says that voltage equals current multiplied by resistance.",
+    "source": "https://en.wikipedia.org/wiki/Ohm%27s_law"
+  },
+  {
+    "id": "physics-059",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What is the fourth state of matter, made of ions and free electrons, called?",
+    "answer": "plasma",
+    "accept": [],
+    "strict": false,
+    "fact": "Stars and lightning bolts contain plasma.",
+    "source": "https://en.wikipedia.org/wiki/Plasma_(physics)"
+  },
+  {
+    "id": "physics-060",
+    "subject": "physics",
+    "level": "medium",
+    "question": "What is the lowest possible temperature called?",
+    "answer": "absolute zero",
+    "accept": [
+      "0 K",
+      "zero kelvin"
+    ],
+    "strict": true,
+    "fact": "Absolute zero is 0 kelvin, which is minus 273.15 degrees Celsius.",
+    "source": "https://en.wikipedia.org/wiki/Absolute_zero"
+  },
+  {
+    "id": "physics-061",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What effect is the emission of electrons from a metal surface by light called?",
+    "answer": "photoelectric effect",
+    "accept": [
+      "photoelectric"
+    ],
+    "strict": false,
+    "fact": "Einstein explained the photoelectric effect using the idea of photons.",
+    "source": "https://en.wikipedia.org/wiki/Photoelectric_effect"
+  },
+  {
+    "id": "physics-062",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is a quantum of electromagnetic energy called?",
+    "answer": "photon",
+    "accept": [
+      "photons"
+    ],
+    "strict": false,
+    "fact": "The energy of a photon is proportional to the frequency of the radiation.",
+    "source": "https://en.wikipedia.org/wiki/Photon"
+  },
+  {
+    "id": "physics-063",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What principle says you cannot know both a particle's position and momentum exactly?",
+    "answer": "uncertainty principle",
+    "accept": [
+      "Heisenberg uncertainty principle",
+      "Heisenberg's uncertainty principle"
+    ],
+    "strict": false,
+    "fact": "The uncertainty principle is a fundamental limit in quantum mechanics.",
+    "source": "https://en.wikipedia.org/wiki/Uncertainty_principle"
+  },
+  {
+    "id": "physics-064",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What famous equation links energy and mass?",
+    "answer": "E=mc^2",
+    "accept": [
+      "E=mc2",
+      "E = mc^2",
+      "E = mc squared"
+    ],
+    "strict": true,
+    "fact": "The equation shows that a small mass is equivalent to a very large amount of energy.",
+    "source": "https://en.wikipedia.org/wiki/Mass%E2%80%93energy_equivalence"
+  },
+  {
+    "id": "physics-065",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is the change in observed frequency caused by relative motion called?",
+    "answer": "Doppler effect",
+    "accept": [
+      "Doppler shift"
+    ],
+    "strict": false,
+    "fact": "The pitch of a siren drops as an ambulance passes because of the Doppler effect.",
+    "source": "https://en.wikipedia.org/wiki/Doppler_effect"
+  },
+  {
+    "id": "physics-066",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What principle says a floating object displaces its own weight of fluid?",
+    "answer": "Archimedes' principle",
+    "accept": [
+      "Archimedes principle"
+    ],
+    "strict": false,
+    "fact": "The upthrust on an object equals the weight of the fluid it displaces.",
+    "source": "https://en.wikipedia.org/wiki/Archimedes%27_principle"
+  },
+  {
+    "id": "physics-067",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is the constant speed reached when drag equals weight for a falling object called?",
+    "answer": "terminal velocity",
+    "accept": [
+      "terminal speed"
+    ],
+    "strict": false,
+    "fact": "A skydiver reaches terminal velocity when air resistance balances weight.",
+    "source": "https://en.wikipedia.org/wiki/Terminal_velocity"
+  },
+  {
+    "id": "physics-068",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is the force that keeps an object moving in a circle called?",
+    "answer": "centripetal force",
+    "accept": [],
+    "strict": false,
+    "fact": "Centripetal force is directed towards the centre of the circle.",
+    "source": "https://en.wikipedia.org/wiki/Centripetal_force"
+  },
+  {
+    "id": "physics-069",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is the spreading of waves through a gap or around an obstacle called?",
+    "answer": "diffraction",
+    "accept": [],
+    "strict": false,
+    "fact": "Diffraction is greatest when the gap is similar in size to the wavelength.",
+    "source": "https://en.wikipedia.org/wiki/Diffraction"
+  },
+  {
+    "id": "physics-070",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is the overlapping of two waves called?",
+    "answer": "interference",
+    "accept": [],
+    "strict": false,
+    "fact": "Constructive interference happens when waves arrive in phase.",
+    "source": "https://en.wikipedia.org/wiki/Wave_interference"
+  },
+  {
+    "id": "physics-071",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is the restriction of wave oscillations to one plane called?",
+    "answer": "polarisation",
+    "accept": [
+      "polarization"
+    ],
+    "strict": false,
+    "fact": "Polarising sunglasses reduce glare by blocking some reflected light.",
+    "source": "https://en.wikipedia.org/wiki/Polarization_(waves)"
+  },
+  {
+    "id": "physics-072",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What law says extension is proportional to force for a spring within its limit?",
+    "answer": "Hooke's law",
+    "accept": [
+      "Hooke law"
+    ],
+    "strict": false,
+    "fact": "Beyond the limit of proportionality, a spring may not return to its original length.",
+    "source": "https://en.wikipedia.org/wiki/Hooke%27s_law"
+  },
+  {
+    "id": "physics-073",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is the SI unit of capacitance?",
+    "answer": "farad",
+    "accept": [
+      "F"
+    ],
+    "strict": true,
+    "fact": "The farad is named after Michael Faraday.",
+    "source": "https://en.wikipedia.org/wiki/Farad"
+  },
+  {
+    "id": "physics-074",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is the SI unit of magnetic flux density?",
+    "answer": "tesla",
+    "accept": [
+      "T"
+    ],
+    "strict": true,
+    "fact": "The tesla is named after Nikola Tesla.",
+    "source": "https://en.wikipedia.org/wiki/Tesla_(unit)"
+  },
+  {
+    "id": "physics-075",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What law says an induced current opposes the change that causes it?",
+    "answer": "Lenz's law",
+    "accept": [
+      "Lenz law"
+    ],
+    "strict": false,
+    "fact": "Lenz's law is a consequence of the conservation of energy.",
+    "source": "https://en.wikipedia.org/wiki/Lenz%27s_law"
+  },
+  {
+    "id": "physics-076",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What particle is made of three quarks and includes the proton and neutron?",
+    "answer": "baryon",
+    "accept": [
+      "baryons"
+    ],
+    "strict": false,
+    "fact": "Protons and neutrons are the most familiar baryons.",
+    "source": "https://en.wikipedia.org/wiki/Baryon"
+  },
+  {
+    "id": "physics-077",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is the antimatter partner of the electron called?",
+    "answer": "positron",
+    "accept": [
+      "antielectron"
+    ],
+    "strict": false,
+    "fact": "A positron has the same mass as an electron but a positive charge.",
+    "source": "https://en.wikipedia.org/wiki/Positron"
+  },
+  {
+    "id": "physics-078",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What very light neutral particle is produced in huge numbers by the Sun?",
+    "answer": "neutrino",
+    "accept": [
+      "neutrinos"
+    ],
+    "strict": false,
+    "fact": "Neutrinos interact so weakly that most pass straight through the Earth.",
+    "source": "https://en.wikipedia.org/wiki/Neutrino"
+  },
+  {
+    "id": "physics-079",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is the boundary around a black hole beyond which light cannot escape called?",
+    "answer": "event horizon",
+    "accept": [],
+    "strict": false,
+    "fact": "The radius of the event horizon of a non-rotating black hole is the Schwarzschild radius.",
+    "source": "https://en.wikipedia.org/wiki/Event_horizon"
+  },
+  {
+    "id": "physics-080",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is a material with zero electrical resistance below a critical temperature called?",
+    "answer": "superconductor",
+    "accept": [
+      "superconductors"
+    ],
+    "strict": false,
+    "fact": "Superconductors can also expel magnetic fields, which is called the Meissner effect.",
+    "source": "https://en.wikipedia.org/wiki/Superconductivity"
+  },
+  {
+    "id": "physics-081",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What electronic component lets current flow mainly in one direction?",
+    "answer": "diode",
+    "accept": [
+      "diodes"
+    ],
+    "strict": false,
+    "fact": "A light-emitting diode, or LED, gives out light when current passes through it.",
+    "source": "https://en.wikipedia.org/wiki/Diode"
+  },
+  {
+    "id": "physics-082",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What semiconductor device can amplify signals or act as a switch?",
+    "answer": "transistor",
+    "accept": [
+      "transistors"
+    ],
+    "strict": false,
+    "fact": "Modern computer chips contain billions of transistors.",
+    "source": "https://en.wikipedia.org/wiki/Transistor"
+  },
+  {
+    "id": "physics-083",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is the SI unit of thermodynamic temperature?",
+    "answer": "kelvin",
+    "accept": [
+      "K"
+    ],
+    "strict": true,
+    "fact": "A temperature change of one kelvin is the same size as a change of one degree Celsius.",
+    "source": "https://en.wikipedia.org/wiki/Kelvin"
+  },
+  {
+    "id": "physics-084",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What thermodynamic quantity is a measure of disorder or energy dispersal?",
+    "answer": "entropy",
+    "accept": [],
+    "strict": false,
+    "fact": "The second law of thermodynamics says the entropy of an isolated system tends to increase.",
+    "source": "https://en.wikipedia.org/wiki/Entropy"
+  },
+  {
+    "id": "physics-085",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is the shift of light from distant galaxies towards longer wavelengths called?",
+    "answer": "redshift",
+    "accept": [
+      "cosmological redshift",
+      "red shift"
+    ],
+    "strict": false,
+    "fact": "Redshift of distant galaxies is evidence that the universe is expanding.",
+    "source": "https://en.wikipedia.org/wiki/Redshift"
+  },
+  {
+    "id": "physics-086",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What leftover radiation from the early universe fills space?",
+    "answer": "cosmic microwave background",
+    "accept": [
+      "CMB",
+      "CMBR",
+      "cosmic microwave background radiation"
+    ],
+    "strict": false,
+    "fact": "The cosmic microwave background has a temperature of about 2.7 kelvin.",
+    "source": "https://en.wikipedia.org/wiki/Cosmic_microwave_background"
+  },
+  {
+    "id": "physics-087",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is the minimum speed needed to escape a planet's gravity called?",
+    "answer": "escape velocity",
+    "accept": [
+      "escape speed"
+    ],
+    "strict": false,
+    "fact": "Earth's escape velocity from the surface is about 11.2 kilometres per second.",
+    "source": "https://en.wikipedia.org/wiki/Escape_velocity"
+  },
+  {
+    "id": "physics-088",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What particle is associated with the field that gives other particles mass?",
+    "answer": "Higgs boson",
+    "accept": [
+      "Higgs",
+      "Higgs particle"
+    ],
+    "strict": false,
+    "fact": "The Higgs boson was discovered at CERN in 2012.",
+    "source": "https://en.wikipedia.org/wiki/Higgs_boson"
+  },
+  {
+    "id": "physics-089",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is the name of the theory that describes elementary particles and their forces?",
+    "answer": "Standard Model",
+    "accept": [
+      "standard model of particle physics"
+    ],
+    "strict": false,
+    "fact": "The Standard Model includes quarks, leptons and force-carrying bosons.",
+    "source": "https://en.wikipedia.org/wiki/Standard_Model"
+  },
+  {
+    "id": "physics-090",
+    "subject": "physics",
+    "level": "hard",
+    "question": "What is the SI unit of magnetic flux?",
+    "answer": "weber",
+    "accept": [
+      "Wb"
+    ],
+    "strict": true,
+    "fact": "The weber is named after Wilhelm Weber.",
+    "source": "https://en.wikipedia.org/wiki/Weber_(unit)"
+  }
+]

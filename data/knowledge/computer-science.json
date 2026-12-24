@@ -1,0 +1,1166 @@
+[
+  {
+    "id": "computer-science-001",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What does CPU stand for?",
+    "answer": "central processing unit",
+    "accept": [],
+    "strict": false,
+    "fact": "The CPU carries out the instructions of a computer program.",
+    "source": "https://en.wikipedia.org/wiki/Central_processing_unit"
+  },
+  {
+    "id": "computer-science-002",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What does USB stand for?",
+    "answer": "universal serial bus",
+    "accept": [],
+    "strict": false,
+    "fact": "USB is a common standard for connecting devices to a computer.",
+    "source": "https://en.wikipedia.org/wiki/USB"
+  },
+  {
+    "id": "computer-science-003",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What does WWW stand for?",
+    "answer": "World Wide Web",
+    "accept": [],
+    "strict": false,
+    "fact": "The World Wide Web was invented by Tim Berners-Lee.",
+    "source": "https://en.wikipedia.org/wiki/World_Wide_Web"
+  },
+  {
+    "id": "computer-science-004",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What does HTML stand for?",
+    "answer": "HyperText Markup Language",
+    "accept": [
+      "Hyper Text Markup Language",
+      "Hypertext Markup Language"
+    ],
+    "strict": false,
+    "fact": "HTML is the standard language used to structure pages on the web.",
+    "source": "https://en.wikipedia.org/wiki/HTML"
+  },
+  {
+    "id": "computer-science-005",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What input device is used to type letters and numbers?",
+    "answer": "keyboard",
+    "accept": [],
+    "strict": false,
+    "fact": "A computer keyboard is an input device used to enter text and commands.",
+    "source": "https://en.wikipedia.org/wiki/Computer_keyboard"
+  },
+  {
+    "id": "computer-science-006",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What handheld device moves a pointer on a computer screen?",
+    "answer": "mouse",
+    "accept": [
+      "computer mouse"
+    ],
+    "strict": false,
+    "fact": "The computer mouse was invented by Douglas Engelbart.",
+    "source": "https://en.wikipedia.org/wiki/Computer_mouse"
+  },
+  {
+    "id": "computer-science-007",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What output device shows pictures and text from a computer?",
+    "answer": "monitor",
+    "accept": [
+      "screen",
+      "display",
+      "computer monitor"
+    ],
+    "strict": false,
+    "fact": "A monitor is also called a visual display unit.",
+    "source": "https://en.wikipedia.org/wiki/Computer_monitor"
+  },
+  {
+    "id": "computer-science-008",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "Which two digits are used in binary?",
+    "answer": "0 and 1",
+    "accept": [
+      "0 1",
+      "zero and one",
+      "1 and 0",
+      "01",
+      "zero one"
+    ],
+    "strict": true,
+    "fact": "Binary is the base-2 number system used inside computers.",
+    "source": "https://en.wikipedia.org/wiki/Binary_number"
+  },
+  {
+    "id": "computer-science-009",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What is the global network that connects computers worldwide called?",
+    "answer": "internet",
+    "accept": [
+      "net"
+    ],
+    "strict": false,
+    "fact": "The internet grew out of the earlier ARPANET research network.",
+    "source": "https://en.wikipedia.org/wiki/Internet"
+  },
+  {
+    "id": "computer-science-010",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What is electronic mail commonly called?",
+    "answer": "email",
+    "accept": [
+      "e-mail",
+      "electronic mail"
+    ],
+    "strict": false,
+    "fact": "The at sign @ is used in email addresses to separate the user name from the domain.",
+    "source": "https://en.wikipedia.org/wiki/Email"
+  },
+  {
+    "id": "computer-science-011",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What secret word or phrase is used to prove who you are online?",
+    "answer": "password",
+    "accept": [
+      "passcode"
+    ],
+    "strict": false,
+    "fact": "A strong password is long and hard for someone else to guess.",
+    "source": "https://en.wikipedia.org/wiki/Password"
+  },
+  {
+    "id": "computer-science-012",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What is a portable computer that can run on battery power called?",
+    "answer": "laptop",
+    "accept": [
+      "notebook",
+      "laptop computer"
+    ],
+    "strict": false,
+    "fact": "A laptop combines a screen, keyboard and computer in one folding case.",
+    "source": "https://en.wikipedia.org/wiki/Laptop"
+  },
+  {
+    "id": "computer-science-013",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What device puts digital documents onto paper?",
+    "answer": "printer",
+    "accept": [],
+    "strict": false,
+    "fact": "Inkjet and laser printers are two common types of printer.",
+    "source": "https://en.wikipedia.org/wiki/Printer_(computing)"
+  },
+  {
+    "id": "computer-science-014",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What is the physical machinery of a computer called?",
+    "answer": "hardware",
+    "accept": [],
+    "strict": false,
+    "fact": "Hardware includes parts such as the keyboard, screen and processor.",
+    "source": "https://en.wikipedia.org/wiki/Computer_hardware"
+  },
+  {
+    "id": "computer-science-015",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What are the programs and apps that run on a computer called?",
+    "answer": "software",
+    "accept": [],
+    "strict": false,
+    "fact": "Software tells the hardware what to do.",
+    "source": "https://en.wikipedia.org/wiki/Software"
+  },
+  {
+    "id": "computer-science-016",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What is an error in a computer program called?",
+    "answer": "bug",
+    "accept": [
+      "software bug"
+    ],
+    "strict": false,
+    "fact": "The word bug was popularised in computing after a moth was found in a relay.",
+    "source": "https://en.wikipedia.org/wiki/Software_bug"
+  },
+  {
+    "id": "computer-science-017",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What wireless technology is commonly used to join a home network?",
+    "answer": "Wi-Fi",
+    "accept": [
+      "WiFi",
+      "Wifi"
+    ],
+    "strict": false,
+    "fact": "Wi-Fi uses radio waves to connect devices to a network.",
+    "source": "https://en.wikipedia.org/wiki/Wi-Fi"
+  },
+  {
+    "id": "computer-science-018",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What short-range wireless technology connects headphones to a phone?",
+    "answer": "Bluetooth",
+    "accept": [],
+    "strict": false,
+    "fact": "Bluetooth is named after the Danish king Harald Bluetooth.",
+    "source": "https://en.wikipedia.org/wiki/Bluetooth"
+  },
+  {
+    "id": "computer-science-019",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What is the smallest dot of colour on a screen called?",
+    "answer": "pixel",
+    "accept": [
+      "pixels"
+    ],
+    "strict": false,
+    "fact": "Pixel is short for picture element.",
+    "source": "https://en.wikipedia.org/wiki/Pixel"
+  },
+  {
+    "id": "computer-science-020",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What is a program used to view websites called?",
+    "answer": "browser",
+    "accept": [
+      "web browser",
+      "internet browser"
+    ],
+    "strict": false,
+    "fact": "A browser fetches web pages and displays them on your screen.",
+    "source": "https://en.wikipedia.org/wiki/Web_browser"
+  },
+  {
+    "id": "computer-science-021",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What is a named collection of files on a computer called?",
+    "answer": "folder",
+    "accept": [
+      "directory"
+    ],
+    "strict": false,
+    "fact": "Folders help organise files into groups.",
+    "source": "https://en.wikipedia.org/wiki/Directory_(computing)"
+  },
+  {
+    "id": "computer-science-022",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What do you call copying a file from the internet onto your device?",
+    "answer": "download",
+    "accept": [
+      "downloading"
+    ],
+    "strict": false,
+    "fact": "The opposite of downloading is uploading.",
+    "source": "https://en.wikipedia.org/wiki/Download"
+  },
+  {
+    "id": "computer-science-023",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What is a machine that can carry out tasks automatically called?",
+    "answer": "robot",
+    "accept": [
+      "robots"
+    ],
+    "strict": false,
+    "fact": "The word robot comes from a Czech word meaning forced labour.",
+    "source": "https://en.wikipedia.org/wiki/Robot"
+  },
+  {
+    "id": "computer-science-024",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What does PDF stand for?",
+    "answer": "Portable Document Format",
+    "accept": [],
+    "strict": false,
+    "fact": "PDF files are designed to look the same on different devices.",
+    "source": "https://en.wikipedia.org/wiki/PDF"
+  },
+  {
+    "id": "computer-science-025",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What does RAM stand for?",
+    "answer": "random access memory",
+    "accept": [],
+    "strict": false,
+    "fact": "RAM holds data that the computer is using right now.",
+    "source": "https://en.wikipedia.org/wiki/Random-access_memory"
+  },
+  {
+    "id": "computer-science-026",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What is the main circuit board of a computer called?",
+    "answer": "motherboard",
+    "accept": [
+      "mainboard"
+    ],
+    "strict": false,
+    "fact": "The motherboard connects the processor, memory and other components.",
+    "source": "https://en.wikipedia.org/wiki/Motherboard"
+  },
+  {
+    "id": "computer-science-027",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What does URL stand for?",
+    "answer": "Uniform Resource Locator",
+    "accept": [],
+    "strict": false,
+    "fact": "A URL is the address of a resource on the web.",
+    "source": "https://en.wikipedia.org/wiki/URL"
+  },
+  {
+    "id": "computer-science-028",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What is the name of the @ symbol used in email addresses?",
+    "answer": "at sign",
+    "accept": [
+      "at",
+      "at symbol",
+      "@"
+    ],
+    "strict": false,
+    "fact": "The at sign is read as at in an email address.",
+    "source": "https://en.wikipedia.org/wiki/At_sign"
+  },
+  {
+    "id": "computer-science-029",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What is unwanted email advertising called?",
+    "answer": "spam",
+    "accept": [
+      "junk mail",
+      "junk email"
+    ],
+    "strict": false,
+    "fact": "Spam filters try to keep unwanted messages out of your inbox.",
+    "source": "https://en.wikipedia.org/wiki/Email_spam"
+  },
+  {
+    "id": "computer-science-030",
+    "subject": "computer-science",
+    "level": "easy",
+    "question": "What does AI stand for?",
+    "answer": "artificial intelligence",
+    "accept": [],
+    "strict": false,
+    "fact": "Artificial intelligence is the field of making machines perform tasks that need human-like intelligence.",
+    "source": "https://en.wikipedia.org/wiki/Artificial_intelligence"
+  },
+  {
+    "id": "computer-science-031",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "How many bits are in a byte?",
+    "answer": "8",
+    "accept": [
+      "eight"
+    ],
+    "strict": true,
+    "fact": "A byte can represent 256 different values.",
+    "source": "https://en.wikipedia.org/wiki/Byte"
+  },
+  {
+    "id": "computer-science-032",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What does ROM stand for?",
+    "answer": "read-only memory",
+    "accept": [
+      "read only memory"
+    ],
+    "strict": false,
+    "fact": "ROM keeps its contents even when the computer is switched off.",
+    "source": "https://en.wikipedia.org/wiki/Read-only_memory"
+  },
+  {
+    "id": "computer-science-033",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What software manages a computer's hardware and other programs?",
+    "answer": "operating system",
+    "accept": [
+      "OS"
+    ],
+    "strict": false,
+    "fact": "Windows, macOS and Linux are examples of operating systems.",
+    "source": "https://en.wikipedia.org/wiki/Operating_system"
+  },
+  {
+    "id": "computer-science-034",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What does GPU stand for?",
+    "answer": "graphics processing unit",
+    "accept": [],
+    "strict": false,
+    "fact": "A GPU is designed to handle many calculations in parallel, especially for graphics.",
+    "source": "https://en.wikipedia.org/wiki/Graphics_processing_unit"
+  },
+  {
+    "id": "computer-science-035",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What device forwards data packets between computer networks?",
+    "answer": "router",
+    "accept": [
+      "routers"
+    ],
+    "strict": false,
+    "fact": "A home router often also provides Wi-Fi.",
+    "source": "https://en.wikipedia.org/wiki/Router_(computing)"
+  },
+  {
+    "id": "computer-science-036",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What does LAN stand for?",
+    "answer": "local area network",
+    "accept": [],
+    "strict": false,
+    "fact": "A LAN typically covers a home, school or office.",
+    "source": "https://en.wikipedia.org/wiki/Local_area_network"
+  },
+  {
+    "id": "computer-science-037",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What does WAN stand for?",
+    "answer": "wide area network",
+    "accept": [],
+    "strict": false,
+    "fact": "The internet is the largest example of a wide area network.",
+    "source": "https://en.wikipedia.org/wiki/Wide_area_network"
+  },
+  {
+    "id": "computer-science-038",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What does HTTP stand for?",
+    "answer": "Hypertext Transfer Protocol",
+    "accept": [
+      "Hyper Text Transfer Protocol"
+    ],
+    "strict": false,
+    "fact": "HTTP is the protocol used to transfer web pages.",
+    "source": "https://en.wikipedia.org/wiki/HTTP"
+  },
+  {
+    "id": "computer-science-039",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What does HTTPS add to HTTP?",
+    "answer": "encryption",
+    "accept": [
+      "security",
+      "TLS",
+      "SSL"
+    ],
+    "strict": false,
+    "fact": "HTTPS uses TLS to encrypt data between a browser and a website.",
+    "source": "https://en.wikipedia.org/wiki/HTTPS"
+  },
+  {
+    "id": "computer-science-040",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What is a set of step-by-step instructions for solving a problem called?",
+    "answer": "algorithm",
+    "accept": [
+      "algorithms"
+    ],
+    "strict": false,
+    "fact": "An algorithm must be clear enough for a computer to follow.",
+    "source": "https://en.wikipedia.org/wiki/Algorithm"
+  },
+  {
+    "id": "computer-science-041",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What is the process of finding and fixing errors in a program called?",
+    "answer": "debugging",
+    "accept": [
+      "debug"
+    ],
+    "strict": false,
+    "fact": "Debugging is named after removing bugs from a program.",
+    "source": "https://en.wikipedia.org/wiki/Debugging"
+  },
+  {
+    "id": "computer-science-042",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What named storage location holds a value in a program?",
+    "answer": "variable",
+    "accept": [
+      "variables"
+    ],
+    "strict": false,
+    "fact": "A variable's value can change while a program runs.",
+    "source": "https://en.wikipedia.org/wiki/Variable_(computer_science)"
+  },
+  {
+    "id": "computer-science-043",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What programming structure repeats a block of code?",
+    "answer": "loop",
+    "accept": [
+      "loops",
+      "iteration"
+    ],
+    "strict": false,
+    "fact": "For loops and while loops are common kinds of loop.",
+    "source": "https://en.wikipedia.org/wiki/Control_flow#Loops"
+  },
+  {
+    "id": "computer-science-044",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What data type has only two values, true and false?",
+    "answer": "Boolean",
+    "accept": [
+      "boolean",
+      "bool"
+    ],
+    "strict": false,
+    "fact": "Boolean values are named after the mathematician George Boole.",
+    "source": "https://en.wikipedia.org/wiki/Boolean_data_type"
+  },
+  {
+    "id": "computer-science-045",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What is an organised collection of data called?",
+    "answer": "database",
+    "accept": [
+      "databases"
+    ],
+    "strict": false,
+    "fact": "Databases make it easier to store, search and update large amounts of data.",
+    "source": "https://en.wikipedia.org/wiki/Database"
+  },
+  {
+    "id": "computer-science-046",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What does SQL stand for?",
+    "answer": "Structured Query Language",
+    "accept": [],
+    "strict": false,
+    "fact": "SQL is used to query and manage data in relational databases.",
+    "source": "https://en.wikipedia.org/wiki/SQL"
+  },
+  {
+    "id": "computer-science-047",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What program translates a whole high-level program into machine code?",
+    "answer": "compiler",
+    "accept": [
+      "compilers"
+    ],
+    "strict": false,
+    "fact": "A compiler checks the whole program before producing an executable.",
+    "source": "https://en.wikipedia.org/wiki/Compiler"
+  },
+  {
+    "id": "computer-science-048",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What storage device uses spinning magnetic disks?",
+    "answer": "hard disk drive",
+    "accept": [
+      "hard drive",
+      "HDD",
+      "hard disk"
+    ],
+    "strict": false,
+    "fact": "Hard disk drives store data on spinning platters coated with magnetic material.",
+    "source": "https://en.wikipedia.org/wiki/Hard_disk_drive"
+  },
+  {
+    "id": "computer-science-049",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What storage device uses flash memory and has no moving parts?",
+    "answer": "solid-state drive",
+    "accept": [
+      "SSD",
+      "solid state drive"
+    ],
+    "strict": false,
+    "fact": "Solid-state drives are usually faster and quieter than hard disk drives.",
+    "source": "https://en.wikipedia.org/wiki/Solid-state_drive"
+  },
+  {
+    "id": "computer-science-050",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What is a small amount of fast memory used to speed up access called?",
+    "answer": "cache",
+    "accept": [
+      "CPU cache",
+      "cache memory"
+    ],
+    "strict": false,
+    "fact": "A cache stores copies of frequently used data closer to the processor.",
+    "source": "https://en.wikipedia.org/wiki/Cache_(computing)"
+  },
+  {
+    "id": "computer-science-051",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What security system monitors and controls network traffic?",
+    "answer": "firewall",
+    "accept": [
+      "firewalls"
+    ],
+    "strict": false,
+    "fact": "A firewall can block unwanted connections while allowing trusted ones.",
+    "source": "https://en.wikipedia.org/wiki/Firewall_(computing)"
+  },
+  {
+    "id": "computer-science-052",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What is the scrambling of data so that only authorised people can read it called?",
+    "answer": "encryption",
+    "accept": [
+      "encrypting"
+    ],
+    "strict": false,
+    "fact": "Encryption turns readable data into ciphertext.",
+    "source": "https://en.wikipedia.org/wiki/Encryption"
+  },
+  {
+    "id": "computer-science-053",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What is a fraudulent attempt to steal personal information online called?",
+    "answer": "phishing",
+    "accept": [],
+    "strict": false,
+    "fact": "Phishing messages often pretend to come from a trusted company.",
+    "source": "https://en.wikipedia.org/wiki/Phishing"
+  },
+  {
+    "id": "computer-science-054",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What harmful software is designed to damage or disrupt computers called?",
+    "answer": "malware",
+    "accept": [
+      "malicious software"
+    ],
+    "strict": false,
+    "fact": "Viruses, worms and ransomware are types of malware.",
+    "source": "https://en.wikipedia.org/wiki/Malware"
+  },
+  {
+    "id": "computer-science-055",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What does IP stand for in IP address?",
+    "answer": "Internet Protocol",
+    "accept": [],
+    "strict": false,
+    "fact": "An IP address identifies a device on a network.",
+    "source": "https://en.wikipedia.org/wiki/IP_address"
+  },
+  {
+    "id": "computer-science-056",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What does DNS stand for?",
+    "answer": "Domain Name System",
+    "accept": [],
+    "strict": false,
+    "fact": "DNS translates domain names such as example.com into IP addresses.",
+    "source": "https://en.wikipedia.org/wiki/Domain_Name_System"
+  },
+  {
+    "id": "computer-science-057",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What is the temporary storage area for data being moved called?",
+    "answer": "buffer",
+    "accept": [
+      "data buffer"
+    ],
+    "strict": false,
+    "fact": "A buffer helps when two devices work at different speeds.",
+    "source": "https://en.wikipedia.org/wiki/Data_buffer"
+  },
+  {
+    "id": "computer-science-058",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What does GUI stand for?",
+    "answer": "graphical user interface",
+    "accept": [],
+    "strict": false,
+    "fact": "A GUI lets people use windows, icons and menus instead of only typed commands.",
+    "source": "https://en.wikipedia.org/wiki/Graphical_user_interface"
+  },
+  {
+    "id": "computer-science-059",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What 7-bit character encoding standard is widely used for text?",
+    "answer": "ASCII",
+    "accept": [
+      "American Standard Code for Information Interchange"
+    ],
+    "strict": true,
+    "fact": "ASCII originally used 7 bits to represent each character.",
+    "source": "https://en.wikipedia.org/wiki/ASCII"
+  },
+  {
+    "id": "computer-science-060",
+    "subject": "computer-science",
+    "level": "medium",
+    "question": "What is software whose source code can be freely used and modified called?",
+    "answer": "open source",
+    "accept": [
+      "open-source",
+      "open source software",
+      "FOSS"
+    ],
+    "strict": false,
+    "fact": "Linux is a well-known open-source operating system kernel.",
+    "source": "https://en.wikipedia.org/wiki/Open_source"
+  },
+  {
+    "id": "computer-science-061",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "Who is often called the father of computer science?",
+    "answer": "Alan Turing",
+    "accept": [
+      "Turing"
+    ],
+    "strict": false,
+    "fact": "Turing proposed the Turing machine as a model of computation.",
+    "source": "https://en.wikipedia.org/wiki/Alan_Turing"
+  },
+  {
+    "id": "computer-science-062",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "Who wrote notes on Babbage's Analytical Engine and is often called the first programmer?",
+    "answer": "Ada Lovelace",
+    "accept": [
+      "Lovelace",
+      "Ada King"
+    ],
+    "strict": false,
+    "fact": "Ada Lovelace described how the Analytical Engine could process more than numbers.",
+    "source": "https://en.wikipedia.org/wiki/Ada_Lovelace"
+  },
+  {
+    "id": "computer-science-063",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "Who invented the World Wide Web?",
+    "answer": "Tim Berners-Lee",
+    "accept": [
+      "Berners-Lee",
+      "Timothy Berners-Lee"
+    ],
+    "strict": false,
+    "fact": "Berners-Lee invented the Web while working at CERN.",
+    "source": "https://en.wikipedia.org/wiki/Tim_Berners-Lee"
+  },
+  {
+    "id": "computer-science-064",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What early network is regarded as a forerunner of the internet?",
+    "answer": "ARPANET",
+    "accept": [
+      "Arpanet"
+    ],
+    "strict": true,
+    "fact": "The first ARPANET message was sent from UCLA to the Stanford Research Institute in 1969.",
+    "source": "https://en.wikipedia.org/wiki/ARPANET"
+  },
+  {
+    "id": "computer-science-065",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What does TCP stand for?",
+    "answer": "Transmission Control Protocol",
+    "accept": [],
+    "strict": false,
+    "fact": "TCP provides reliable, ordered delivery of data over a network.",
+    "source": "https://en.wikipedia.org/wiki/Transmission_Control_Protocol"
+  },
+  {
+    "id": "computer-science-066",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What is the IPv4 address commonly used for localhost?",
+    "answer": "127.0.0.1",
+    "accept": [
+      "127.0.0.1/8"
+    ],
+    "strict": true,
+    "fact": "Localhost refers to the same computer that a program is running on.",
+    "source": "https://en.wikipedia.org/wiki/Localhost"
+  },
+  {
+    "id": "computer-science-067",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What HTTP status code means that a page was not found?",
+    "answer": "404",
+    "accept": [
+      "404 Not Found"
+    ],
+    "strict": true,
+    "fact": "A 404 error means the server could not find the requested resource.",
+    "source": "https://en.wikipedia.org/wiki/HTTP_404"
+  },
+  {
+    "id": "computer-science-068",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What data structure follows last in, first out?",
+    "answer": "stack",
+    "accept": [
+      "stacks"
+    ],
+    "strict": false,
+    "fact": "A stack is often compared to a pile of plates.",
+    "source": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)"
+  },
+  {
+    "id": "computer-science-069",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What data structure follows first in, first out?",
+    "answer": "queue",
+    "accept": [
+      "queues"
+    ],
+    "strict": false,
+    "fact": "A queue works like a line of people waiting for a ticket.",
+    "source": "https://en.wikipedia.org/wiki/Queue_(abstract_data_type)"
+  },
+  {
+    "id": "computer-science-070",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What search method repeatedly halves a sorted list?",
+    "answer": "binary search",
+    "accept": [
+      "binary chop"
+    ],
+    "strict": false,
+    "fact": "Binary search needs the data to be sorted first.",
+    "source": "https://en.wikipedia.org/wiki/Binary_search_algorithm"
+  },
+  {
+    "id": "computer-science-071",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What is a function that calls itself called?",
+    "answer": "recursion",
+    "accept": [
+      "recursive function",
+      "recursive"
+    ],
+    "strict": false,
+    "fact": "A recursive function needs a base case so that it eventually stops.",
+    "source": "https://en.wikipedia.org/wiki/Recursion_(computer_science)"
+  },
+  {
+    "id": "computer-science-072",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What programming style organises code around objects and classes?",
+    "answer": "object-oriented programming",
+    "accept": [
+      "OOP",
+      "object oriented programming",
+      "object-oriented"
+    ],
+    "strict": false,
+    "fact": "Object-oriented programming uses ideas such as encapsulation and inheritance.",
+    "source": "https://en.wikipedia.org/wiki/Object-oriented_programming"
+  },
+  {
+    "id": "computer-science-073",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What is a fixed-size block of data sent across a network called?",
+    "answer": "packet",
+    "accept": [
+      "packets",
+      "network packet"
+    ],
+    "strict": false,
+    "fact": "Large messages are split into packets and reassembled at the destination.",
+    "source": "https://en.wikipedia.org/wiki/Network_packet"
+  },
+  {
+    "id": "computer-science-074",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What is the delay before data starts to transfer called?",
+    "answer": "latency",
+    "accept": [
+      "network latency"
+    ],
+    "strict": false,
+    "fact": "High latency makes online games and video calls feel laggy.",
+    "source": "https://en.wikipedia.org/wiki/Latency_(engineering)"
+  },
+  {
+    "id": "computer-science-075",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What is the maximum data transfer rate of a connection called?",
+    "answer": "bandwidth",
+    "accept": [],
+    "strict": false,
+    "fact": "Bandwidth is often measured in megabits per second.",
+    "source": "https://en.wikipedia.org/wiki/Bandwidth_(computing)"
+  },
+  {
+    "id": "computer-science-076",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "How many bits are in an IPv4 address?",
+    "answer": "32",
+    "accept": [
+      "thirty-two",
+      "thirty two"
+    ],
+    "strict": true,
+    "fact": "IPv4 addresses are usually written as four decimal numbers separated by dots.",
+    "source": "https://en.wikipedia.org/wiki/IPv4"
+  },
+  {
+    "id": "computer-science-077",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "How many bits are in an IPv6 address?",
+    "answer": "128",
+    "accept": [
+      "one hundred and twenty-eight",
+      "one hundred twenty-eight"
+    ],
+    "strict": true,
+    "fact": "IPv6 was introduced because IPv4 addresses were running out.",
+    "source": "https://en.wikipedia.org/wiki/IPv6"
+  },
+  {
+    "id": "computer-science-078",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What unique hardware identifier is assigned to a network interface?",
+    "answer": "MAC address",
+    "accept": [
+      "media access control address",
+      "MAC"
+    ],
+    "strict": true,
+    "fact": "A MAC address is usually written as six pairs of hexadecimal digits.",
+    "source": "https://en.wikipedia.org/wiki/MAC_address"
+  },
+  {
+    "id": "computer-science-079",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What is a one-way function that turns data into a fixed-length fingerprint called?",
+    "answer": "hash function",
+    "accept": [
+      "hash",
+      "hashing"
+    ],
+    "strict": false,
+    "fact": "Hash functions are used to check data integrity and to store passwords safely.",
+    "source": "https://en.wikipedia.org/wiki/Hash_function"
+  },
+  {
+    "id": "computer-science-080",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What encryption method uses a public key and a private key?",
+    "answer": "asymmetric encryption",
+    "accept": [
+      "public-key cryptography",
+      "public key cryptography",
+      "asymmetric cryptography"
+    ],
+    "strict": false,
+    "fact": "In public-key cryptography, the public key can be shared but the private key must stay secret.",
+    "source": "https://en.wikipedia.org/wiki/Public-key_cryptography"
+  },
+  {
+    "id": "computer-science-081",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What is a situation where processes wait forever for each other called?",
+    "answer": "deadlock",
+    "accept": [
+      "deadlocks"
+    ],
+    "strict": false,
+    "fact": "Deadlock can happen when each process holds a resource the other needs.",
+    "source": "https://en.wikipedia.org/wiki/Deadlock"
+  },
+  {
+    "id": "computer-science-082",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What software creates a software-based computer inside a real computer?",
+    "answer": "virtual machine",
+    "accept": [
+      "VM",
+      "virtual machines"
+    ],
+    "strict": false,
+    "fact": "A hypervisor manages one or more virtual machines.",
+    "source": "https://en.wikipedia.org/wiki/Virtual_machine"
+  },
+  {
+    "id": "computer-science-083",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What does API stand for?",
+    "answer": "application programming interface",
+    "accept": [],
+    "strict": false,
+    "fact": "An API lets one program request services from another program.",
+    "source": "https://en.wikipedia.org/wiki/API"
+  },
+  {
+    "id": "computer-science-084",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What does JSON stand for?",
+    "answer": "JavaScript Object Notation",
+    "accept": [],
+    "strict": false,
+    "fact": "JSON is a lightweight text format for exchanging data.",
+    "source": "https://en.wikipedia.org/wiki/JSON"
+  },
+  {
+    "id": "computer-science-085",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "Who created the Linux kernel?",
+    "answer": "Linus Torvalds",
+    "accept": [
+      "Torvalds"
+    ],
+    "strict": false,
+    "fact": "Torvalds released the first version of Linux in 1991.",
+    "source": "https://en.wikipedia.org/wiki/Linus_Torvalds"
+  },
+  {
+    "id": "computer-science-086",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "Who created the Python programming language?",
+    "answer": "Guido van Rossum",
+    "accept": [
+      "Guido",
+      "van Rossum"
+    ],
+    "strict": false,
+    "fact": "Python is named after the comedy series Monty Python.",
+    "source": "https://en.wikipedia.org/wiki/Python_(programming_language)"
+  },
+  {
+    "id": "computer-science-087",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What test asks a user to prove they are human?",
+    "answer": "CAPTCHA",
+    "accept": [
+      "captcha"
+    ],
+    "strict": true,
+    "fact": "CAPTCHA stands for Completely Automated Public Turing test to tell Computers and Humans Apart.",
+    "source": "https://en.wikipedia.org/wiki/CAPTCHA"
+  },
+  {
+    "id": "computer-science-088",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What login method asks for a password plus a second proof of identity?",
+    "answer": "two-factor authentication",
+    "accept": [
+      "2FA",
+      "two factor authentication",
+      "multi-factor authentication",
+      "MFA"
+    ],
+    "strict": false,
+    "fact": "The second factor is often a code from a phone or a hardware key.",
+    "source": "https://en.wikipedia.org/wiki/Multi-factor_authentication"
+  },
+  {
+    "id": "computer-science-089",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What is a computing model of connected nodes inspired by the brain called?",
+    "answer": "neural network",
+    "accept": [
+      "artificial neural network",
+      "neural networks"
+    ],
+    "strict": false,
+    "fact": "Neural networks are widely used in modern machine learning.",
+    "source": "https://en.wikipedia.org/wiki/Neural_network_(machine_learning)"
+  },
+  {
+    "id": "computer-science-090",
+    "subject": "computer-science",
+    "level": "hard",
+    "question": "What observation says the number of transistors on a chip roughly doubles about every two years?",
+    "answer": "Moore's law",
+    "accept": [
+      "Moore law"
+    ],
+    "strict": false,
+    "fact": "Moore's law is named after Gordon Moore, a co-founder of Intel.",
+    "source": "https://en.wikipedia.org/wiki/Moore%27s_law"
+  }
+]

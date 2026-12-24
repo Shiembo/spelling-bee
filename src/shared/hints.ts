@@ -17,6 +17,7 @@ export function usedHintThisRound(room: GameRoom, playerId: string): boolean {
 }
 
 export function requestHint(room: GameRoom, playerId: string, now: number): { hint: HintView } | { error: string } {
+  if (room.settings.game === "maths") return { error: "Hints are only for spelling." };
   if (room.phase !== "listen" && room.phase !== "answer") return { error: "A hint is only for the word being played." };
   if (!room.current) return { error: "A hint is only for the word being played." };
   const player = room.players.find((entry) => entry.id === playerId);
@@ -35,6 +36,13 @@ export function requestHint(room: GameRoom, playerId: string, now: number): { hi
       round: room.roundIndex,
     },
   };
+}
+
+export function resetHints(room: GameRoom): void {
+  for (const player of room.players) {
+    player.hintUsed = false;
+    player.hintedRound = null;
+  }
 }
 
 export function hintForRejoin(room: GameRoom, playerId: string): HintView | null {

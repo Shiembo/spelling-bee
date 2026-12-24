@@ -31,14 +31,24 @@ import {
   tickRoom,
   transferHost,
   updateSettings,
+  isMathsRoom,
   type ClipTiming,
   type GameRoom,
   type Timings,
   type WordEntry,
 } from "../shared/engine.js";
+import {
+  beginMathRound,
+  buildMathAwards,
+  mathsRevealPayload,
+  maybeFinishMaths,
+  revealMathRound,
+  submitMathAnswer,
+} from "../shared/maths-engine.js";
+import { topicLabel } from "../shared/maths.js";
 import type { Difficulty } from "../shared/constants.js";
 import type { ClientMessage, LobbySnapshot, RoomSettings, ServerMessage } from "../shared/protocol.js";
-import { hintForRejoin, requestHint } from "../shared/hints.js";
+import { hintForRejoin, requestHint, resetHints } from "../shared/hints.js";
 import { pickTeam, setTeamMode, shuffleTeams, teamStandings } from "../shared/teams.js";
 import { CATEGORIES } from "../shared/constants.js";
 import { REACTIONS } from "../shared/protocol.js";
@@ -192,6 +202,28 @@ function clipTiming(word: WordEntry): ClipTiming {
 }
 
 function roundMessage(room: GameRoom, playerId: string): ServerMessage | null {
+  if (isMathsRoom(room)) {
+    if (!room.currentMaths || room.playAt == null || room.answerOpensAt == null || room.answerClosesAt == null) return null;
+    const player = room.players.find((item) => item.id === playerId);
+    const silent = { url: "", durationMs: 0 };
+    return {
+      type: "round",
+      round: room.roundIndex,
+      total: room.settings.rounds,
+      final: room.roundIndex >= room.settings.rounds,
+      categoryLabel: topicLabel(room.settings.topic ?? "bodmas"),
+      clips: { word: silent, slow: silent, sentence: silent },
+      playAt: room.playAt,
+      answerOpensAt: room.answerOpensAt,
+      answerClosesAt: room.answerClosesAt,
+      serverNow: now(),
+      waiting: Boolean(player?.waiting),
+      speak: false,
+      speakerName: null,
+      prompt: room.currentMaths.prompt,
+      game: "maths",
+    };
+  }
   if (!room.current || room.playAt == null || room.answerOpensAt == null || room.answerClosesAt == null) return null;
   const entry = manifest.words[room.current.id];
   const player = room.players.find((item) => item.id === playerId);
@@ -225,6 +257,7 @@ function roundMessage(room: GameRoom, playerId: string): ServerMessage | null {
 
 function rebroadcastRounds(room: GameRoom): void {
   if (room.phase !== "listen" && room.phase !== "answer") return;
+  if (isMathsRoom(room) && room.phase !== "answer") return;
   for (const [socket, meta] of sockets) {
     if (meta.code === room.code && meta.playerId) {
       const message = roundMessage(room, meta.playerId);
@@ -234,6 +267,23 @@ function rebroadcastRounds(room: GameRoom): void {
 }
 
 function startRound(room: GameRoom): void {
+  if (isMathsRoom(room)) {
+    const question = beginMathRound(room, now(), timings);
+    if (!question) {
+      broadcast(room, { type: "error", code: "no-words", message: "A question could not be made for that choice." });
+      room.phase = "lobby";
+      broadcastState(room);
+      return;
+    }
+    for (const [socket, meta] of sockets) {
+      if (meta.code === room.code && meta.playerId) {
+        const message = roundMessage(room, meta.playerId);
+        if (message) send(socket, message);
+      }
+    }
+    broadcastState(room);
+    return;
+  }
   const forced = TEST && process.env.HEARTHBEE_FORCE_WORD
     ? bank.find((entry) => entry.word.toLowerCase() === process.env.HEARTHBEE_FORCE_WORD!.toLowerCase())
     : undefined;
@@ -259,6 +309,31 @@ function startRound(room: GameRoom): void {
 }
 
 function emitReveal(room: GameRoom): void {
+  if (isMathsRoom(room)) {
+    const payload = mathsRevealPayload(room);
+    if (!payload) return;
+    for (const [socket, meta] of sockets) {
+      if (meta.code !== room.code || !meta.playerId) continue;
+      const you = payload.attempts.find((attempt) => attempt.playerId === meta.playerId) ?? null;
+      send(socket, {
+        type: "reveal",
+        word: "",
+        sentence: "",
+        accepted: [],
+        attempts: payload.attempts,
+        you,
+        serverNow: now(),
+        nextAt: room.phaseEndsAt ?? now(),
+        prompt: payload.prompt,
+        answer: payload.answer,
+        working: payload.working,
+        fastest: payload.fastest,
+        game: "maths",
+      });
+    }
+    broadcastState(room);
+    return;
+  }
   const payload = revealPayload(room);
   if (!payload) return;
   for (const [socket, meta] of sockets) {
@@ -295,13 +370,22 @@ function emitPodium(room: GameRoom): void {
     type: "podium",
     rows: leaderboardRows(room),
     teams: teamStandings(room),
-    awards: buildAwards(room),
+    awards: isMathsRoom(room) ? buildMathAwards(room) : buildAwards(room),
     words: room.history.map((item) => ({ word: item.word, sentence: item.sentence, accepted: item.accept })),
     serverNow: now(),
     finaleStartsAt: room.finaleStartsAt ?? now(),
     finaleEndsAt: room.finaleEndsAt ?? now(),
+    questions: isMathsRoom(room) ? room.mathHistory : undefined,
+    game: isMathsRoom(room) ? "maths" : "spelling",
   });
   broadcastState(room);
+}
+
+function settleMaths(room: GameRoom): void {
+  if (!isMathsRoom(room)) return;
+  const before = room.phase;
+  maybeFinishMaths(room, now(), timings);
+  if (before !== "reveal" && room.phase === "reveal") emitReveal(room);
 }
 
 function uniqueCode(): string {
@@ -355,11 +439,12 @@ function handle(socket: WebSocket, raw: string): void {
       send(socket, { type: "error", code: "settings", message: "Those game settings are not valid." });
       return;
     }
-    if (bank.length === 0) {
+    const maths = settings.game === "maths";
+    if (!maths && bank.length === 0) {
       send(socket, { type: "error", code: "no-audio", message: "The word audio is not ready on this server." });
       return;
     }
-    const capped = capSettings(settings);
+    const capped = maths ? settings : capSettings(settings);
     if (!capped) {
       send(socket, { type: "error", code: "no-words", message: "There are not enough words for that choice." });
       return;
@@ -403,18 +488,39 @@ function handle(socket: WebSocket, raw: string): void {
           const hint = hintForRejoin(room, existing.id);
           if (hint) send(socket, { type: "hint", ...hint });
         } else if (room.phase === "reveal") {
-          const payload = revealPayload(room);
-          if (payload) {
-            send(socket, {
-              type: "reveal",
-              word: payload.word,
-              sentence: payload.sentence,
-              accepted: payload.accepted,
-              attempts: payload.attempts,
-              you: payload.attempts.find((attempt) => attempt.playerId === existing.id) ?? null,
-              serverNow: now(),
-              nextAt: room.phaseEndsAt ?? now(),
-            });
+          if (isMathsRoom(room)) {
+            const maths = mathsRevealPayload(room);
+            if (maths) {
+              send(socket, {
+                type: "reveal",
+                word: "",
+                sentence: "",
+                accepted: [],
+                attempts: maths.attempts,
+                you: maths.attempts.find((attempt) => attempt.playerId === existing.id) ?? null,
+                serverNow: now(),
+                nextAt: room.phaseEndsAt ?? now(),
+                prompt: maths.prompt,
+                answer: maths.answer,
+                working: maths.working,
+                fastest: maths.fastest,
+                game: "maths",
+              });
+            }
+          } else {
+            const payload = revealPayload(room);
+            if (payload) {
+              send(socket, {
+                type: "reveal",
+                word: payload.word,
+                sentence: payload.sentence,
+                accepted: payload.accepted,
+                attempts: payload.attempts,
+                you: payload.attempts.find((attempt) => attempt.playerId === existing.id) ?? null,
+                serverNow: now(),
+                nextAt: room.phaseEndsAt ?? now(),
+              });
+            }
           }
         } else if (room.phase === "leaderboard") {
           send(socket, {
@@ -430,11 +536,13 @@ function handle(socket: WebSocket, raw: string): void {
             type: "podium",
             rows: leaderboardRows(room),
             teams: teamStandings(room),
-            awards: buildAwards(room),
+            awards: isMathsRoom(room) ? buildMathAwards(room) : buildAwards(room),
             words: room.history.map((item) => ({ word: item.word, sentence: item.sentence, accepted: item.accept })),
             serverNow: now(),
             finaleStartsAt: room.finaleStartsAt ?? now(),
             finaleEndsAt: room.finaleEndsAt ?? now(),
+            questions: isMathsRoom(room) ? room.mathHistory : undefined,
+            game: isMathsRoom(room) ? "maths" : "spelling",
           });
         }
         return;
@@ -454,7 +562,7 @@ function handle(socket: WebSocket, raw: string): void {
     meta.playerId = player.id;
     meta.code = code;
     send(socket, { type: "joined", seatToken: player.seatToken, playerId: player.id, code, rejoin: false });
-    if (player.waiting) send(socket, { type: "notice", message: "You are in. You will play from the next word." });
+    if (player.waiting) send(socket, { type: "notice", message: isMathsRoom(room) ? "You are in. You will play from the next question." : "You are in. You will play from the next word." });
     broadcastState(room);
     return;
   }
@@ -485,7 +593,9 @@ function handle(socket: WebSocket, raw: string): void {
 
   if (message.type === "submit") {
     const before = room.phase;
-    const problem = submitAnswer(room, playerId, String(message.text ?? ""), now(), timings);
+    const problem = isMathsRoom(room)
+      ? submitMathAnswer(room, playerId, String(message.text ?? ""), now(), timings)
+      : submitAnswer(room, playerId, String(message.text ?? ""), now(), timings);
     if (problem) {
       send(socket, { type: "error", code: "submit", message: problem });
       return;
@@ -559,7 +669,7 @@ function handle(socket: WebSocket, raw: string): void {
       return;
     }
     if (room.phase !== "podium") return;
-    const capped = capSettings(room.settings, room.usedWordIds);
+    const capped = isMathsRoom(room) ? room.settings : capSettings(room.settings, room.usedWordIds);
     if (!capped) {
       send(socket, { type: "error", code: "no-words", message: "There are not enough unused words left for another game." });
       return;
@@ -576,7 +686,7 @@ function handle(socket: WebSocket, raw: string): void {
       send(socket, { type: "error", code: "settings", message: "Those game settings are not valid." });
       return;
     }
-    const capped = capSettings(settings, room.usedWordIds);
+    const capped = settings.game === "maths" ? settings : capSettings(settings, room.usedWordIds);
     if (!capped) {
       send(socket, { type: "error", code: "no-words", message: "There are not enough words for that choice." });
       return;
@@ -585,9 +695,13 @@ function handle(socket: WebSocket, raw: string): void {
     capped.speakerId = room.settings.speakerId;
     capped.teamMode = room.settings.teamMode;
     capped.teamCount = room.settings.teamCount;
+    const previousGame = room.settings.game ?? "spelling";
     const problem = updateSettings(room, playerId, capped, now());
     if (problem) send(socket, { type: "error", code: "settings", message: problem });
-    else broadcastState(room);
+    else {
+      if ((capped.game ?? "spelling") !== previousGame) resetHints(room);
+      broadcastState(room);
+    }
     return;
   }
 
@@ -613,6 +727,7 @@ function leaveCurrent(socket: WebSocket, dropSeat = false): void {
     if (room.phase === "reveal") {
       // disconnect may have ended the round
     }
+    settleMaths(room);
     broadcastState(room);
     if (room.players.length === 0) rooms.delete(room.code);
     else rebroadcastRounds(room);
@@ -701,7 +816,10 @@ setInterval(() => {
     const events = tickRoom(room, t, timings);
     for (const event of events) {
       if (event.type === "need-round" || event.type === "next-round") startRound(room);
-      if (event.type === "reveal" && before !== "reveal") emitReveal(room);
+      if (event.type === "reveal" && before !== "reveal") {
+        if (isMathsRoom(room) && room.phase === "answer") revealMathRound(room, t, timings);
+        emitReveal(room);
+      }
       if (event.type === "leaderboard") emitLeaderboard(room);
       if (event.type === "podium") emitPodium(room);
       if (event.type === "autostart" || event.type === "answer-open") broadcastState(room);

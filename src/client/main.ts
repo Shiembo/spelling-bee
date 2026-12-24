@@ -19,6 +19,19 @@ import {
   tone,
   unlockAudio,
 } from "./audio";
+import {
+  bindMathPad,
+  gamePickerHtml,
+  isMathsSettings,
+  mathsCreateHint,
+  mathsLobbyNote,
+  mathsPlayAgainHtml,
+  mathsPodiumRecap,
+  mathsRevealHtml,
+  mathsRoundHtml,
+  mathsTopicHtml,
+} from "./maths";
+import type { GameId, MathsTopic } from "../shared/maths";
 
 type Screen = "home" | "create" | "join" | "room";
 
@@ -34,6 +47,8 @@ interface RoundView {
   waiting: boolean;
   speak: boolean;
   speakerName: string | null;
+  prompt?: string;
+  game?: GameId;
 }
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
@@ -42,6 +57,8 @@ const state = {
   nickname: localStorage.getItem("hearthbee.nickname") ?? "",
   difficulty: "medium" as Difficulty,
   category: "all" as CategoryId,
+  game: "spelling" as GameId,
+  topic: "bodmas" as MathsTopic,
   rounds: DEFAULT_ROUNDS,
   joinCode: "",
   error: "",
@@ -51,9 +68,9 @@ const state = {
   playerId: "",
   code: "",
   round: null as RoundView | null,
-  reveal: null as null | { word: string; sentence: string; accepted: string[]; attempts: RevealAttempt[]; you: RevealAttempt | null },
+  reveal: null as null | { word: string; sentence: string; accepted: string[]; attempts: RevealAttempt[]; you: RevealAttempt | null; prompt?: string; answer?: number; working?: string; fastest?: { nickname: string; elapsedMs: number }[]; game?: GameId },
   board: null as LeaderboardRow[] | null,
-  podium: null as null | { rows: LeaderboardRow[]; teams: TeamStanding[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[]; finaleStartsAt: number; finaleEndsAt: number },
+  podium: null as null | { rows: LeaderboardRow[]; teams: TeamStanding[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[]; finaleStartsAt: number; finaleEndsAt: number; questions?: { prompt: string; answer: number; working: string }[]; game?: GameId },
   teams: [] as TeamStanding[],
   hint: null as null | { firstLetter: string; length: number; round: number },
   submittedNames: [] as string[],
@@ -68,7 +85,7 @@ const state = {
   optionsOpen: false,
   upcomingFinal: false,
   connecting: false,
-  pendingAction: null as null | { type: "create"; nickname: string; difficulty: Difficulty; category: CategoryId; rounds: number } | { type: "join"; code: string; nickname: string },
+  pendingAction: null as null | { type: "create"; nickname: string; difficulty: Difficulty; category: CategoryId; rounds: number; game?: GameId; topic?: MathsTopic } | { type: "join"; code: string; nickname: string },
 };
 
 let socket: WebSocket | null = null;
@@ -219,6 +236,10 @@ function onMessage(message: ServerMessage): void {
     state.snapshot = message.snapshot;
     state.teams = message.snapshot.teams ?? [];
     state.clockOffset = message.snapshot.serverNow - Date.now();
+    state.game = message.snapshot.settings.game ?? "spelling";
+    state.topic = message.snapshot.settings.topic ?? "bodmas";
+    state.difficulty = message.snapshot.settings.difficulty;
+    state.category = message.snapshot.settings.category;
     if (message.snapshot.phase === "lobby" || message.snapshot.phase === "countdown") {
       state.round = null;
       state.reveal = null;
@@ -252,7 +273,7 @@ function onMessage(message: ServerMessage): void {
     }
     state.notice = message.waiting ? "You will play from the next word." : "";
     render();
-    if (!sameRound || becameSpeaker) void beginRoundAudio(message);
+    if ((!sameRound || becameSpeaker) && message.game !== "maths") void beginRoundAudio(message);
     return;
   }
   if (message.type === "submitted") {
@@ -410,14 +431,15 @@ function createHtml(): string {
   return `
     <h2>Create a game</h2>
     <label class="field"><span>Your nickname</span><input id="nickname" type="text" maxlength="16" value="${escapeHtml(state.nickname)}" autocomplete="nickname" /></label>
+    ${gamePickerHtml(state.game)}
     <label class="field"><span>Difficulty</span></label>
     <div class="segment" id="difficulty">
       ${DIFFICULTIES.map((item) => `<button type="button" data-difficulty="${item.id}" aria-pressed="${state.difficulty === item.id}">${item.label}</button>`).join("")}
     </div>
-    <p class="note">${escapeHtml(DIFFICULTIES.find((item) => item.id === state.difficulty)?.hint ?? "")}</p>
-    <label class="field"><span>Category</span>
+    <p class="note">${escapeHtml(mathsCreateHint(state.game, state.difficulty))}</p>
+    ${state.game === "maths" ? mathsTopicHtml(state.topic) : `<label class="field"><span>Category</span>
       <select id="category">${CATEGORIES.map((item) => `<option value="${item.id}" ${state.category === item.id ? "selected" : ""}>${item.label}</option>`).join("")}</select>
-    </label>
+    </label>`}
     <label class="field"><span>Rounds</span></label>
     <div class="segment" id="rounds">
       ${[3, 5, 8, 10, 12].map((count) => `<button type="button" data-rounds="${count}" aria-pressed="${state.rounds === count}">${count}</button>`).join("")}
@@ -452,7 +474,7 @@ function roomHtml(): string {
   if (state.board || snap.phase === "leaderboard") return boardHtml();
   if (state.reveal || snap.phase === "reveal") return revealHtml();
   if (state.round && (snap.phase === "listen" || snap.phase === "answer" || snap.phase === "countdown")) return roundHtml();
-  if (snap.phase === "countdown") return `<h2>Starting</h2><p class="lede">Get ready to listen.</p>`;
+  if (snap.phase === "countdown") return `<h2>Starting</h2><p class="lede">${isMathsSettings(snap.settings) ? "Get ready." : "Get ready to listen."}</p>`;
   return lobbyHtml();
 }
 
@@ -472,9 +494,10 @@ function lobbyHtml(): string {
         </div>
         <canvas class="qr" id="qr" width="148" height="148" aria-label="QR code for the join link"></canvas>
         <p class="note">${escapeHtml(labelFor(snap))}</p>
-        <p class="note">British spelling is used. American spellings count too.</p>
-        ${speakerNote(snap)}
-        ${me?.host ? speakerControls(snap) : ""}
+        ${isMathsSettings(snap.settings) ? "" : `<p class="note">British spelling is used. American spellings count too.</p>`}
+        ${isMathsSettings(snap.settings) ? "" : speakerNote(snap)}
+        ${me?.host ? gameSwitchHtml(snap) : ""}
+        ${me?.host && !isMathsSettings(snap.settings) ? speakerControls(snap) : ""}
         ${teamLobbyHtml(snap, Boolean(me?.host))}
       </section>
       <section>
@@ -529,8 +552,17 @@ function reactionBar(): string {
 }
 
 function labelFor(snap: LobbySnapshot): string {
+  if (isMathsSettings(snap.settings)) return mathsLobbyNote(snap);
   const category = CATEGORIES.find((item) => item.id === snap.settings.category)?.label ?? snap.settings.category;
   return `${snap.settings.difficulty} · ${category} · ${snap.settings.rounds} rounds`;
+}
+
+function gameSwitchHtml(snap: LobbySnapshot): string {
+  return `<div class="game-switch">${gamePickerHtml(snap.settings.game ?? "spelling", "game-lobby")}${isMathsSettings(snap.settings) ? mathsTopicHtml(snap.settings.topic ?? "bodmas") : ""}</div>`;
+}
+
+function mathsNow(): boolean {
+  return isMathsSettings(state.snapshot?.settings) || state.round?.game === "maths" || state.reveal?.game === "maths" || state.podium?.game === "maths";
 }
 
 function roundHtml(): string {
@@ -538,6 +570,26 @@ function roundHtml(): string {
   const snap = state.snapshot!;
   const me = you();
   const open = snap.phase === "answer";
+  if (round.game === "maths" || isMathsSettings(snap.settings)) {
+    const left = Math.max(0, round.answerClosesAt - serverNow());
+    const total = Math.max(1, round.answerClosesAt - round.answerOpensAt);
+    const width = open ? Math.max(0, Math.min(100, (left / total) * 100)) : 100;
+    return mathsRoundHtml({
+      round: round.round,
+      total: round.total,
+      final: round.final,
+      nickname: me?.nickname ?? "",
+      topic: round.categoryLabel,
+      prompt: round.prompt ?? "",
+      waiting: round.waiting,
+      open,
+      submitted: Boolean(me?.submitted),
+      width,
+      submittedNames: state.submittedNames,
+      notice: state.notice,
+      error: state.error,
+    });
+  }
   const left = Math.max(0, round.answerClosesAt - serverNow());
   const total = Math.max(1, round.answerClosesAt - round.answerOpensAt);
   const width = open ? Math.max(0, Math.min(100, (left / total) * 100)) : 100;
@@ -577,7 +629,18 @@ function roundHtml(): string {
 
 function revealHtml(): string {
   const reveal = state.reveal;
-  if (!reveal) return `<p class="lede">Marking the spellings…</p>`;
+  if (reveal && (reveal.game === "maths" || reveal.answer != null)) {
+    return mathsRevealHtml({
+      prompt: reveal.prompt ?? "",
+      answer: reveal.answer ?? 0,
+      working: reveal.working ?? "",
+      fastest: reveal.fastest ?? [],
+      you: reveal.you,
+      attempts: reveal.attempts,
+      reactions: reactionBar(),
+    });
+  }
+  if (!reveal) return `<p class="lede">${mathsNow() ? "Marking the answers…" : "Marking the spellings…"}</p>`;
   const youAttempt = reveal.you;
   const marks = youAttempt ? markAttempt(youAttempt.attempt || "", reveal.word, reveal.accepted) : [];
   return `
@@ -600,7 +663,7 @@ function boardHtml(): string {
   return `
     <h2>Scores</h2>
     ${teamStandingsHtml(state.teams)}
-    ${state.upcomingFinal ? `<p class="note" data-testid="double-soon">Next word is the last one. Double points.</p>` : ""}
+    ${state.upcomingFinal ? `<p class="note" data-testid="double-soon">${mathsNow() ? "Next question is the last one. Double points." : "Next word is the last one. Double points."}</p>` : ""}
     <ol class="board">
       ${rows.map((row) => `
         <li>
@@ -672,15 +735,16 @@ function podiumHtml(): string {
       <h2>Awards</h2>
       ${podium.awards.length ? podium.awards.map((award) => `<article><strong>${escapeHtml(award.title)}</strong><div>${escapeHtml(award.nickname)} · ${escapeHtml(award.detail)}</div></article>`).join("") : `<p class="note">No extra awards this time.</p>`}
     </section>
-    <section class="recap">
+    ${podium.game === "maths" ? mathsPodiumRecap(podium.questions ?? []) : `<section class="recap">
       <h2>The words</h2>
       <ul class="players">${podium.words.map((item) => `<li><span>${escapeHtml(spellingLine(item.word, item.accepted ?? []))}</span><span class="meta">${escapeHtml(item.sentence)}</span></li>`).join("")}</ul>
-    </section>
+    </section>`}
     ${reactionBar()}
     ${me?.host ? `
       <div class="stack">
         <button class="primary" id="again" type="button">Play again</button>
       </div>
+      ${isMathsSettings(snap?.settings) ? mathsPlayAgainHtml(snap, snap?.settings.difficulty ?? state.difficulty, snap?.settings.topic ?? state.topic) : `
       <label class="field"><span>Difficulty</span></label>
       <div class="segment" id="difficulty">
         ${DIFFICULTIES.map((item) => `<button type="button" data-difficulty="${item.id}" aria-pressed="${snap?.settings.difficulty === item.id}">${item.label}</button>`).join("")}
@@ -688,6 +752,7 @@ function podiumHtml(): string {
       <label class="field"><span>Category</span>
         <select id="category">${CATEGORIES.map((item) => `<option value="${item.id}" ${snap?.settings.category === item.id ? "selected" : ""}>${item.label}</option>`).join("")}</select>
       </label>
+      ${gamePickerHtml(snap?.settings.game ?? "spelling", "game-again")}`}
     ` : `<p class="note">The host can start another game with this room.</p>`}
   `;
 }
@@ -746,15 +811,24 @@ function bind(): void {
   document.querySelector("#category")?.addEventListener("change", (event) => {
     state.category = (event.target as HTMLSelectElement).value as CategoryId;
     if (state.snapshot?.players.find((player) => player.id === state.playerId)?.host) {
-      send({ type: "updateSettings", difficulty: state.snapshot.settings.difficulty, category: state.category, rounds: state.snapshot.settings.rounds });
+      sendSettings();
     }
+  });
+  document.querySelector("#topic")?.addEventListener("change", (event) => {
+    state.topic = (event.target as HTMLSelectElement).value as MathsTopic;
+    if (state.snapshot?.players.find((player) => player.id === state.playerId)?.host) sendSettings();
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-game]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.game = button.dataset.game === "maths" ? "maths" : "spelling";
+      if (state.snapshot?.players.find((player) => player.id === state.playerId)?.host) sendSettings();
+      else render();
+    });
   });
   document.querySelectorAll<HTMLButtonElement>("[data-difficulty]").forEach((button) => {
     button.addEventListener("click", () => {
       state.difficulty = button.dataset.difficulty as Difficulty;
-      if (state.podium && state.snapshot) {
-        send({ type: "updateSettings", difficulty: state.difficulty, category: state.snapshot.settings.category, rounds: state.snapshot.settings.rounds });
-      }
+      if (state.podium && state.snapshot) sendSettings();
       render();
     });
   });
@@ -766,7 +840,7 @@ function bind(): void {
   });
   document.querySelector("#create")?.addEventListener("click", () => {
     void unlockAudio();
-    send({ type: "create", nickname: state.nickname, difficulty: state.difficulty, category: state.category, rounds: state.rounds });
+    send({ type: "create", nickname: state.nickname, difficulty: state.difficulty, category: state.category, rounds: state.rounds, game: state.game, topic: state.topic });
   });
   document.querySelector("#join")?.addEventListener("click", () => {
     void unlockAudio();
@@ -838,18 +912,35 @@ function bind(): void {
   });
   document.querySelector("#answer-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
-    const input = document.querySelector<HTMLInputElement>("#answer");
-    if (!input) return;
-    send({ type: "submit", text: input.value });
-    tone("submit");
-    haptic(12);
+    submitCurrentAnswer();
   });
+  bindMathPad(() => submitCurrentAnswer());
   document.querySelectorAll<HTMLButtonElement>("[data-react]").forEach((button) => {
     button.addEventListener("click", () => send({ type: "react", text: button.dataset.react }));
   });
   document.querySelector("#again")?.addEventListener("click", () => send({ type: "playAgain" }));
   const answer = document.querySelector<HTMLInputElement>("#answer");
-  if (answer && state.snapshot?.phase === "answer" && !you()?.submitted && !answer.value) answer.focus();
+  if (answer && state.snapshot?.phase === "answer" && !you()?.submitted && !answer.value && !mathsNow()) answer.focus();
+}
+
+function submitCurrentAnswer(): void {
+  const input = document.querySelector<HTMLInputElement>("#answer");
+  if (!input) return;
+  send({ type: "submit", text: input.value });
+  tone("submit");
+  haptic(12);
+}
+
+function sendSettings(): void {
+  if (!state.snapshot) return;
+  send({
+    type: "updateSettings",
+    difficulty: state.difficulty,
+    category: state.category,
+    rounds: state.snapshot.settings.rounds,
+    game: state.game,
+    topic: state.topic,
+  });
 }
 
 function fitDock(): void {
@@ -864,7 +955,7 @@ window.visualViewport?.addEventListener("scroll", fitDock);
 
 function noteAudioLock(): void {
   if (document.visibilityState !== "visible") return;
-  if (!state.round?.speak || state.round.waiting) return;
+  if (!state.round?.speak || state.round.waiting || state.round.game === "maths") return;
   if (!audioNeedsTap()) return;
   state.hearFailed = true;
   render();

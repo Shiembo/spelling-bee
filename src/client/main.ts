@@ -473,6 +473,7 @@ function render(): void {
   }
   fitDock();
   paintLetters();
+  countEarnings();
   document.querySelector<HTMLInputElement>("#answer")?.addEventListener("input", paintLetters);
   paintClock();
 }
@@ -951,16 +952,19 @@ function revealHtml(): string {
   const youAttempt = reveal.you;
   const marks = youAttempt ? markAttempt(youAttempt.attempt || "", reveal.word, reveal.accepted) : [];
   return `
-    <div class="reveal-word" data-testid="reveal-word">${[...reveal.word].map((letter, index) => `<span style="animation-delay:${index * 70}ms">${escapeHtml(letter)}</span>`).join("")}</div>
-    ${reveal.accepted.length ? `<p class="note" data-testid="also-spelling">${escapeHtml(spellingLine(reveal.word, reveal.accepted))}</p>` : ""}
-    <p class="lede">${escapeHtml(reveal.sentence)}</p>
-    <div class="attempt">${youAttempt?.attempt ? marks.map((mark) => `<span class="${mark.mark}">${escapeHtml(mark.char)}</span>`).join("") : "No answer"}</div>
-    <p class="stamp ${youAttempt?.correct ? "" : "bad"}">${youAttempt?.correct ? "Correct!" : "So close!"}</p>
-    <p class="result-line ${youAttempt?.correct ? "is-right" : "is-wrong"}">${youAttempt?.correct ? `Correct. ${youAttempt.points} points.` : "Wrong. No points."}</p>
-    <ul class="players">
-      ${reveal.attempts.map((attempt) => `<li><span>${escapeHtml(attempt.nickname)}</span><span class="meta">${attempt.correct ? `+${attempt.points}` : "0"}</span></li>`).join("")}
-    </ul>
-    ${reactionBar()}
+    <section class="reveal-stage">
+      <div class="reveal-word" data-testid="reveal-word">${[...reveal.word].map((letter, index) => `<span style="animation-delay:${index * 70}ms">${escapeHtml(letter)}</span>`).join("")}</div>
+      ${reveal.accepted.length ? `<p class="also-line" data-testid="also-spelling">${escapeHtml(spellingLine(reveal.word, reveal.accepted))}</p>` : ""}
+      <p class="lede reveal-sentence">${escapeHtml(reveal.sentence)}</p>
+      <p class="stamp ${youAttempt?.correct ? "" : "bad"}">${youAttempt?.correct ? "Correct!" : "So close!"}</p>
+      <p class="earn ${youAttempt?.correct ? "is-right" : "is-wrong"}"><b data-earn="${youAttempt?.points ?? 0}">0</b><span>points</span></p>
+      <p class="result-line ${youAttempt?.correct ? "is-right" : "is-wrong"}">${youAttempt?.correct ? `Correct. ${youAttempt.points} points.` : "Wrong. No points."}</p>
+      <div class="attempt" aria-label="Your spelling">${youAttempt?.attempt ? marks.map((mark) => `<span class="${mark.mark}">${escapeHtml(mark.char)}</span>`).join("") : "No answer"}</div>
+      <ul class="score-chips">
+        ${reveal.attempts.map((attempt) => `<li>${avatarHtml(attempt.playerId, attempt.correct ? "cheering" : "wincing", 56)}<span>${escapeHtml(attempt.nickname)}</span><strong>${attempt.correct ? `+${attempt.points}` : "0"}</strong></li>`).join("")}
+      </ul>
+      ${reactionBar()}
+    </section>
   `;
 }
 
@@ -971,17 +975,19 @@ function boardHtml(): string {
     <p data-testid="round-progress">Round ${Math.min((state.snapshot?.roundIndex ?? 0) + 1, state.snapshot?.roundTotal ?? 0)} of ${state.snapshot?.roundTotal ?? ""}</p>
     ${teamStandingsHtml(state.teams)}
     ${state.upcomingFinal ? `<p class="note" data-testid="double-soon">${mathsNow() ? "Next question is the last one. Double points." : "Next word is the last one. Double points."}</p>` : ""}
-    <div class="score-count">
-      <p class="score-count-label" data-count-label data-testid="scores-countdown">${escapeHtml(scoresCountdownLabel(mathsNow(), state.upcomingFinal, secondsLeft(phaseEnd(), serverNow())))}</p>
-      <div class="big-count" data-count>${secondsLeft(phaseEnd(), serverNow())}</div>
-    </div>
+    <p class="score-count-label" data-count-label data-testid="scores-countdown">${escapeHtml(scoresCountdownLabel(mathsNow(), state.upcomingFinal, secondsLeft(phaseEnd(), serverNow())))}</p>
     <ol class="board race">
       ${rows.map((row) => {
-        const top = Math.max(1, rows[0]?.score ?? 1);
-        const width = Math.max(8, Math.round((row.score / top) * 100));
-        return `<li>
+        const top = rows[0]?.score ?? 0;
+        const width = top > 0 ? Math.round((row.score / top) * 100) : 0;
+        const move = row.rank < row.previousRank ? "up" : row.rank > row.previousRank ? "down" : "";
+        return `<li class="${row.rank === 1 ? "is-leader" : ""}">
+          <span class="rank">${row.rank}</span>
           ${avatarHtml(row.playerId, row.rank === 1 ? "crowned" : "idle", 56)}
-          <div><div class="who">${escapeHtml(row.nickname)}</div><div class="lane"><b style="transform:scaleX(${width / 100})"></b></div></div>
+          <div>
+            <div class="who">${escapeHtml(row.nickname)}${move ? `<span class="move ${move}">${move === "up" ? "Up" : "Down"}</span>` : ""}</div>
+            <div class="lane"><b style="transform:scaleX(${width / 100})"></b></div>
+          </div>
           <span class="pts">${row.score}</span>
         </li>`;
       }).join("")}
@@ -1011,19 +1017,34 @@ function finaleHtml(podium: NonNullable<typeof state.podium>): string {
   const second = rows[1];
   const winners = winnersOf(rows);
   const me = you();
-  let body = `<p class="note">The scores are in</p><h1>Drumroll</h1>`;
-  if (rows.length >= 3 && step >= 0.18) body = `<p class="note">Third</p><h1>${escapeHtml(third!.nickname)}</h1><p class="lede">${third!.score} points</p>`;
-  if (rows.length >= 2 && step >= 0.4) body = `<p class="note">Second</p><h1>${escapeHtml(second!.nickname)}</h1><p class="lede">${second!.score} points</p>`;
-  if (step >= 0.58 && step < 0.74) body = `<p class="note">And the winner</p><h1>…</h1>`;
-  if (step >= 0.74) {
-    body = `<p class="note">${(podium.teams?.length ? podium.teams.filter((team) => team.score === podium.teams[0]?.score).length > 1 : winners.length > 1) ? "Joint winners" : "Winner"}</p><h1 class="winner-name">${escapeHtml(winnerLabel(rows, podium.teams ?? []))}</h1><div class="confetti" aria-hidden="true"></div>`;
-  }
+  const showThird = rows.length >= 3 && step >= 0.18;
+  const showSecond = rows.length >= 2 && step >= 0.4;
+  const showFirst = step >= 0.74;
+  const cue = showFirst ? ((podium.teams?.length ? podium.teams.filter((team) => team.score === podium.teams[0]?.score).length > 1 : winners.length > 1) ? "Joint winners" : "Winner")
+    : step >= 0.58 ? "And the winner"
+    : showSecond ? "Second"
+    : showThird ? "Third"
+    : "Drumroll";
   return `
     <div class="finale" data-testid="finale">
-      ${body}
+      <div class="spotlight" aria-hidden="true"></div>
+      <div class="finale-bee">${beeSvg({ id: "mascot", mood: showFirst ? "crowned" : "cheering", size: 120, title: GAME_NAME, mascot: true })}</div>
+      <p class="finale-cue">${cue}</p>
+      <div class="podium finale-podium">
+        ${showSecond ? finalePlace(second, "Second") : `<div class="place"></div>`}
+        ${showFirst ? finalePlace(rows[0], "First", true) : `<div class="place first"><div class="note">First</div><div class="who">…</div></div>`}
+        ${showThird ? finalePlace(third, "Third") : `<div class="place"></div>`}
+      </div>
+      ${showFirst ? `<h1 class="winner-name">${escapeHtml(winnerLabel(rows, podium.teams ?? []))}</h1>` : ""}
+      ${showFirst && !reduced ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 17) % 100}%;animation-delay:${(i % 6) * 80}ms;background:${["#ffc53d", "#e23d4a", "#3ddea8", "#fff8ee"][i % 4]}"></i>`).join("")}</div>` : ""}
       ${me?.host ? `<button class="quiet" id="skip-finale" type="button">Skip</button>` : ""}
     </div>
   `;
+}
+
+function finalePlace(row: LeaderboardRow | undefined, label: string, first = false): string {
+  if (!row) return `<div class="place"><div class="note">${label}</div></div>`;
+  return `<div class="place ${first ? "first" : ""}">${avatarHtml(row.playerId, first ? "crowned" : "cheering", first ? 88 : 64)}<div class="note">${label}</div><div class="who">${escapeHtml(row.nickname)}</div><div class="pts">${row.score}</div></div>`;
 }
 
 function podiumHtml(): string {
@@ -1258,6 +1279,24 @@ function sendSettings(): void {
     game: state.game,
     topic: state.topic,
   });
+}
+
+function countEarnings(): void {
+  const node = document.querySelector<HTMLElement>("[data-earn]");
+  if (!node) return;
+  const target = Number(node.dataset.earn || "0");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || target <= 0) {
+    node.textContent = String(target);
+    return;
+  }
+  const started = performance.now();
+  const tick = (now: number) => {
+    if (!node.isConnected) return;
+    const t = Math.min(1, (now - started) / 700);
+    node.textContent = String(Math.round(target * t));
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 }
 
 function paintLetters(): void {

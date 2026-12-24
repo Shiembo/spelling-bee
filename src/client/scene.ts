@@ -17,7 +17,7 @@ function bulbs(): string {
     const y = 18 + (i % 2) * 10;
     return `<circle cx="${x}" cy="${y + 8}" r="6" fill="${colors[i % colors.length]}" stroke="#1a1408" stroke-width="1.5"/>`;
   }).join("");
-  return `<svg class="fairy" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 C 40 28, 80 0, 120 16 S 200 28, 240 10 S 320 26, 400 8" fill="none" stroke="#1a1408" stroke-width="2"/>${bulbs}</svg>`;
+  return `<svg class="fairy" viewBox="0 0 400 40" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M0 8 C 40 28, 80 0, 120 16 S 200 28, 240 10 S 320 26, 400 8" fill="none" stroke="#1a1408" stroke-width="2"/>${bulbs}</svg>`;
 }
 
 function hive(): string {

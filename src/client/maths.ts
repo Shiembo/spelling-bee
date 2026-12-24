@@ -118,9 +118,11 @@ export function mathsRevealHtml(input: {
     <p class="math-working" data-testid="math-working">${escapeMath(input.working)}</p>
     <p class="math-first" data-testid="math-first">${escapeMath(first)}</p>
     ${rest.length ? `<p class="note">${rest.map((entry) => `${escapeMath(entry.nickname)}, ${formatSeconds(entry.elapsedMs)} seconds`).join(" · ")}</p>` : ""}
+    <p class="stamp ${input.you?.correct ? "" : "bad"}">${input.you?.correct ? "Correct!" : "So close!"}</p>
+    <p class="earn ${input.you?.correct ? "is-right" : "is-wrong"}"><b data-earn="${input.you?.points ?? 0}">0</b><span>points</span></p>
     <p class="result-line ${input.you?.correct ? "is-right" : "is-wrong"}">${input.you?.correct ? `Correct. ${input.you.points} points.` : "Wrong. No points."}</p>
-    <ul class="players">
-      ${input.attempts.map((attempt) => `<li><span>${escapeMath(attempt.nickname)}</span><span class="meta">${attempt.correct ? `+${attempt.points}` : "0"}</span></li>`).join("")}
+    <ul class="score-chips">
+      ${input.attempts.map((attempt) => `<li><span>${escapeMath(attempt.nickname)}</span><strong>${attempt.correct ? `+${attempt.points}` : "0"}</strong></li>`).join("")}
     </ul>
     ${input.reactions}
   `;

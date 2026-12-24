@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "node --import tsx src/server/index.ts",
-    "build": "node scripts/render-share.mjs && vite build && tsc -p tsconfig.server.json",
+    "build": "vite build && tsc -p tsconfig.server.json",
+    "share": "node scripts/render-share.mjs",
     "start": "node dist/server/index.js",
     "test": "vitest run",
     "test:e2e": "playwright test",

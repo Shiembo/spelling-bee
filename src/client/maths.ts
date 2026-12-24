@@ -63,6 +63,7 @@ export function mathsRoundHtml(input: {
   waiting: boolean;
   open: boolean;
   submitted: boolean;
+  sending?: boolean;
   width: number;
   submittedNames: string[];
   notice: string;
@@ -76,7 +77,7 @@ export function mathsRoundHtml(input: {
     </div>
     <div class="listen-stage round-stage">
       ${input.final ? `<p class="note" data-testid="double-points">Last question. Double points.</p>` : ""}
-      ${input.waiting ? `<p class="lede">You joined during a round. You can play from the next one.</p>` : `<p class="round-cue">${input.submitted ? "Locked in" : "Type the answer"}</p>`}
+      ${input.waiting ? `<p class="lede">You joined during a round. You can play from the next one.</p>` : `<p class="round-cue">${input.submitted ? "Locked in" : input.sending ? "Sending…" : "Type the answer"}</p>`}
       <div class="math-question" data-testid="math-question" aria-label="${escapeMath(spokenMathsPrompt(input.prompt))}">${escapeMath(input.prompt)}</div>
       <p class="submitted">${input.submittedNames.length ? `In: ${input.submittedNames.map(escapeMath).join(", ")}` : "Nobody has sent an answer yet."}</p>
       ${input.notice ? `<p class="notice">${escapeMath(input.notice)}</p>` : ""}
@@ -89,7 +90,7 @@ export function mathsRoundHtml(input: {
             <span>Your answer</span>
             <input id="answer" type="text" name="answer" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" ${input.submitted || !input.open ? "disabled" : ""} />
           </label>
-          <button type="submit" ${input.submitted || !input.open ? "disabled" : ""}>${input.submitted ? "Sent" : "Submit"}</button>
+          <button type="submit" ${input.submitted || input.sending || !input.open ? "disabled" : ""}>${input.submitted ? "Sent" : input.sending ? "Sending…" : "Submit"}</button>
         </form>
         <div class="math-pad" data-testid="math-pad">
           ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((digit) => `<button type="button" data-math="${digit}" ${input.submitted || !input.open ? "disabled" : ""}>${digit}</button>`).join("")}

@@ -37,6 +37,7 @@ export function knowledgeRoundHtml(input: {
   waiting: boolean;
   open: boolean;
   submitted: boolean;
+  sending?: boolean;
   submittedNames: string[];
   notice: string;
   error: string;
@@ -49,7 +50,7 @@ export function knowledgeRoundHtml(input: {
     </div>
     <div class="listen-stage round-stage">
       ${input.final ? `<p class="note" data-testid="double-points">Last question. Double points.</p>` : ""}
-      <p class="round-cue">${input.waiting ? "Next question soon" : input.submitted ? "Locked in" : "Type the answer"}</p>
+      <p class="round-cue">${input.waiting ? "Next question soon" : input.submitted ? "Locked in" : input.sending ? "Sending…" : "Type the answer"}</p>
       <p class="lede">${input.waiting ? "You joined during a round. You can play from the next one." : "Read the question, then type what you know."}</p>
       <div class="math-question" data-testid="knowledge-question">${escapeKnowledge(input.prompt)}</div>
       ${input.hintHtml}
@@ -64,7 +65,7 @@ export function knowledgeRoundHtml(input: {
             <span>Your answer</span>
             <input id="answer" type="text" name="answer" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" ${input.submitted || !input.open ? "disabled" : ""} />
           </label>
-          <button type="submit" ${input.submitted || !input.open ? "disabled" : ""}>${input.submitted ? "Sent" : "Submit"}</button>
+          <button type="submit" ${input.submitted || input.sending || !input.open ? "disabled" : ""}>${input.submitted ? "Sent" : input.sending ? "Sending…" : "Submit"}</button>
         </form>
       </div>`}
   `;
@@ -90,7 +91,7 @@ export function knowledgeRevealHtml(input: {
     <p class="lede" data-testid="knowledge-fact">${escapeKnowledge(input.fact)}</p>
     <p class="math-first" data-testid="knowledge-first">${escapeKnowledge(line)}</p>
     <p class="lede">${input.you?.correct ? `Correct. ${input.you.points} points.` : "Not this time. No points."}</p>
-    <ul class="players">
+    <ul class="players reveal-attempts">
       ${input.attempts.map((attempt) => `<li><span>${escapeKnowledge(attempt.nickname)} · ${escapeKnowledge(attempt.attempt || "No answer")}</span><span class="meta">${attempt.correct ? `+${attempt.points}` : "0"}</span></li>`).join("")}
     </ul>
     ${input.reactions}

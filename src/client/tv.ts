@@ -410,10 +410,10 @@ function render(): void {
           ${logoSvg(GAME_NAME)}
         </div>
         <div class="tv-top-meta">${state.snapshot ? `Room ${escapeHtml(state.snapshot.code)}` : "TV screen"}</div>
+        ${state.gate === "watch" ? soundGateHtml() : ""}
       </header>
       <main class="tv-main"><div class="tv-panel">${screenHtml()}</div></main>
       <div class="tv-floaters">${state.reactions.map((item) => `<div>${escapeHtml(item)}</div>`).join("")}</div>
-      ${state.gate === "watch" ? soundGateHtml() : ""}
     </div>
   `;
   document.body.classList.toggle("tv-finale", Boolean(state.podium && serverNow() < state.podium.finaleEndsAt));
@@ -526,7 +526,7 @@ function lobbyHtml(): string {
             <li class="tv-player ${player.ready ? "is-ready" : ""} ${player.connected ? "" : "is-away"}">
               ${avatarHtml(player.id, player.ready ? "cheering" : "idle", 72)}
               <span class="tv-player-name">${escapeHtml(player.nickname)}</span>
-              <span class="tv-player-meta">${player.host ? "Host · " : ""}${player.connected ? (player.ready ? "Ready" : "Not ready") : "Away"}</span>
+              <span class="tv-player-meta">${player.connected ? (player.ready ? "Ready" : "Not ready") : "Away"}${player.host ? " · Host" : ""}</span>
             </li>`).join("")}
         </ul>
       </div>
@@ -569,7 +569,9 @@ function roundHtml(): string {
         ? "Type the word on your phone."
         : round.speak
           ? (state.playing ? "Listen. The TV is reading the word." : "Listen. The word, then a sentence, then the word again.")
-          : `Listen to ${escapeHtml(round.speakerName ?? "the reader")}.`;
+          : round.speakerName
+            ? `Listen to ${escapeHtml(round.speakerName)}.`
+            : "Listen on your phone. The word is being read.";
   return `
     <section class="tv-stage">
       <div class="tv-round-head">
@@ -591,7 +593,10 @@ function roundHtml(): string {
         <p class="tv-answered" data-testid="tv-answered">${counts.answered} of ${counts.answering} answered</p>
         ${teamsHtml()}
         <ul class="tv-answer-pips${denseClass(live.length)}">
-          ${live.map((player) => `<li class="${player.submitted ? "in" : ""}">${avatarHtml(player.id, player.submitted ? "cheering" : "listening", 64)}<span>${escapeHtml(player.nickname)}</span></li>`).join("")}
+          ${live.map((player) => {
+            const answered = player.submitted || state.submittedNames.includes(player.nickname);
+            return `<li class="${answered ? "in" : ""}">${avatarHtml(player.id, answered ? "cheering" : "listening", 64)}<span>${escapeHtml(player.nickname)}</span></li>`;
+          }).join("")}
         </ul>
         ${state.notice ? `<p class="tv-note">${escapeHtml(state.notice)}</p>` : ""}
       </div>
@@ -608,7 +613,11 @@ function fastestHtml(reveal: NonNullable<typeof state.reveal>): string {
   const ranked = reveal.attempts
     .filter((attempt) => attempt.correct && attempt.elapsedMs != null)
     .sort((a, b) => (a.elapsedMs ?? 0) - (b.elapsedMs ?? 0));
-  if (!ranked.length) return `<p class="tv-do">Nobody got it this time.</p>`;
+  if (!reveal.attempts.some((attempt) => attempt.correct)) return `<p class="tv-do">Nobody got it this time.</p>`;
+  if (!ranked.length) {
+    const names = reveal.attempts.filter((attempt) => attempt.correct).map((attempt) => attempt.nickname);
+    return `<p class="tv-do">Got it: ${escapeHtml(names.join(", "))}</p>`;
+  }
   const best = ranked[0]!.elapsedMs;
   const names = ranked.filter((attempt) => attempt.elapsedMs === best).map((attempt) => attempt.nickname);
   return `<p class="tv-do">Fastest: ${escapeHtml(names.join(" and "))}</p>`;
@@ -663,8 +672,7 @@ function boardHtml(): string {
             <span class="tv-rank">${row.rank}</span>
             ${avatarHtml(row.playerId, row.rank === 1 ? "cheering" : "idle", 52)}
             <span class="tv-who">${escapeHtml(row.nickname)}</span>
-            <span class="tv-score">${row.score}</span>
-            <span class="tv-delta ${row.rank < row.previousRank ? "up" : row.rank > row.previousRank ? "down" : ""}">${row.rank < row.previousRank ? `up ${row.previousRank - row.rank}` : row.rank > row.previousRank ? `down ${row.rank - row.previousRank}` : row.delta > 0 ? `+${row.delta}` : ""}</span>
+            <span class="tv-score">${row.score}${row.previousRank > 0 && row.rank < row.previousRank ? ` · up ${row.previousRank - row.rank}` : row.previousRank > 0 && row.rank > row.previousRank ? ` · down ${row.rank - row.previousRank}` : ""}</span>
           </li>`).join("")}
       </ol>
     </section>

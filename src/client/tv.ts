@@ -404,7 +404,7 @@ function soundGateHtml(): string {
     return state.soundOn && isUnlocked() ? "" : `<div class="tv-sound-dock"><p class="tv-note" data-testid="tv-muted">Sound is muted.</p></div>`;
   }
   if (state.soundOn && isUnlocked()) return "";
-  return `<div class="tv-sound-dock"><p>The room is ready for sound.</p><button class="tv-sound" id="tv-sound" type="button">Turn sound on</button></div>`;
+  return `<div class="tv-sound-dock"><p>The TV is muted.</p><button class="tv-sound" id="tv-sound" type="button">Turn sound on</button></div>`;
 }
 
 function render(): void {
@@ -534,13 +534,38 @@ function goneHtml(title: string, detail: string): string {
   `;
 }
 
+function playerCardHtml(player: PublicPlayer): string {
+  return `
+    <li class="tv-player ${player.ready ? "is-ready" : ""} ${player.connected ? "" : "is-away"}">
+      ${avatarHtml(player.id, player.ready ? "cheering" : "idle", 72)}
+      <span class="tv-player-name">${escapeHtml(player.nickname)}</span>
+      <span class="tv-player-meta">${player.connected ? (player.ready ? "Ready" : "Not ready") : "Away"}${player.host ? " · Host" : ""}</span>
+    </li>`;
+}
+
+function lobbyRosterHtml(): string {
+  const roster = players();
+  const teams = state.extras.teams ?? state.snapshot?.teams ?? [];
+  if (state.snapshot?.settings.teamMode && teams.length) {
+    const cols = Math.min(4, Math.max(2, teams.length));
+    return `<div class="tv-team-groups" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr))">${teams.map((team) => {
+      const members = roster.filter((player) => player.teamId === team.id);
+      const memberCols = members.length > 2 ? 2 : 1;
+      return `<section class="tv-team-group">
+        <h3><span>${escapeHtml(team.name)}</span><strong>${team.score}</strong></h3>
+        <ul class="tv-players${denseClass(members.length)}" style="grid-template-columns: repeat(${memberCols}, minmax(0, 1fr))">${members.map(playerCardHtml).join("")}</ul>
+      </section>`;
+    }).join("")}</div>`;
+  }
+  return `<ul class="tv-players${denseClass(roster.length)}">${roster.map(playerCardHtml).join("")}</ul>`;
+}
+
 function lobbyHtml(): string {
   const snap = state.snapshot!;
   const link = `${location.origin}/j/${snap.code}`;
   const ready = players().filter((player) => player.connected && player.ready).length;
   const here = players().filter((player) => player.connected).length;
   const waiting = players().filter((player) => player.connected && !player.ready).length;
-  const roster = players();
   return `
     <section class="tv-lobby">
       <div class="tv-lobby-code">
@@ -555,15 +580,7 @@ function lobbyHtml(): string {
       </div>
       <div class="tv-lobby-players">
         <h2>In the room</h2>
-        ${teamsHtml()}
-        <ul class="tv-players${denseClass(roster.length)}">
-          ${roster.map((player) => `
-            <li class="tv-player ${player.ready ? "is-ready" : ""} ${player.connected ? "" : "is-away"}">
-              ${avatarHtml(player.id, player.ready ? "cheering" : "idle", 72)}
-              <span class="tv-player-name">${escapeHtml(player.nickname)}</span>
-              <span class="tv-player-meta">${player.connected ? (player.ready ? "Ready" : "Not ready") : "Away"}${player.host ? " · Host" : ""}</span>
-            </li>`).join("")}
-        </ul>
+        ${lobbyRosterHtml()}
       </div>
     </section>
   `;
@@ -732,9 +749,9 @@ function boardHtml(): string {
 }
 
 function confettiHtml(): string {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "";
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const colors = ["#ffc53d", "#e23d4a", "#3ddea8", "#fff8ee", "#5ec8ff"];
-  return `<div class="tv-confetti" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="left:${(i * 17) % 100}%;background:${colors[i % colors.length]};animation-delay:${(i % 7) * 0.12}s"></i>`).join("")}</div>`;
+  return `<div class="tv-confetti${reduced ? " still" : ""}" aria-hidden="true">${Array.from({ length: 42 }, (_, i) => `<i style="left:${(i * 17) % 100}%;top:${reduced ? `${8 + ((i * 19) % 74)}%` : `${(i * 9) % 36}%`};background:${colors[i % colors.length]};animation-delay:${(i % 9) * 0.12}s"></i>`).join("")}</div>`;
 }
 
 function finaleHtml(podium: NonNullable<typeof state.podium>): string {
@@ -785,7 +802,7 @@ function podiumHtml(): string {
 
 function placeHtml(row: LeaderboardRow | undefined, label: string, first = false): string {
   if (!row) return `<div class="tv-place"><div class="tv-kicker">${label}</div><div class="tv-who">—</div></div>`;
-  return `<div class="tv-place ${first ? "first" : ""}">${avatarHtml(row.playerId, first ? "crowned" : "cheering", first ? 120 : 88)}<div class="tv-kicker">${label}</div><div class="tv-who">${escapeHtml(row.nickname)}</div><div class="tv-pts">${row.score} points</div></div>`;
+  return `<div class="tv-place ${first ? "first" : ""}">${avatarHtml(row.playerId, first ? "crowned" : "cheering", first ? 180 : 140)}<div class="tv-kicker">${label}</div><div class="tv-who">${escapeHtml(row.nickname)}</div><div class="tv-pts">${row.score} points</div></div>`;
 }
 
 async function drawQr(): Promise<void> {

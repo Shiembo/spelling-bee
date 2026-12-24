@@ -18,6 +18,7 @@ let htmlUnlocked = false;
 let lastPlayBlocked = false;
 let effectsMuted = (localStorage.getItem("whizzlebee.mute") ?? localStorage.getItem("hearthbee.mute")) === "1";
 let speechDepth = 0;
+let sequenceHeld = false;
 let pending: Effect | null = null;
 let context: AudioContext | null = null;
 let source: AudioBufferSourceNode | null = null;
@@ -152,7 +153,13 @@ export function playWasBlocked(): boolean {
 }
 
 export function speechIsPlaying(): boolean {
-  return speechDepth > 0;
+  return speechDepth > 0 || sequenceHeld;
+}
+
+/** Keeps game sounds quiet through a whole word, sentence, word sequence, including the pauses between clips. */
+export function holdSpeechSequence(held: boolean): void {
+  sequenceHeld = held;
+  if (!held && speechDepth === 0) flushPending();
 }
 
 function loadBuffer(url: string): Promise<AudioBuffer | null> {
@@ -331,6 +338,7 @@ export async function playClip(url: string): Promise<boolean> {
 }
 
 function flushPending(): void {
+  if (sequenceHeld) return;
   const next = pending;
   pending = null;
   if (next) tone(next);

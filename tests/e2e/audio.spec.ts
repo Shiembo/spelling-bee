@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 const COLOUR_WORD = "3f9188a4e6566addadc6";
 const COLOUR_SLOW = "9a08bec2144479f76c2a";
 const COLOUR_SENTENCE = "d28922950901e8e9a185";
-const TEST_CLIP = "32391c55cb8bebeefd6c";
+const TEST_CLIP = "585abf303a23b082b322";
 
 test.use({
   launchOptions: {

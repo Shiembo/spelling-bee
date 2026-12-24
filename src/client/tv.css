@@ -705,3 +705,5 @@ h2 { font-size: clamp(1.8rem, 3vw, 3rem); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.tv-team-winners { position: relative; z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem; }

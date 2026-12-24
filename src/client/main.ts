@@ -958,7 +958,7 @@ function revealHtml(): string {
       <p class="lede reveal-sentence">${escapeHtml(reveal.sentence)}</p>
       <p class="stamp ${youAttempt?.correct ? "" : "bad"}">${youAttempt?.correct ? "Correct!" : "So close!"}</p>
       <p class="earn ${youAttempt?.correct ? "is-right" : "is-wrong"}"><b data-earn="${youAttempt?.points ?? 0}">0</b><span>points</span></p>
-      <p class="result-line ${youAttempt?.correct ? "is-right" : "is-wrong"}">${youAttempt?.correct ? `Correct. ${youAttempt.points} points.` : "Wrong. No points."}</p>
+      <p class="result-line ${youAttempt?.correct ? "is-right" : "is-wrong"}">${youAttempt?.correct ? "Correct." : "Wrong. No points."}</p>
       <div class="attempt" aria-label="Your spelling">${youAttempt?.attempt ? marks.map((mark) => `<span class="${mark.mark}">${escapeHtml(mark.char)}</span>`).join("") : "No answer"}</div>
       <ul class="score-chips">
         ${reveal.attempts.map((attempt) => `<li>${avatarHtml(attempt.playerId, attempt.correct ? "cheering" : "wincing", 56)}<span>${escapeHtml(attempt.nickname)}</span><strong>${attempt.correct ? `+${attempt.points}` : "0"}</strong></li>`).join("")}
@@ -1071,7 +1071,7 @@ function podiumHtml(): string {
     </section>
     ${podium.game === "maths" ? mathsPodiumRecap(podium.questions ?? []) : `<section class="recap">
       <h2>The words</h2>
-      <ul class="players">${podium.words.map((item) => `<li><span>${escapeHtml(spellingLine(item.word, item.accepted ?? []))}</span><span class="meta">${escapeHtml(item.sentence)}</span></li>`).join("")}</ul>
+      <ul class="players recap-words">${podium.words.map((item) => `<li><strong>${escapeHtml(spellingLine(item.word, item.accepted ?? []))}</strong><span class="meta">${escapeHtml(item.sentence)}</span></li>`).join("")}</ul>
     </section>`}
     ${reactionBar()}
     ${me?.host ? `
@@ -1093,7 +1093,7 @@ function podiumHtml(): string {
 
 function placeHtml(row: LeaderboardRow | undefined, label: string, first = false): string {
   if (!row) return `<div class="place"><div class="note">${label}</div><div class="who">—</div></div>`;
-  return `<div class="place ${first ? "first" : ""}"><div class="note">${label}</div><div class="who">${escapeHtml(row.nickname)}</div><div class="pts">${row.score} points</div></div>`;
+  return `<div class="place ${first ? "first" : ""}">${avatarHtml(row.playerId, first ? "crowned" : "cheering", first ? 88 : 64)}<div class="note">${label}</div><div class="who">${escapeHtml(row.nickname)}</div><div class="pts">${row.score} points</div></div>`;
 }
 
 async function drawQr(): Promise<void> {

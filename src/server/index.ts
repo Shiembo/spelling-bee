@@ -657,6 +657,47 @@ function leaveCurrent(socket: WebSocket, dropSeat = false): void {
   meta.playerId = null;
 }
 
+async function serveAudio(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse, filePath: string): Promise<void> {
+  const info = await stat(filePath);
+  const size = info.size;
+  const base = {
+    "content-type": "audio/mpeg",
+    "cache-control": "public, max-age=31536000, immutable",
+    "accept-ranges": "bytes",
+  };
+  const range = req.headers.range;
+  if (!range) {
+    res.writeHead(200, { ...base, "content-length": String(size) });
+    createReadStream(filePath).pipe(res);
+    return;
+  }
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+  if (!match) {
+    res.writeHead(416, { ...base, "content-range": `bytes */${size}`, "content-length": "0" });
+    res.end();
+    return;
+  }
+  let start = match[1] ? Number(match[1]) : 0;
+  let end = match[2] ? Number(match[2]) : size - 1;
+  if (!match[1] && match[2]) {
+    const suffix = Number(match[2]);
+    start = Math.max(0, size - suffix);
+    end = size - 1;
+  }
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end < start || start >= size) {
+    res.writeHead(416, { ...base, "content-range": `bytes */${size}`, "content-length": "0" });
+    res.end();
+    return;
+  }
+  end = Math.min(end, size - 1);
+  res.writeHead(206, {
+    ...base,
+    "content-range": `bytes ${start}-${end}/${size}`,
+    "content-length": String(end - start + 1),
+  });
+  createReadStream(filePath, { start, end }).pipe(res);
+}
+
 async function serveStatic(urlPath: string, res: import("node:http").ServerResponse): Promise<void> {
   const clientRoot = existsSync(join(ROOT, "dist", "client")) ? join(ROOT, "dist", "client") : join(ROOT, "dist", "client");
   let relative = decodeURIComponent(urlPath.split("?")[0] || "/");
@@ -706,8 +747,7 @@ const server = createServer(async (req, res) => {
       res.writeHead(404).end("Not found");
       return;
     }
-    res.writeHead(200, { "content-type": "audio/mpeg", "cache-control": "public, max-age=31536000, immutable" });
-    createReadStream(filePath).pipe(res);
+    await serveAudio(req, res, filePath);
     return;
   }
   await serveStatic(url, res);

@@ -1079,7 +1079,7 @@ function podiumHtml(): string {
     </div>
     <section class="awards">
       <h2>Awards</h2>
-      ${podium.awards.length ? podium.awards.map((award) => `<article><strong>${escapeHtml(award.title)}</strong><div>${escapeHtml(award.nickname)} · ${escapeHtml(award.detail)}</div></article>`).join("") : `<p class="note">No extra awards this time.</p>`}
+      ${podium.awards.filter((award) => award.detail.trim() && award.nickname.trim()).length ? podium.awards.filter((award) => award.detail.trim() && award.nickname.trim()).map((award) => `<article data-testid="award"><strong>${escapeHtml(award.title)}</strong><div>${escapeHtml(award.nickname)} · ${escapeHtml(award.detail)}</div></article>`).join("") : `<p class="note">No extra awards this time.</p>`}
     </section>
     ${podium.game === "maths" ? mathsPodiumRecap(podium.questions ?? []) : `<section class="recap">
       <h2>The words</h2>

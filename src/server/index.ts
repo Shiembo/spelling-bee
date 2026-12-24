@@ -41,7 +41,6 @@ import {
 } from "../shared/engine.js";
 import {
   beginMathRound,
-  buildMathAwards,
   mathsRevealPayload,
   maybeFinishMaths,
   revealMathRound,
@@ -446,7 +445,7 @@ function emitPodium(room: GameRoom): void {
     type: "podium",
     rows: leaderboardRows(room),
     teams: teamStandings(room),
-    awards: isMathsRoom(room) ? buildMathAwards(room) : buildAwards(room),
+    awards: buildAwards(room),
     words: room.history.map((item) => ({ word: item.word, sentence: item.sentence, accepted: item.accept })),
     serverNow: now(),
     finaleStartsAt: room.finaleStartsAt ?? now(),
@@ -636,7 +635,7 @@ function handle(socket: WebSocket, raw: string): void {
             type: "podium",
             rows: leaderboardRows(room),
             teams: teamStandings(room),
-            awards: isMathsRoom(room) ? buildMathAwards(room) : buildAwards(room),
+            awards: buildAwards(room),
             words: room.history.map((item) => ({ word: item.word, sentence: item.sentence, accepted: item.accept })),
             serverNow: now(),
             finaleStartsAt: room.finaleStartsAt ?? now(),

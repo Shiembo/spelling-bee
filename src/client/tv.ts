@@ -14,6 +14,8 @@ import {
 } from "../shared/tv";
 import { paintStatusClock, scoresCountdownLabel, secondsLeft, type StatusModel } from "./status";
 import { GAME_NAME } from "../shared/brand";
+import { avatarHtml, beeSvg, fitLogo, logoSvg } from "./bee";
+import { sceneHtml } from "./scene";
 import {
   audioNeedsTap,
   isUnlocked,
@@ -35,7 +37,18 @@ const state = {
   notice: "",
   snapshot: null as LobbySnapshot | null,
   round: null as TvRound | null,
-  reveal: null as null | { word: string; sentence: string; accepted: string[]; attempts: RevealAttempt[] },
+  reveal: null as null | {
+    word: string;
+    sentence: string;
+    accepted: string[];
+    attempts: RevealAttempt[];
+    prompt: string;
+    answer: string;
+    working: string;
+    fastest: { nickname: string; elapsedMs: number }[];
+    maths: boolean;
+  },
+  mathPrompt: "",
   board: null as LeaderboardRow[] | null,
   podium: null as null | { rows: LeaderboardRow[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[]; finaleStartsAt: number; finaleEndsAt: number },
   extras: {} as TvExtras,
@@ -205,6 +218,7 @@ function onMessage(raw: unknown): void {
     const sameRound = Boolean(state.round && state.round.round === round.round && state.round.answerOpensAt === round.answerOpensAt);
     const becameSpeaker = round.speak && !state.round?.speak;
     state.round = round;
+    state.mathPrompt = readString(message.prompt) || extrasFrom(message).maths?.prompt || "";
     state.reveal = null;
     state.board = null;
     state.podium = null;
@@ -225,11 +239,24 @@ function onMessage(raw: unknown): void {
   }
   if (type === "reveal") {
     stopSpeech();
+    const fastest = Array.isArray(message.fastest)
+      ? message.fastest.flatMap((item) => {
+        if (!item || typeof item !== "object") return [];
+        const row = item as { nickname?: unknown; elapsedMs?: unknown };
+        const nickname = readString(row.nickname);
+        return nickname ? [{ nickname, elapsedMs: readNumber(row.elapsedMs) }] : [];
+      })
+      : [];
     state.reveal = {
       word: readString(message.word),
       sentence: readString(message.sentence),
       accepted: Array.isArray(message.accepted) ? message.accepted.filter((item): item is string => typeof item === "string") : [],
       attempts: Array.isArray(message.attempts) ? message.attempts as RevealAttempt[] : [],
+      prompt: readString(message.prompt) || state.mathPrompt,
+      answer: typeof message.answer === "number" ? String(message.answer) : readString(message.answer),
+      working: readString(message.working),
+      fastest,
+      maths: message.game === "maths" || typeof message.answer === "number",
     };
     state.board = null;
     if (state.soundOn) tone("good");
@@ -324,6 +351,7 @@ function answeredCount(): { answered: number; answering: number } {
 }
 
 function labelFor(snap: LobbySnapshot): string {
+  if (snap.settings.game === "maths") return `${snap.settings.difficulty} · Quick Maths · ${snap.settings.rounds} rounds`;
   const category = CATEGORIES.find((item) => item.id === snap.settings.category)?.label ?? snap.settings.category;
   return `${snap.settings.difficulty} · ${category} · ${snap.settings.rounds} rounds`;
 }
@@ -341,16 +369,22 @@ function winnerLabel(rows: LeaderboardRow[]): string {
   return `${winners.length} players tied`;
 }
 
-function extrasHtml(): string {
-  const teams = state.extras.teams ?? [];
-  const maths = state.extras.maths;
-  if (!teams.length && !maths) return "";
-  return `
-    <aside class="tv-extras">
-      ${teams.length ? `<ol class="tv-teams">${teams.map((team) => `<li><span>${escapeHtml(team.name)}</span><strong>${team.score}</strong></li>`).join("")}</ol>` : ""}
-      ${maths ? `<p class="tv-maths">${escapeHtml(maths.prompt)}</p>` : ""}
-    </aside>
-  `;
+function teamsHtml(): string {
+  const teams = state.extras.teams ?? state.snapshot?.teams ?? [];
+  if (!teams.length || !state.snapshot?.settings.teamMode) return "";
+  return `<ol class="tv-teams">${teams.map((team) => `<li><span>${escapeHtml(team.name)}</span><strong>${team.score}</strong></li>`).join("")}</ol>`;
+}
+
+function playerId(nickname: string): string {
+  return players().find((player) => player.nickname === nickname)?.id ?? nickname;
+}
+
+function tilesHtml(value: string): string {
+  return `<div class="tv-tiles" data-testid="tv-reveal-word">${[...value].map((char) => `<span class="tv-tile">${escapeHtml(char)}</span>`).join("")}</div>`;
+}
+
+function denseClass(count: number): string {
+  return count > 8 ? " dense" : "";
 }
 
 function inReceiver(): boolean {
@@ -359,26 +393,35 @@ function inReceiver(): boolean {
 
 function soundGateHtml(): string {
   if (inReceiver()) {
-    return state.soundOn && isUnlocked() ? "" : `<p class="tv-note" data-testid="tv-muted">Sound is muted.</p>`;
+    return state.soundOn && isUnlocked() ? "" : `<div class="tv-sound-dock"><p class="tv-note" data-testid="tv-muted">Sound is muted.</p></div>`;
   }
   if (state.soundOn && isUnlocked()) return "";
-  return `<button class="tv-sound" id="tv-sound" type="button">Turn sound on</button>`;
+  return `<div class="tv-sound-dock"><p>The room is ready for sound.</p><button class="tv-sound" id="tv-sound" type="button">Turn sound on</button></div>`;
 }
 
 function render(): void {
+  const home = state.gate !== "watch" || state.snapshot?.phase === "lobby" || !state.snapshot;
   root.innerHTML = `
+    ${sceneHtml(home)}
     <div class="tv-shell">
       <header class="tv-top">
-        <div class="tv-mark">${GAME_NAME}</div>
+        <div class="tv-brand">
+          ${beeSvg({ id: "mascot", mood: state.podium ? "crowned" : "idle", size: 88, title: GAME_NAME, mascot: true })}
+          ${logoSvg(GAME_NAME)}
+        </div>
         <div class="tv-top-meta">${state.snapshot ? `Room ${escapeHtml(state.snapshot.code)}` : "TV screen"}</div>
       </header>
-      <main class="tv-main">${screenHtml()}</main>
+      <main class="tv-main"><div class="tv-panel">${screenHtml()}</div></main>
       <div class="tv-floaters">${state.reactions.map((item) => `<div>${escapeHtml(item)}</div>`).join("")}</div>
       ${state.gate === "watch" ? soundGateHtml() : ""}
     </div>
   `;
   document.body.classList.toggle("tv-finale", Boolean(state.podium && serverNow() < state.podium.finaleEndsAt));
+  fitLogo();
   bind();
+  if (state.gate === "code" || state.gate === "missing" || state.gate === "ended") {
+    document.querySelector<HTMLInputElement>("#tv-code")?.focus();
+  }
   if (state.snapshot?.phase === "lobby") void drawQr();
 }
 
@@ -426,13 +469,13 @@ function codeHtml(): string {
       <p class="tv-kicker">Big screen</p>
       <h1>Show a room</h1>
       <p class="tv-lede">Type the room code from a phone. This screen never joins as a player.</p>
+      <p class="tv-do">Use the arrow keys to change a letter, then Open the room.</p>
       <form id="tv-code-form" class="tv-code-form">
         <label>
           <span>Room code</span>
           <input id="tv-code" type="text" maxlength="6" value="${escapeHtml(state.typedCode)}" autocapitalize="characters" autocomplete="off" spellcheck="false" />
         </label>
         <button type="submit">Open the room</button>
-        <p class="tv-note">Use the arrow keys to change a letter, then Open the room.</p>
       </form>
       ${state.error ? `<p class="tv-error">${escapeHtml(state.error)}</p>` : ""}
     </section>
@@ -461,6 +504,8 @@ function lobbyHtml(): string {
   const link = `${location.origin}/j/${snap.code}`;
   const ready = players().filter((player) => player.connected && player.ready).length;
   const here = players().filter((player) => player.connected).length;
+  const waiting = players().filter((player) => player.connected && !player.ready).length;
+  const roster = players();
   return `
     <section class="tv-lobby">
       <div class="tv-lobby-code">
@@ -468,21 +513,23 @@ function lobbyHtml(): string {
         <div class="tv-code" data-testid="tv-room-code">${escapeHtml(snap.code)}</div>
         <p class="tv-join">${escapeHtml(link)}</p>
         <p class="tv-note">${escapeHtml(labelFor(snap))}</p>
+        <p class="tv-do">${waiting ? "Get ready on your phone." : "Everyone here is ready."}</p>
         <p class="tv-note">${ready} of ${here} ready</p>
         ${state.notice ? `<p class="tv-note">${escapeHtml(state.notice)}</p>` : ""}
+        <canvas class="tv-qr" id="tv-qr" width="420" height="420" aria-label="QR code for the join link"></canvas>
       </div>
       <div class="tv-lobby-players">
         <h2>In the room</h2>
-        <ul class="tv-players">
-          ${players().map((player) => `
+        ${teamsHtml()}
+        <ul class="tv-players${denseClass(roster.length)}">
+          ${roster.map((player) => `
             <li class="tv-player ${player.ready ? "is-ready" : ""} ${player.connected ? "" : "is-away"}">
+              ${avatarHtml(player.id, player.ready ? "cheering" : "idle", 72)}
               <span class="tv-player-name">${escapeHtml(player.nickname)}</span>
               <span class="tv-player-meta">${player.host ? "Host · " : ""}${player.connected ? (player.ready ? "Ready" : "Not ready") : "Away"}</span>
             </li>`).join("")}
         </ul>
-        ${extrasHtml()}
       </div>
-      <canvas class="tv-qr" id="tv-qr" width="280" height="280" aria-label="QR code for the join link"></canvas>
     </section>
   `;
 }
@@ -490,11 +537,12 @@ function lobbyHtml(): string {
 function countdownHtml(): string {
   const ends = state.snapshot?.countdownEndsAt ?? serverNow();
   const left = Math.max(0, Math.ceil((ends - serverNow()) / 1000));
+  const maths = state.snapshot?.settings.game === "maths";
   return `
-    <section class="tv-stage">
+    <section class="tv-stage tv-finale-stage">
       <p class="tv-kicker">Get ready</p>
       <div class="tv-count" data-testid="tv-countdown">${left || "Go"}</div>
-      <p class="tv-lede">Listen for the word. Spell it on your phone.</p>
+      <p class="tv-do">${maths ? "The first question is next. Answer on your phone." : "Listen for the word. Spell it on your phone."}</p>
     </section>
   `;
 }
@@ -502,77 +550,131 @@ function countdownHtml(): string {
 function roundHtml(): string {
   const round = state.round!;
   const snap = state.snapshot!;
+  const maths = snap.settings.game === "maths";
   const open = snap.phase === "answer";
+  const closed = open && serverNow() >= round.answerClosesAt;
   const leftMs = Math.max(0, round.answerClosesAt - serverNow());
   const total = Math.max(1, round.answerClosesAt - round.answerOpensAt);
   const width = open ? Math.max(0, Math.min(100, (leftMs / total) * 100)) : 100;
   const seconds = Math.ceil(leftMs / 1000);
   const counts = answeredCount();
+  const live = players().filter((player) => !player.waiting);
+  const prompt = state.mathPrompt || state.extras.maths?.prompt || "";
+  const heading = closed ? "Time's up" : maths ? (open ? "Work it out" : "Get ready") : open ? "Spell it" : "Listen";
+  const doing = closed
+    ? "Answers are closed. Look at your phone."
+    : maths
+      ? (open ? "Type the answer on your phone." : "The question is coming.")
+      : open
+        ? "Type the word on your phone."
+        : round.speak
+          ? (state.playing ? "Listen. The TV is reading the word." : "Listen. The word, then a sentence, then the word again.")
+          : `Listen to ${escapeHtml(round.speakerName ?? "the reader")}.`;
   return `
     <section class="tv-stage">
       <div class="tv-round-head">
         <span>Round ${round.round} of ${round.total}${round.final ? " · double points" : ""}</span>
         <span>${escapeHtml(round.categoryLabel)}</span>
       </div>
-      ${round.final ? `<p class="tv-kicker" data-testid="tv-double-points">Last word. Double points.</p>` : ""}
-      <h1>${open ? "Spell it" : "Listen"}</h1>
-      <p class="tv-lede">${round.speak ? (state.playing ? "Reading the word." : "The word, then a sentence, then the word again.") : `Listen to ${escapeHtml(round.speakerName ?? "the reader")}.`}</p>
-      ${state.hearFailed && round.speak ? `<button class="tv-sound" id="tv-hear" type="button">Tap to hear the word</button>` : ""}
-      <div class="tv-timer-row">
-        <div class="tv-timer" aria-hidden="true"><i style="transform: scaleX(${width / 100})"></i></div>
+      ${round.final ? `<p class="tv-kicker" data-testid="tv-double-points">${maths ? "Last question. Double points." : "Last word. Double points."}</p>` : ""}
+      <div class="tv-hero">
+        <div>
+          <h1>${heading}</h1>
+          <p class="tv-do">${doing}</p>
+          ${maths && prompt ? `<p class="tv-maths-sum" data-testid="tv-maths-prompt">${escapeHtml(prompt)}</p>` : ""}
+          ${state.hearFailed && round.speak ? `<button class="tv-hear" id="tv-hear" type="button">Tap to hear the word</button>` : ""}
+          <div class="tv-timer" aria-hidden="true"><i style="transform: scaleX(${width / 100})"></i></div>
+        </div>
         <div class="tv-seconds" data-testid="tv-timer">${open ? seconds : ""}</div>
       </div>
-      <p class="tv-answered" data-testid="tv-answered">${counts.answered} of ${counts.answering} answered</p>
-      <ul class="tv-answer-pips">
-        ${players().filter((player) => !player.waiting).map((player) => `<li class="${player.submitted ? "in" : ""}">${escapeHtml(player.nickname)}</li>`).join("")}
-      </ul>
-      ${extrasHtml()}
-      ${state.notice ? `<p class="tv-note">${escapeHtml(state.notice)}</p>` : ""}
+      <div>
+        <p class="tv-answered" data-testid="tv-answered">${counts.answered} of ${counts.answering} answered</p>
+        ${teamsHtml()}
+        <ul class="tv-answer-pips${denseClass(live.length)}">
+          ${live.map((player) => `<li class="${player.submitted ? "in" : ""}">${avatarHtml(player.id, player.submitted ? "cheering" : "listening", 64)}<span>${escapeHtml(player.nickname)}</span></li>`).join("")}
+        </ul>
+        ${state.notice ? `<p class="tv-note">${escapeHtml(state.notice)}</p>` : ""}
+      </div>
     </section>
   `;
 }
 
+function fastestHtml(reveal: NonNullable<typeof state.reveal>): string {
+  if (reveal.fastest.length) {
+    const best = reveal.fastest[0]!;
+    const names = reveal.fastest.filter((entry) => entry.elapsedMs === best.elapsedMs).map((entry) => entry.nickname);
+    return `<p class="tv-do">Fastest: ${escapeHtml(names.join(" and "))}</p>`;
+  }
+  const ranked = reveal.attempts
+    .filter((attempt) => attempt.correct && attempt.elapsedMs != null)
+    .sort((a, b) => (a.elapsedMs ?? 0) - (b.elapsedMs ?? 0));
+  if (!ranked.length) return `<p class="tv-do">Nobody got it this time.</p>`;
+  const best = ranked[0]!.elapsedMs;
+  const names = ranked.filter((attempt) => attempt.elapsedMs === best).map((attempt) => attempt.nickname);
+  return `<p class="tv-do">Fastest: ${escapeHtml(names.join(" and "))}</p>`;
+}
+
 function revealHtml(): string {
   const reveal = state.reveal;
-  if (!reveal) return `<p class="tv-lede">Marking the spellings…</p>`;
+  if (!reveal) return `<p class="tv-lede">Marking the answers…</p>`;
+  const shown = reveal.maths ? reveal.answer : reveal.word;
   return `
     <section class="tv-stage">
-      <p class="tv-kicker">The spelling</p>
-      <div class="tv-reveal" data-testid="tv-reveal-word">${escapeHtml(reveal.word)}</div>
-      ${reveal.accepted.length ? `<p class="tv-note">${escapeHtml(spellingLine(reveal.word, reveal.accepted))}</p>` : ""}
-      <p class="tv-lede">${escapeHtml(reveal.sentence)}</p>
+      <div>
+        <p class="tv-kicker">${reveal.maths ? "The answer" : "The spelling"}</p>
+        ${reveal.maths && reveal.prompt ? `<p class="tv-lede">${escapeHtml(reveal.prompt)}</p>` : ""}
+        ${tilesHtml(shown)}
+        ${reveal.maths && reveal.working ? `<p class="tv-note">${escapeHtml(reveal.working)}</p>` : ""}
+        ${!reveal.maths && reveal.accepted.length ? `<p class="tv-note">${escapeHtml(spellingLine(reveal.word, reveal.accepted))}</p>` : ""}
+        ${!reveal.maths ? `<p class="tv-lede">${escapeHtml(reveal.sentence)}</p>` : ""}
+        ${fastestHtml(reveal)}
+        <p class="tv-do">Scores next.</p>
+      </div>
+      ${teamsHtml()}
       <ul class="tv-reveal-list">
         ${reveal.attempts.map((attempt) => `
           <li class="${attempt.correct ? "ok" : "miss"}">
+            ${avatarHtml(attempt.playerId || playerId(attempt.nickname), attempt.correct ? "cheering" : "wincing", 56)}
             <span>${escapeHtml(attempt.nickname)}</span>
             <span>${attempt.correct ? `+${attempt.points}` : "0"}</span>
           </li>`).join("")}
       </ul>
-      ${extrasHtml()}
     </section>
   `;
 }
 
 function boardHtml(): string {
   const rows = state.board ?? [];
+  const cols = rows.length > 12 ? " cols-3" : rows.length > 6 ? " cols-2" : "";
+  const seconds = secondsLeft(state.nextAt ?? state.snapshot?.phaseEndsAt, serverNow());
+  const maths = state.snapshot?.settings.game === "maths";
   return `
     <section class="tv-stage">
-      <h1>Scores</h1>
-      <p class="tv-kicker" data-count-label data-testid="tv-scores-countdown">${scoresCountdownLabel(state.snapshot?.settings.game === "maths", state.upcomingFinal, secondsLeft(state.nextAt ?? state.snapshot?.phaseEndsAt, serverNow()))}</p>
-      <div class="tv-count" data-count>${secondsLeft(state.nextAt ?? state.snapshot?.phaseEndsAt, serverNow())}</div>
-      ${state.upcomingFinal ? `<p class="tv-kicker">Next word is the last one. Double points.</p>` : ""}
-      <ol class="tv-board">
+      <div class="tv-stage-head">
+        <h1>Scores</h1>
+        <div class="tv-seconds" data-count>${seconds}</div>
+      </div>
+      <p class="tv-do" data-count-label data-testid="tv-scores-countdown">${scoresCountdownLabel(maths, state.upcomingFinal, seconds)}</p>
+      ${state.upcomingFinal ? `<p class="tv-kicker">${maths ? "Next question is the last one. Double points." : "Next word is the last one. Double points."}</p>` : ""}
+      ${teamsHtml()}
+      <ol class="tv-board${cols}">
         ${rows.map((row) => `
-          <li style="--rank:${row.rank}">
+          <li class="${row.rank !== row.previousRank ? "moved" : ""}" style="--rank:${row.rank}">
             <span class="tv-rank">${row.rank}</span>
+            ${avatarHtml(row.playerId, row.rank === 1 ? "cheering" : "idle", 52)}
             <span class="tv-who">${escapeHtml(row.nickname)}</span>
             <span class="tv-score">${row.score}</span>
-            <span class="tv-delta ${row.delta > 0 ? "up" : row.delta < 0 ? "down" : ""}">${row.delta > 0 ? `up ${row.delta}` : row.delta < 0 ? `down ${Math.abs(row.delta)}` : ""}</span>
+            <span class="tv-delta ${row.rank < row.previousRank ? "up" : row.rank > row.previousRank ? "down" : ""}">${row.rank < row.previousRank ? `up ${row.previousRank - row.rank}` : row.rank > row.previousRank ? `down ${row.rank - row.previousRank}` : row.delta > 0 ? `+${row.delta}` : ""}</span>
           </li>`).join("")}
       </ol>
-      ${extrasHtml()}
     </section>
   `;
+}
+
+function confettiHtml(): string {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "";
+  const colors = ["#ffc53d", "#e23d4a", "#3ddea8", "#fff8ee", "#5ec8ff"];
+  return `<div class="tv-confetti" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="left:${(i * 17) % 100}%;background:${colors[i % colors.length]};animation-delay:${(i % 7) * 0.12}s"></i>`).join("")}</div>`;
 }
 
 function finaleHtml(podium: NonNullable<typeof state.podium>): string {
@@ -584,12 +686,13 @@ function finaleHtml(podium: NonNullable<typeof state.podium>): string {
   const third = rows[2];
   const second = rows[1];
   const winners = winnersOf(rows);
-  let body = `<p class="tv-kicker">The scores are in</p><h1>Drumroll</h1>`;
-  if (rows.length >= 3 && step >= 0.18) body = `<p class="tv-kicker">Third</p><h1>${escapeHtml(third!.nickname)}</h1><p class="tv-lede">${third!.score} points</p>`;
-  if (rows.length >= 2 && step >= 0.4) body = `<p class="tv-kicker">Second</p><h1>${escapeHtml(second!.nickname)}</h1><p class="tv-lede">${second!.score} points</p>`;
+  let body = `<p class="tv-kicker">The scores are in</p><h1>Drumroll</h1><p class="tv-do">Watch the podium.</p>`;
+  if (rows.length >= 3 && step >= 0.18) body = `<p class="tv-kicker">Third</p>${avatarHtml(third!.playerId, "idle", 120)}<h1>${escapeHtml(third!.nickname)}</h1><p class="tv-lede">${third!.score} points</p>`;
+  if (rows.length >= 2 && step >= 0.4) body = `<p class="tv-kicker">Second</p>${avatarHtml(second!.playerId, "cheering", 120)}<h1>${escapeHtml(second!.nickname)}</h1><p class="tv-lede">${second!.score} points</p>`;
   if (step >= 0.58 && step < 0.74) body = `<p class="tv-kicker">And the winner</p><h1>…</h1>`;
   if (step >= 0.74) {
-    body = `<p class="tv-kicker">${winners.length > 1 ? "Joint winners" : "Winner"}</p><h1 class="tv-winner">${winnerLabel(rows)}</h1><div class="tv-burst" aria-hidden="true"></div>`;
+    const champ = winners[0];
+    body = `<div class="tv-spot" aria-hidden="true"></div>${confettiHtml()}<p class="tv-kicker">${winners.length > 1 ? "Joint winners" : "Winner"}</p>${champ ? avatarHtml(champ.playerId, "crowned", 140) : ""}<h1 class="tv-winner">${winnerLabel(rows)}</h1>`;
   }
   return `<section class="tv-stage tv-finale-stage" data-testid="tv-finale">${body}</section>`;
 }
@@ -602,7 +705,9 @@ function podiumHtml(): string {
   const second = podium.rows[1];
   const third = podium.rows[2];
   return `
-    <section class="tv-stage">
+    <section class="tv-stage tv-podium-stage">
+      <div class="tv-spot" aria-hidden="true"></div>
+      ${confettiHtml()}
       <p class="tv-kicker">The night is over</p>
       <h1>${winnerLabel(podium.rows)} ${winnersOf(podium.rows).length > 1 ? "win" : "wins"}.</h1>
       <div class="tv-podium">
@@ -610,24 +715,25 @@ function podiumHtml(): string {
         ${placeHtml(first, "First", true)}
         ${placeHtml(third, "Third")}
       </div>
+      ${teamsHtml()}
       <div class="tv-awards">
         ${podium.awards.map((award) => `<article><strong>${escapeHtml(award.title)}</strong><span>${escapeHtml(award.nickname)} · ${escapeHtml(award.detail)}</span></article>`).join("")}
       </div>
-      ${extrasHtml()}
     </section>
   `;
 }
 
 function placeHtml(row: LeaderboardRow | undefined, label: string, first = false): string {
   if (!row) return `<div class="tv-place"><div class="tv-kicker">${label}</div><div class="tv-who">—</div></div>`;
-  return `<div class="tv-place ${first ? "first" : ""}"><div class="tv-kicker">${label}</div><div class="tv-who">${escapeHtml(row.nickname)}</div><div class="tv-pts">${row.score} points</div></div>`;
+  return `<div class="tv-place ${first ? "first" : ""}">${avatarHtml(row.playerId, first ? "crowned" : "cheering", first ? 120 : 88)}<div class="tv-kicker">${label}</div><div class="tv-who">${escapeHtml(row.nickname)}</div><div class="tv-pts">${row.score} points</div></div>`;
 }
 
 async function drawQr(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>("#tv-qr");
   if (!canvas || !state.snapshot?.code) return;
+  const size = Math.max(220, Math.round(canvas.getBoundingClientRect().width) || 360);
   await QRCode.toCanvas(canvas, `${location.origin}/j/${state.snapshot.code}`, {
-    width: 280,
+    width: size,
     margin: 1,
     color: { dark: "#1b1612", light: "#f6efe2" },
   });

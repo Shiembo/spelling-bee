@@ -50,6 +50,7 @@ export interface RoomSettings {
   teamCount: 2 | 3 | 4;
   game?: GameId;
   topic?: MathsTopic;
+  forfeitsEnabled?: boolean;
 }
 
 export const REACTIONS = ["👏", "🎉", "😮", "💛"] as const;
@@ -116,6 +117,8 @@ export type ClientMessage =
   | { type: "shuffleTeams" }
   | { type: "hint" }
   | { type: "playDoubleIt" }
+  | { type: "setForfeits"; enabled: boolean }
+  | { type: "nextForfeit" }
   | { type: "ping"; t: number }
   | { type: "leave" }
   | { type: "watch"; code: string };
@@ -171,6 +174,7 @@ export type ServerMessage =
       finaleEndsAt: number;
       questions?: { prompt: string; answer: number; working: string }[];
       game?: GameId;
+      forfeit?: { text: string; names: string[]; playerIds: string[]; teamName?: string } | null;
     }
   | { type: "hint"; firstLetter: string; length: number; round: number }
   | { type: "reaction"; playerId: string; nickname: string; text: string }

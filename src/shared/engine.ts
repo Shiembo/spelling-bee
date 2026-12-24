@@ -19,6 +19,7 @@ import { isGameId, isMathsTopic, type MathsQuestion } from "./maths.js";
 import { comparePreference, seenCounts, type PlayHistory } from "./history.js";
 import { applyDoubleItPoints, lockDoubleItForRound, playerDoubledThisRound, resetDoubleIt, shownDoublePoints } from "./double-it.js";
 import { buildFunAwards, noteRoundRanks, noteWrongAttempt, resetAwardStats } from "./awards.js";
+import { assignForfeit, type RoomForfeit } from "./forfeit-room.js";
 
 export interface WordEntry {
   id: string;
@@ -103,6 +104,7 @@ export interface GameRoom {
   finaleEndsAt: number | null;
   lastReactionAt: Record<string, number>;
   timesUpAt: number | null;
+  forfeit: RoomForfeit | null;
 }
 
 export interface Timings {
@@ -177,6 +179,7 @@ export function cleanSettings(input: {
     teamCount: 2,
     game,
     topic,
+    forfeitsEnabled: true,
   };
 }
 
@@ -215,6 +218,7 @@ export function createRoom(code: string, host: EnginePlayer, settings: RoomSetti
     finaleEndsAt: null,
     lastReactionAt: {},
     timesUpAt: null,
+    forfeit: null,
   };
 }
 
@@ -647,6 +651,7 @@ export function openPodium(room: GameRoom, now: number, timings: Timings = DEFAU
   room.current = null;
   room.finaleStartsAt = now;
   room.finaleEndsAt = now + timings.finaleMs;
+  assignForfeit(room);
   room.updatedAt = now;
 }
 
@@ -678,6 +683,7 @@ export function resetForReplay(room: GameRoom, now: number): void {
   room.readyWaitStartedAt = null;
   room.finaleStartsAt = null;
   room.finaleEndsAt = null;
+  room.forfeit = null;
   room.updatedAt = now;
   for (const player of room.players) {
     player.ready = false;

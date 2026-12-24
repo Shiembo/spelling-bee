@@ -53,6 +53,7 @@ import type { Difficulty } from "../shared/constants.js";
 import type { ClientMessage, LobbySnapshot, RoomSettings, ServerMessage } from "../shared/protocol.js";
 import { hintForRejoin, requestHint, resetHints } from "../shared/hints.js";
 import { playDoubleIt } from "../shared/double-it.js";
+import { setForfeitsEnabled, swapForfeit } from "../shared/forfeit-room.js";
 import { pickTeam, setTeamMode, shuffleTeams, teamStandings } from "../shared/teams.js";
 import { CATEGORIES } from "../shared/constants.js";
 import { REACTIONS } from "../shared/protocol.js";
@@ -452,6 +453,7 @@ function emitPodium(room: GameRoom): void {
     finaleEndsAt: room.finaleEndsAt ?? now(),
     questions: isMathsRoom(room) ? room.mathHistory : undefined,
     game: isMathsRoom(room) ? "maths" : "spelling",
+    forfeit: room.forfeit,
   });
   broadcastState(room);
 }
@@ -642,6 +644,7 @@ function handle(socket: WebSocket, raw: string): void {
             finaleEndsAt: room.finaleEndsAt ?? now(),
             questions: isMathsRoom(room) ? room.mathHistory : undefined,
             game: isMathsRoom(room) ? "maths" : "spelling",
+            forfeit: room.forfeit,
           });
         }
         return;
@@ -764,6 +767,20 @@ function handle(socket: WebSocket, raw: string): void {
     return;
   }
 
+  if (message.type === "setForfeits") {
+    const problem = setForfeitsEnabled(room, playerId, Boolean(message.enabled), now());
+    if (problem) send(socket, { type: "error", code: "forfeits", message: problem });
+    else broadcastState(room);
+    return;
+  }
+
+  if (message.type === "nextForfeit") {
+    const problem = swapForfeit(room, playerId, now());
+    if (problem) send(socket, { type: "error", code: "forfeit", message: problem });
+    else emitPodium(room);
+    return;
+  }
+
   if (message.type === "skipFinale") {
     const problem = skipFinale(room, playerId, now());
     if (problem) send(socket, { type: "error", code: "finale", message: problem });
@@ -803,6 +820,7 @@ function handle(socket: WebSocket, raw: string): void {
     capped.speakerId = room.settings.speakerId;
     capped.teamMode = room.settings.teamMode;
     capped.teamCount = room.settings.teamCount;
+    capped.forfeitsEnabled = room.settings.forfeitsEnabled;
     const previousGame = room.settings.game ?? "spelling";
     const problem = updateSettings(room, playerId, capped, now());
     if (problem) send(socket, { type: "error", code: "settings", message: problem });

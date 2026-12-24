@@ -51,6 +51,7 @@ import {
 import { historyPayload, rememberReveal } from "./history";
 import { GAME_NAME } from "../shared/brand";
 import { doubleItCardHtml, doubleItRevealHtml, doubleItRoundBanner } from "./double-it-view";
+import { forfeitCardHtml, forfeitLobbyHtml, type ForfeitView } from "./forfeit-view";
 
 type Screen = "home" | "create" | "join" | "room";
 
@@ -89,7 +90,7 @@ const state = {
   round: null as RoundView | null,
   reveal: null as null | { word: string; sentence: string; accepted: string[]; attempts: RevealAttempt[]; you: RevealAttempt | null; nextAt: number; prompt?: string; answer?: number; working?: string; fastest?: { nickname: string; elapsedMs: number }[]; game?: GameId },
   board: null as LeaderboardRow[] | null,
-  podium: null as null | { rows: LeaderboardRow[]; teams: TeamStanding[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[]; finaleStartsAt: number; finaleEndsAt: number; questions?: { prompt: string; answer: number; working: string }[]; game?: GameId },
+  podium: null as null | { rows: LeaderboardRow[]; teams: TeamStanding[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[]; finaleStartsAt: number; finaleEndsAt: number; questions?: { prompt: string; answer: number; working: string }[]; game?: GameId; forfeit?: ForfeitView | null },
   teams: [] as TeamStanding[],
   hint: null as null | { firstLetter: string; length: number; round: number },
   submittedNames: [] as string[],
@@ -820,6 +821,7 @@ function lobbyHtml(): string {
         ${me?.host ? gameSwitchHtml(snap) : ""}
         ${me?.host && !isMathsSettings(snap.settings) ? speakerControls(snap) : ""}
         ${teamLobbyHtml(snap, Boolean(me?.host))}
+        ${forfeitLobbyHtml(snap, Boolean(me?.host))}
       </details>
       ${doubleItCardHtml(snap, state.playerId)}
     </div>
@@ -1081,6 +1083,7 @@ function podiumHtml(): string {
       <h2>Awards</h2>
       ${podium.awards.filter((award) => award.detail.trim() && award.nickname.trim()).length ? podium.awards.filter((award) => award.detail.trim() && award.nickname.trim()).map((award) => `<article data-testid="award"><strong>${escapeHtml(award.title)}</strong><div>${escapeHtml(award.nickname)} · ${escapeHtml(award.detail)}</div></article>`).join("") : `<p class="note">No extra awards this time.</p>`}
     </section>
+    ${forfeitCardHtml(podium.forfeit, state.playerId, Boolean(me?.host))}
     ${podium.game === "maths" ? mathsPodiumRecap(podium.questions ?? []) : `<section class="recap">
       <h2>The words</h2>
       <ul class="players recap-words">${podium.words.map((item) => `<li><strong>${escapeHtml(spellingLine(item.word, item.accepted ?? []))}</strong><span class="meta">${escapeHtml(item.sentence)}</span></li>`).join("")}</ul>
@@ -1246,6 +1249,10 @@ function bind(): void {
   });
   document.querySelector("#hint")?.addEventListener("click", () => send({ type: "hint" }));
   document.querySelector("#play-double-it")?.addEventListener("click", () => send({ type: "playDoubleIt" }));
+  document.querySelector("#next-forfeit")?.addEventListener("click", () => send({ type: "nextForfeit" }));
+  document.querySelectorAll<HTMLButtonElement>("[data-forfeits]").forEach((button) => {
+    button.addEventListener("click", () => send({ type: "setForfeits", enabled: button.dataset.forfeits === "on" }));
+  });
   document.querySelector("#start")?.addEventListener("click", () => send({ type: "start" }));
   document.querySelector("#copy")?.addEventListener("click", async () => {
     await navigator.clipboard.writeText(`${location.origin}/j/${state.code}`);

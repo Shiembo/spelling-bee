@@ -99,6 +99,44 @@ test("lobby Test sound plays a held-out clip", async ({ page }) => {
   await expect(page.locator("body")).not.toContainText(/narwhal/i);
 });
 
+test("one touch tap after a refresh plays even when pointerdown cannot start audio", async ({ page }) => {
+  await page.addInitScript(() => {
+    let activating = false;
+    let unlockedOnce = false;
+    const enter = () => {
+      activating = true;
+    };
+    const leave = () => {
+      activating = false;
+    };
+    for (const type of ["click", "touchend", "pointerup"]) {
+      window.addEventListener(type, enter, true);
+      window.addEventListener(type, leave, false);
+    }
+    const original = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (!unlockedOnce && !activating) {
+        return Promise.reject(new DOMException("The request is not allowed by the user agent.", "NotAllowedError"));
+      }
+      const started = original.apply(this);
+      return Promise.resolve(started).then(() => {
+        unlockedOnce = true;
+      });
+    };
+  });
+  await createGame(page, "Ivy");
+  await page.getByRole("button", { name: /ready/i }).click();
+  await expect(page.locator("#answer")).toBeVisible({ timeout: 15_000 });
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Replay word" })).toBeVisible({ timeout: 15_000 });
+  await waitForSpeechIdle(page);
+  const tapHear = page.getByRole("button", { name: "Tap to hear the word" });
+  if (await tapHear.count()) await tapHear.tap();
+  else await page.getByRole("button", { name: "Replay word" }).tap();
+  await expectClipAdvances(page, COLOUR_WORD);
+  await expect(page.getByText("Turn up the volume and turn off silent mode")).toHaveCount(0);
+});
+
 test("one tap after a refresh mid-round starts speech", async ({ page }) => {
   await createGame(page, "Rae");
   await page.getByRole("button", { name: /ready/i }).click();

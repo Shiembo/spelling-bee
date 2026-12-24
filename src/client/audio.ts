@@ -15,6 +15,7 @@ export type Effect =
 
 let unlocked = false;
 let htmlUnlocked = false;
+let lastPlayBlocked = false;
 let effectsMuted = localStorage.getItem("hearthbee.mute") === "1";
 let speechDepth = 0;
 let pending: Effect | null = null;
@@ -109,8 +110,10 @@ export function unlockAudio(): void {
         started.then(() => {
           htmlUnlocked = true;
           unlocked = true;
-        }, () => {
+          lastPlayBlocked = false;
+        }, (error: unknown) => {
           htmlUnlocked = false;
+          lastPlayBlocked = error instanceof DOMException && error.name === "NotAllowedError";
         });
       } else {
         htmlUnlocked = true;
@@ -138,6 +141,14 @@ export function unlockAudio(): void {
 
 export function isUnlocked(): boolean {
   return htmlUnlocked || (unlocked && context?.state === "running");
+}
+
+export function htmlAudioUnlocked(): boolean {
+  return htmlUnlocked;
+}
+
+export function playWasBlocked(): boolean {
+  return lastPlayBlocked;
 }
 
 export function speechIsPlaying(): boolean {
@@ -230,6 +241,7 @@ function playHtml(url: string, generation: number): Promise<boolean> {
       if (ok) {
         htmlUnlocked = true;
         unlocked = true;
+        lastPlayBlocked = false;
       }
       if (ok && generation === playGeneration) {
         speechDepth = 0;
@@ -248,7 +260,12 @@ function playHtml(url: string, generation: number): Promise<boolean> {
     started.then(() => {
       htmlUnlocked = true;
       unlocked = true;
-    }, () => finish(false));
+      lastPlayBlocked = false;
+    }, (error: unknown) => {
+      lastPlayBlocked = error instanceof DOMException && error.name === "NotAllowedError";
+      if (lastPlayBlocked) htmlUnlocked = false;
+      finish(false);
+    });
   });
 }
 
@@ -258,6 +275,7 @@ async function playHtmlWithRetry(url: string, generation: number): Promise<boole
     const ok = await playHtml(url, generation);
     if (ok) return true;
     if (generation !== playGeneration) return false;
+    if (lastPlayBlocked) return false;
     await new Promise((resolve) => setTimeout(resolve, 140 * (attempt + 1)));
   }
   return false;

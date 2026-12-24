@@ -10,8 +10,10 @@ import {
   audioNeedsTap,
   effectsAreMuted,
   haptic,
+  htmlAudioUnlocked,
   isUnlocked,
   playClip,
+  playWasBlocked,
   preload,
   setEffectsMuted,
   speechIsPlaying,
@@ -341,22 +343,21 @@ async function beginRoundAudio(round: RoundView): Promise<void> {
 }
 
 async function playSequence(round: RoundView, token: number): Promise<void> {
+  const steps = [round.clips.word.url, round.clips.sentence.url, round.clips.word.url];
+  const first = playClip(steps[0]!);
   state.playing = true;
   state.hearFailed = false;
   render();
-  const steps = [round.clips.word.url, round.clips.sentence.url, round.clips.word.url];
-  for (const url of steps) {
-    if (token !== playToken) return;
-    const ok = await playClip(url);
-    if (!ok) {
-      state.hearFailed = true;
-      state.playing = false;
-      render();
-      return;
-    }
+  let ok = await first;
+  for (const url of steps.slice(1)) {
+    if (!ok || token !== playToken) break;
     await new Promise((resolve) => setTimeout(resolve, 280));
+    if (token !== playToken) return;
+    ok = await playClip(url);
   }
+  if (token !== playToken) return;
   state.playing = false;
+  if (!ok) state.hearFailed = true;
   render();
 }
 
@@ -495,6 +496,11 @@ function lobbyHtml(): string {
         <canvas class="qr" id="qr" width="148" height="148" aria-label="QR code for the join link"></canvas>
         <p class="note">${escapeHtml(labelFor(snap))}</p>
         ${isMathsSettings(snap.settings) ? "" : `<p class="note">British spelling is used. American spellings count too.</p>`}
+        <div class="row-actions">
+          <button type="button" id="test-sound">Test sound</button>
+        </div>
+        ${state.playing ? `<p class="listen-state" data-testid="playing">Playing...</p>` : ""}
+        ${state.hearFailed ? `<p class="error">Turn up the volume and turn off silent mode, or open the link in Safari or Chrome.</p>` : ""}
         ${isMathsSettings(snap.settings) ? "" : speakerNote(snap)}
         ${me?.host ? gameSwitchHtml(snap) : ""}
         ${me?.host && !isMathsSettings(snap.settings) ? speakerControls(snap) : ""}
@@ -602,7 +608,9 @@ function roundHtml(): string {
       <h2>${round.waiting ? "Next word soon" : open ? "Spell the word" : "Listen"}</h2>
       ${round.final ? `<p class="note" data-testid="double-points">Last word. Double points.</p>` : ""}
       <p class="lede">${round.waiting ? "You joined during a round. You can play from the next one." : round.speak ? "The word, then a sentence, then the word again." : `Listen to ${round.speakerName ?? "the reader"}.`}</p>
+      ${state.playing && round.speak ? `<p class="listen-state" data-testid="playing">Playing...</p>` : ""}
       ${state.hearFailed && round.speak ? `<button class="tap-hear" id="tap-hear" type="button">Tap to hear the word</button>` : ""}
+      ${state.hearFailed && round.speak ? `<p class="error">Turn up the volume and turn off silent mode, or open the link in Safari or Chrome.</p>` : ""}
       ${round.speak ? `<div class="hear-row">
         <button type="button" data-hear="word">Replay word</button>
         <button type="button" data-hear="slow">Slower</button>
@@ -893,23 +901,6 @@ function bind(): void {
       render();
     }
   });
-  document.querySelector("#tap-hear")?.addEventListener("click", async () => {
-    await unlockAudio();
-    if (state.round) void playSequence(state.round, ++playToken);
-  });
-  document.querySelectorAll<HTMLButtonElement>("[data-hear]").forEach((button) => {
-    button.addEventListener("click", async () => {
-      await unlockAudio();
-      if (!state.round) return;
-      playToken++;
-      const kind = button.dataset.hear as "word" | "slow" | "sentence";
-      const ok = await playClip(state.round.clips[kind].url);
-      if (!ok) {
-        state.hearFailed = true;
-        render();
-      }
-    });
-  });
   document.querySelector("#answer-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
     submitCurrentAnswer();
@@ -964,6 +955,117 @@ function noteAudioLock(): void {
 document.addEventListener("visibilitychange", noteAudioLock);
 window.addEventListener("pageshow", noteAudioLock);
 window.addEventListener("focus", noteAudioLock);
+document.addEventListener("pointerdown", (event) => {
+  const target = event.target;
+  if (target instanceof Element && target.closest("#tap-hear, [data-hear], #test-sound")) return;
+  unlockAudio();
+}, true);
+
+const TEST_SOUND_URL = "/audio/32391c55cb8bebeefd6c.mp3";
+type HearPress = { type: "test" } | { type: "tap" } | { type: "clip"; kind: "word" | "slow" | "sentence" };
+let pendingHear: HearPress | null = null;
+let pendingPointerId: number | null = null;
+let hearPlayedThisPress = false;
+
+function playHearClip(url: string): void {
+  playToken++;
+  const pendingPlay = playClip(url);
+  state.playing = true;
+  state.hearFailed = false;
+  render();
+  void pendingPlay.then((ok) => {
+    state.playing = false;
+    if (!ok && !playWasBlocked() && !audioNeedsTap()) state.hearFailed = true;
+    render();
+  });
+}
+
+function hearControl(target: Element): HearPress | null {
+  if (target.closest("#test-sound")) return { type: "test" };
+  if (!state.round?.speak) return null;
+  if (target.closest("#tap-hear")) return { type: "tap" };
+  const hear = target.closest<HTMLElement>("[data-hear]");
+  if (!hear) return null;
+  return { type: "clip", kind: hear.dataset.hear as "word" | "slow" | "sentence" };
+}
+
+function playHearPress(press: HearPress): void {
+  if (press.type === "test") {
+    playHearClip(TEST_SOUND_URL);
+    return;
+  }
+  if (!state.round?.speak) return;
+  if (press.type === "tap") {
+    void playSequence(state.round, ++playToken);
+    return;
+  }
+  playHearClip(state.round.clips[press.kind].url);
+}
+
+function finishHearPress(): void {
+  if (!pendingHear || hearPlayedThisPress) return;
+  hearPlayedThisPress = true;
+  const press = pendingHear;
+  pendingHear = null;
+  pendingPointerId = null;
+  playHearPress(press);
+}
+
+document.addEventListener("pointerdown", (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const press = hearControl(target);
+  if (!press) return;
+  hearPlayedThisPress = false;
+  if (event.pointerType === "mouse" || htmlAudioUnlocked()) {
+    hearPlayedThisPress = true;
+    pendingHear = null;
+    pendingPointerId = null;
+    playHearPress(press);
+    return;
+  }
+  pendingHear = press;
+  pendingPointerId = event.pointerId;
+}, true);
+
+document.addEventListener("pointerup", (event) => {
+  if (pendingPointerId != null && event.pointerId !== pendingPointerId) return;
+  finishHearPress();
+}, true);
+
+document.addEventListener("touchend", () => {
+  finishHearPress();
+  if (!hearPlayedThisPress) unlockAudio();
+}, true);
+
+document.addEventListener("pointercancel", (event) => {
+  if (pendingPointerId != null && event.pointerId !== pendingPointerId) return;
+  pendingHear = null;
+  pendingPointerId = null;
+  hearPlayedThisPress = false;
+}, true);
+
+document.addEventListener("click", (event) => {
+  const target = event.target;
+  if (hearPlayedThisPress) {
+    hearPlayedThisPress = false;
+    pendingHear = null;
+    pendingPointerId = null;
+    return;
+  }
+  if (pendingHear) {
+    finishHearPress();
+    return;
+  }
+  if (target instanceof Element) {
+    const press = hearControl(target);
+    if (press) {
+      playHearPress(press);
+      return;
+    }
+  }
+  unlockAudio();
+}, true);
 
 window.setInterval(() => {
   if (state.snapshot?.phase === "answer" || state.snapshot?.phase === "listen") {

@@ -1,6 +1,7 @@
 import "./tv.css";
 import QRCode from "qrcode";
 import { CATEGORIES } from "../shared/constants";
+import { teamHeadline } from "../shared/headline";
 import { spellingLine } from "../shared/matching";
 import type { Award, LeaderboardRow, LobbySnapshot, PublicPlayer, RevealAttempt } from "../shared/protocol";
 import {
@@ -419,9 +420,20 @@ function lobbyColumns(count: number): number {
   return 5;
 }
 
+function teamsNow(): { id: string; name: string; score: number }[] {
+  return state.snapshot?.settings.teamMode ? state.extras.teams ?? state.snapshot.teams ?? [] : [];
+}
+
+/** In a team game the winning team gets the big moment, even when the top scorer plays for the other side. */
+function winningTeams(): { id: string; name: string; score: number }[] {
+  const teams = teamsNow();
+  const top = Math.max(0, ...teams.map((team) => team.score));
+  return top > 0 ? teams.filter((team) => team.score === top) : [];
+}
+
 function teamsHtml(): string {
-  const teams = state.extras.teams ?? state.snapshot?.teams ?? [];
-  if (!teams.length || !state.snapshot?.settings.teamMode) return "";
+  const teams = teamsNow();
+  if (!teams.length) return "";
   return `<ol class="tv-teams">${teams.map((team) => `<li><span>${escapeHtml(team.name)}</span><strong>${team.score}</strong></li>`).join("")}</ol>`;
 }
 
@@ -594,8 +606,8 @@ function playerCardHtml(player: PublicPlayer): string {
 
 function lobbyRosterHtml(): string {
   const roster = players();
-  const teams = state.extras.teams ?? state.snapshot?.teams ?? [];
-  if (state.snapshot?.settings.teamMode && teams.length) {
+  const teams = teamsNow();
+  if (teams.length) {
     const cols = Math.min(4, Math.max(2, teams.length));
     return `<div class="tv-team-groups" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr))">${teams.map((team) => {
       const members = roster.filter((player) => player.teamId === team.id);
@@ -826,12 +838,17 @@ function finaleHtml(podium: NonNullable<typeof state.podium>): string {
   const third = groups[2];
   const second = groups[1];
   const winners = winnersOf(rows);
+  const teamGame = winningTeams().length > 0;
   let body = `<p class="tv-kicker">The scores are in</p><h1>Drumroll</h1><p class="tv-do">Watch the podium.</p>`;
-  if (third && step >= 0.18) body = `<p class="tv-kicker">Third</p>${third.map((row) => avatarHtml(row.playerId, "idle", 120)).join("")}<h1>${third.map((row) => escapeHtml(row.nickname)).join(" and ")}</h1><p class="tv-lede">${third[0]!.score} points</p>`;
-  if (second && step >= 0.4) body = `<p class="tv-kicker">Second</p>${second.map((row) => avatarHtml(row.playerId, "cheering", 120)).join("")}<h1>${second.map((row) => escapeHtml(row.nickname)).join(" and ")}</h1><p class="tv-lede">${second[0]!.score} points</p>`;
-  if (step >= 0.58 && step < 0.74) body = `<p class="tv-kicker">And the winner</p><h1>…</h1>`;
+  if (!teamGame && third && step >= 0.18) body = `<p class="tv-kicker">Third</p>${third.map((row) => avatarHtml(row.playerId, "idle", 120)).join("")}<h1>${third.map((row) => escapeHtml(row.nickname)).join(" and ")}</h1><p class="tv-lede">${third[0]!.score} points</p>`;
+  if (!teamGame && second && step >= 0.4) body = `<p class="tv-kicker">Second</p>${second.map((row) => avatarHtml(row.playerId, "cheering", 120)).join("")}<h1>${second.map((row) => escapeHtml(row.nickname)).join(" and ")}</h1><p class="tv-lede">${second[0]!.score} points</p>`;
+  if (step >= 0.58 && step < 0.74) body = `<p class="tv-kicker">${teamGame ? "And the winning team" : "And the winner"}</p><h1>…</h1>`;
   if (step >= 0.74) {
-    body = `<div class="tv-spot" aria-hidden="true"></div>${confettiHtml()}<p class="tv-kicker">${winners.length > 1 ? "Joint winners" : "We have a winner!"}</p>${winners.map((row) => avatarHtml(row.playerId, "crowned", 260)).join("")}<h1 class="tv-winner">${winnerLabel(rows)}</h1>`;
+    const teamWinners = winningTeams();
+    const crowned = teamWinners.length ? players().filter((player) => teamWinners.some((team) => team.id === player.teamId)) : [];
+    body = teamWinners.length
+      ? `<div class="tv-spot" aria-hidden="true"></div>${confettiHtml()}<p class="tv-kicker">${teamWinners.length > 1 ? "Joint winning teams" : "We have a winning team!"}</p><div class="tv-team-winners">${crowned.map((player) => avatarHtml(player.id, "crowned", crowned.length > 6 ? 96 : crowned.length > 3 ? 140 : 200)).join("")}</div><h1 class="tv-winner" data-testid="tv-team-winner">${escapeHtml(teamHeadline(teamsNow()))}</h1><p class="tv-lede">${escapeHtml(crowned.map((player) => player.nickname).join(", "))}</p>`
+      : `<div class="tv-spot" aria-hidden="true"></div>${confettiHtml()}<p class="tv-kicker">${winners.length > 1 ? "Joint winners" : "We have a winner!"}</p>${winners.map((row) => avatarHtml(row.playerId, "crowned", 260)).join("")}<h1 class="tv-winner">${winnerLabel(rows)}</h1>`;
   }
   return `<section class="tv-stage tv-finale-stage" data-testid="tv-finale">${body}</section>`;
 }
@@ -848,8 +865,8 @@ function podiumHtml(): string {
     <section class="tv-stage tv-podium-stage">
       <div class="tv-spot" aria-hidden="true"></div>
       ${confettiHtml()}
-      <p class="tv-kicker">We have a winner!</p>
-      <h1>${winnerLabel(podium.rows)}</h1>
+      <p class="tv-kicker">${winningTeams().length ? "We have a winning team!" : "We have a winner!"}</p>
+      <h1 data-testid="tv-result">${winningTeams().length ? escapeHtml(teamHeadline(teamsNow())) : winnerLabel(podium.rows)}</h1>
       <div class="tv-podium">
         ${placeHtml(groups[1], "Second", "second")}
         ${placeHtml(groups[0], "First", "first")}

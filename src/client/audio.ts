@@ -14,13 +14,17 @@ export type Effect =
   | "win";
 
 let unlocked = false;
+let htmlUnlocked = false;
 let effectsMuted = localStorage.getItem("hearthbee.mute") === "1";
 let speechDepth = 0;
 let pending: Effect | null = null;
 let context: AudioContext | null = null;
 let source: AudioBufferSourceNode | null = null;
 let playGeneration = 0;
+let speechEl: HTMLAudioElement | null = null;
 const buffers = new Map<string, Promise<AudioBuffer | null>>();
+const SILENT_WAV = "data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YRAAAAAAAAAAAAAAAAAAAAAAAAAA";
+const RESUME_MS = 280;
 
 export function effectsAreMuted(): boolean {
   return effectsMuted;
@@ -38,6 +42,48 @@ function audioContext(): AudioContext | null {
   return context;
 }
 
+function setPlaybackSession(): void {
+  try {
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = "playback";
+  } catch {
+    // optional
+  }
+}
+
+function speechElement(): HTMLAudioElement {
+  if (speechEl) return speechEl;
+  const el = new Audio();
+  el.id = "hearthbee-speech";
+  el.preload = "auto";
+  el.setAttribute("playsinline", "true");
+  el.setAttribute("webkit-playsinline", "true");
+  el.style.display = "none";
+  document.body.appendChild(el);
+  speechEl = el;
+  return el;
+}
+
+function resumeSoon(ctx: AudioContext): Promise<void> {
+  if (ctx.state === "running") return Promise.resolve();
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    window.setTimeout(finish, RESUME_MS);
+    try {
+      const pendingResume = ctx.resume();
+      if (pendingResume) pendingResume.then(finish, finish);
+      else finish();
+    } catch {
+      finish();
+    }
+  });
+}
+
 function decode(ctx: AudioContext, data: ArrayBuffer): Promise<AudioBuffer> {
   return new Promise((resolve, reject) => {
     const copy = data.slice(0);
@@ -47,28 +93,51 @@ function decode(ctx: AudioContext, data: ArrayBuffer): Promise<AudioBuffer> {
 }
 
 export function audioNeedsTap(): boolean {
+  if (htmlUnlocked) return false;
   const ctx = context;
   return !unlocked || !ctx || ctx.state !== "running";
 }
 
-export async function unlockAudio(): Promise<void> {
+export function unlockAudio(): void {
+  setPlaybackSession();
+  const el = speechElement();
+  if (!htmlUnlocked && speechDepth === 0) {
+    try {
+      el.src = SILENT_WAV;
+      const started = el.play();
+      if (started) {
+        started.then(() => {
+          htmlUnlocked = true;
+          unlocked = true;
+        }, () => {
+          htmlUnlocked = false;
+        });
+      } else {
+        htmlUnlocked = true;
+        unlocked = true;
+      }
+    } catch {
+      htmlUnlocked = false;
+    }
+  }
   const ctx = audioContext();
   if (!ctx) return;
-  try {
-    if (ctx.state !== "running") await ctx.resume();
-    const silent = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
-    const node = ctx.createBufferSource();
-    node.buffer = silent;
-    node.connect(ctx.destination);
-    node.start();
-    unlocked = ctx.state === "running";
-  } catch {
-    unlocked = false;
-  }
+  void resumeSoon(ctx).then(() => {
+    try {
+      const silent = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
+      const node = ctx.createBufferSource();
+      node.buffer = silent;
+      node.connect(ctx.destination);
+      node.start();
+      unlocked = unlocked || ctx.state === "running" || htmlUnlocked;
+    } catch {
+      if (!htmlUnlocked) unlocked = false;
+    }
+  });
 }
 
 export function isUnlocked(): boolean {
-  return unlocked && context?.state === "running";
+  return htmlUnlocked || (unlocked && context?.state === "running");
 }
 
 export function speechIsPlaying(): boolean {
@@ -82,9 +151,18 @@ function loadBuffer(url: string): Promise<AudioBuffer | null> {
     const ctx = audioContext();
     if (!ctx || !url) return null;
     try {
-      const response = await fetch(url);
-      if (!response.ok) return null;
-      return await decode(ctx, await response.arrayBuffer());
+      let lastError: unknown = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error("bad status");
+          return await decode(ctx, await response.arrayBuffer());
+        } catch (error) {
+          lastError = error;
+          await new Promise((resolve) => setTimeout(resolve, 120 * (attempt + 1)));
+        }
+      }
+      throw lastError;
     } catch {
       buffers.delete(url);
       return null;
@@ -94,12 +172,31 @@ function loadBuffer(url: string): Promise<AudioBuffer | null> {
   return pendingLoad;
 }
 
+async function warmUrl(url: string): Promise<void> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) return;
+    } catch {
+      // retry
+    }
+    await new Promise((resolve) => setTimeout(resolve, 120 * (attempt + 1)));
+  }
+}
+
 export async function preload(clips: Clip[]): Promise<void> {
-  await Promise.all(clips.map((clip) => (clip.url ? loadBuffer(clip.url) : Promise.resolve(null))));
+  await Promise.all(clips.map((clip) => (clip.url ? Promise.all([warmUrl(clip.url), loadBuffer(clip.url)]) : Promise.resolve(null))));
 }
 
 export function stopSpeech(): void {
   playGeneration += 1;
+  if (speechEl) {
+    try {
+      speechEl.pause();
+    } catch {
+      // already stopped
+    }
+  }
   if (source) {
     try {
       source.stop();
@@ -112,15 +209,67 @@ export function stopSpeech(): void {
   flushPending();
 }
 
-export async function playClip(url: string): Promise<boolean> {
-  if (!url) return false;
-  stopSpeech();
-  const generation = playGeneration;
+function playHtml(url: string, generation: number): Promise<boolean> {
+  const el = speechElement();
+  setPlaybackSession();
+  el.src = url;
+  let started: Promise<void>;
+  try {
+    started = el.play() ?? Promise.resolve();
+  } catch {
+    return Promise.resolve(false);
+  }
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      el.removeEventListener("ended", onEnded);
+      el.removeEventListener("error", onError);
+      el.removeEventListener("pause", onPause);
+      if (ok) {
+        htmlUnlocked = true;
+        unlocked = true;
+      }
+      if (ok && generation === playGeneration) {
+        speechDepth = 0;
+        flushPending();
+      }
+      resolve(ok && generation === playGeneration);
+    };
+    const onEnded = () => finish(true);
+    const onError = () => finish(false);
+    const onPause = () => {
+      if (generation !== playGeneration) finish(false);
+    };
+    el.addEventListener("ended", onEnded);
+    el.addEventListener("error", onError);
+    el.addEventListener("pause", onPause);
+    started.then(() => {
+      htmlUnlocked = true;
+      unlocked = true;
+    }, () => finish(false));
+  });
+}
+
+async function playHtmlWithRetry(url: string, generation: number): Promise<boolean> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (generation !== playGeneration) return false;
+    const ok = await playHtml(url, generation);
+    if (ok) return true;
+    if (generation !== playGeneration) return false;
+    await new Promise((resolve) => setTimeout(resolve, 140 * (attempt + 1)));
+  }
+  return false;
+}
+
+async function playWebAudio(url: string, generation: number): Promise<boolean> {
   const ctx = audioContext();
-  if (!ctx || ctx.state !== "running") return false;
+  if (!ctx) return false;
+  await resumeSoon(ctx);
+  if (generation !== playGeneration || ctx.state !== "running") return false;
   const buffer = await loadBuffer(url);
   if (!buffer || generation !== playGeneration || ctx.state !== "running") return false;
-  speechDepth = 1;
   return await new Promise((resolve) => {
     const node = ctx.createBufferSource();
     node.buffer = buffer;
@@ -144,6 +293,23 @@ export async function playClip(url: string): Promise<boolean> {
       finish(false);
     }
   });
+}
+
+export async function playClip(url: string): Promise<boolean> {
+  if (!url) return false;
+  stopSpeech();
+  const generation = playGeneration;
+  speechDepth = 1;
+  const htmlOk = await playHtmlWithRetry(url, generation);
+  if (htmlOk) return true;
+  if (generation !== playGeneration) return false;
+  speechDepth = 1;
+  const webOk = await playWebAudio(url, generation);
+  if (!webOk && generation === playGeneration) {
+    speechDepth = 0;
+    flushPending();
+  }
+  return webOk;
 }
 
 function flushPending(): void {

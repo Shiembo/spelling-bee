@@ -792,21 +792,20 @@ function bind(): void {
       render();
     }
   });
-  document.querySelector("#tap-hear")?.addEventListener("click", async () => {
-    await unlockAudio();
+  document.querySelector("#tap-hear")?.addEventListener("click", () => {
     if (state.round) void playSequence(state.round, ++playToken);
   });
   document.querySelectorAll<HTMLButtonElement>("[data-hear]").forEach((button) => {
-    button.addEventListener("click", async () => {
-      await unlockAudio();
+    button.addEventListener("click", () => {
       if (!state.round) return;
       playToken++;
       const kind = button.dataset.hear as "word" | "slow" | "sentence";
-      const ok = await playClip(state.round.clips[kind].url);
-      if (!ok) {
-        state.hearFailed = true;
-        render();
-      }
+      void playClip(state.round.clips[kind].url).then((ok) => {
+        if (!ok) {
+          state.hearFailed = true;
+          render();
+        }
+      });
     });
   });
   document.querySelector("#answer-form")?.addEventListener("submit", (event) => {
@@ -846,6 +845,11 @@ function noteAudioLock(): void {
 document.addEventListener("visibilitychange", noteAudioLock);
 window.addEventListener("pageshow", noteAudioLock);
 window.addEventListener("focus", noteAudioLock);
+document.addEventListener("pointerdown", (event) => {
+  const target = event.target;
+  if (target instanceof Element && target.closest("#tap-hear, [data-hear]")) return;
+  unlockAudio();
+}, true);
 
 window.setInterval(() => {
   if (state.snapshot?.phase === "answer" || state.snapshot?.phase === "listen") {

@@ -14,6 +14,8 @@ import {
   setReady,
   setSpeaker,
   skipFinale,
+  speakerLabel,
+  TV_SPEAKER_ID,
   submitAnswer,
   tickRoom,
   type WordEntry,
@@ -163,6 +165,15 @@ describe("game state machine", () => {
     expect(room.settings.speakerId).toBe("p2");
     markDisconnected(room, "p2", 1100, timings);
     expect(room.settings.speakerId).toBe("p1");
+  });
+
+  it("lets the host pick the TV as the one speaker", () => {
+    const room = roomWith(["Ada", "Ben"]);
+    expect(setSpeaker(room, "p1", "one", TV_SPEAKER_ID, 1000)).toBeNull();
+    expect(room.settings.speakerId).toBe("tv");
+    expect(speakerLabel(room)).toBe("the TV");
+    markDisconnected(room, "p2", 1100, timings);
+    expect(room.settings.speakerId).toBe("tv");
   });
 
   it("rate-limits reactions and lets the host skip the finale", () => {

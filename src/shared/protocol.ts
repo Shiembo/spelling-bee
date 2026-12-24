@@ -45,6 +45,7 @@ export interface LobbySnapshot {
   youId: string;
   countdownEndsAt: number | null;
   serverNow: number;
+  tvWatching?: boolean;
 }
 
 export interface RevealAttempt {
@@ -85,7 +86,8 @@ export type ClientMessage =
   | { type: "setSpeaker"; mode: "everyone" | "one"; playerId?: string }
   | { type: "skipFinale" }
   | { type: "ping"; t: number }
-  | { type: "leave" };
+  | { type: "leave" }
+  | { type: "watch"; code: string };
 
 export type ServerMessage =
   | { type: "error"; code: string; message: string }
@@ -129,4 +131,6 @@ export type ServerMessage =
     }
   | { type: "reaction"; playerId: string; nickname: string; text: string }
   | { type: "pong"; t: number; serverNow: number }
-  | { type: "notice"; message: string };
+  | { type: "notice"; message: string }
+  | { type: "watching"; code: string }
+  | { type: "roomGone"; message: string };

@@ -1,4 +1,8 @@
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
+
+const root = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   root: ".",
@@ -7,6 +11,12 @@ export default defineConfig({
     outDir: "dist/client",
     emptyOutDir: true,
     assetsInlineLimit: 0,
+    rollupOptions: {
+      input: {
+        main: resolve(root, "index.html"),
+        tv: resolve(root, "tv.html"),
+      },
+    },
   },
   server: {
     port: 5173,

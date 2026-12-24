@@ -238,8 +238,11 @@ export function transferHost(room: GameRoom): void {
   ensureSpeaker(room);
 }
 
+export const TV_SPEAKER_ID = "tv";
+
 export function ensureSpeaker(room: GameRoom): void {
   if (room.settings.speakerMode !== "one") return;
+  if (room.settings.speakerId === TV_SPEAKER_ID) return;
   const current = room.players.find((player) => player.id === room.settings.speakerId && player.connected);
   if (current) return;
   const host = room.players.find((player) => player.id === room.hostId && player.connected);
@@ -253,6 +256,8 @@ export function setSpeaker(room: GameRoom, actorId: string, mode: "everyone" | "
   room.settings.speakerMode = mode;
   if (mode === "everyone") {
     room.settings.speakerId = null;
+  } else if (playerId === TV_SPEAKER_ID) {
+    room.settings.speakerId = TV_SPEAKER_ID;
   } else {
     const chosen = room.players.find((player) => player.id === (playerId || room.hostId));
     if (!chosen) return "Choose someone in the room to read the word.";
@@ -265,7 +270,14 @@ export function setSpeaker(room: GameRoom, actorId: string, mode: "everyone" | "
 export function speakerFor(room: GameRoom): EnginePlayer | null {
   if (room.settings.speakerMode !== "one") return null;
   ensureSpeaker(room);
+  if (room.settings.speakerId === TV_SPEAKER_ID) return null;
   return room.players.find((player) => player.id === room.settings.speakerId) ?? null;
+}
+
+export function speakerLabel(room: GameRoom): string | null {
+  if (room.settings.speakerMode !== "one") return null;
+  if (room.settings.speakerId === TV_SPEAKER_ID) return "the TV";
+  return speakerFor(room)?.nickname ?? null;
 }
 
 export function allowReaction(room: GameRoom, playerId: string, now: number): boolean {

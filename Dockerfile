@@ -4,7 +4,7 @@ FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
-COPY tsconfig.server.json tsconfig.client.json vite.config.ts index.html ./
+COPY tsconfig.server.json tsconfig.client.json vite.config.ts index.html tv.html ./
 COPY src ./src
 COPY public ./public
 RUN npm run build

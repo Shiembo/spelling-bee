@@ -5,7 +5,7 @@ import { markAttempt, spellingLine } from "../shared/matching";
 import { REACTIONS, type Award, type LeaderboardRow, type LobbySnapshot, type RevealAttempt, type ServerMessage, type TeamStanding } from "../shared/protocol";
 import { resultHeadline, teamHeadline } from "../shared/headline";
 import { hintHtml } from "./hints-view";
-import { teamLobbyHtml, teamStandingsHtml } from "./teams-view";
+import { teamLobbyHtml, teamOf, teamStandingsHtml } from "./teams-view";
 import {
   audioNeedsTap,
   effectsAreMuted,
@@ -789,14 +789,18 @@ function lobbyHtml(): string {
       </section>
       <section>
         <ul class="players lobby-people">
-          ${snap.players.map((player) => `
+          ${snap.players.map((player) => {
+            const team = snap.settings.teamMode ? teamOf(snap, player.id) : undefined;
+            return `
             <li class="cell ${player.ready ? "is-ready" : ""}">
               ${avatarHtml(player.id, player.ready ? "cheering" : "idle", 56)}
               <span class="who-chip">${escapeHtml(player.nickname)}</span>
-              <span class="meta">${player.host ? "Host · " : ""}${player.id === state.playerId ? "You · " : ""}${player.connected ? (player.ready ? "Ready" : "Not ready") : "Away"}</span>
+              <span class="meta">${team ? `${escapeHtml(team.name)} · ` : ""}${player.host ? "Host · " : ""}${player.id === state.playerId ? "You · " : ""}${player.connected ? (player.ready ? "Ready" : "Not ready") : "Away"}</span>
               <span class="tick" aria-hidden="true">${player.ready ? "✓" : ""}</span>
-            </li>`).join("")}
+            </li>`;
+          }).join("")}
         </ul>
+        ${teamLobbyHtml(snap, Boolean(me?.host))}
         <div class="wait-card">${beeSvg({ id: "mascot", mood: "idle", size: 56, title: "Waiting" })}<span>${snap.players.filter((player) => player.ready).length} ready</span></div>
         ${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}
         ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
@@ -814,7 +818,6 @@ function lobbyHtml(): string {
         ${isMathsSettings(snap.settings) ? "" : speakerNote(snap)}
         ${me?.host ? gameSwitchHtml(snap) : ""}
         ${me?.host && !isMathsSettings(snap.settings) ? speakerControls(snap) : ""}
-        ${teamLobbyHtml(snap, Boolean(me?.host))}
       </details>
     </div>
     <div class="dock lobby-dock">

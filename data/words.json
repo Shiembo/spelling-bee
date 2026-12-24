@@ -1,0 +1,4134 @@
+{
+  "version": 1,
+  "locale": "en-GB",
+  "categories": [
+    {
+      "id": "animals",
+      "label": "Animals"
+    },
+    {
+      "id": "fruitveg",
+      "label": "Fruit and vegetables"
+    },
+    {
+      "id": "food",
+      "label": "Food"
+    },
+    {
+      "id": "places",
+      "label": "Countries and cities"
+    },
+    {
+      "id": "sport",
+      "label": "Sport"
+    },
+    {
+      "id": "science",
+      "label": "Science"
+    },
+    {
+      "id": "space",
+      "label": "Space"
+    },
+    {
+      "id": "nature",
+      "label": "Nature"
+    },
+    {
+      "id": "home",
+      "label": "The home"
+    },
+    {
+      "id": "jobs",
+      "label": "Jobs"
+    },
+    {
+      "id": "music",
+      "label": "Music"
+    },
+    {
+      "id": "christmas",
+      "label": "Christmas"
+    }
+  ],
+  "words": [
+    {
+      "id": "animals-easy-001",
+      "word": "cat",
+      "sentence": "The cat sat on the warm windowsill.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "id": "animals-easy-002",
+      "word": "dog",
+      "sentence": "Our dog wagged its tail at the door.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "id": "animals-easy-003",
+      "word": "horse",
+      "sentence": "The horse galloped across the field.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "id": "animals-easy-004",
+      "word": "sheep",
+      "sentence": "A sheep stood beside the stone wall.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "id": "animals-easy-005",
+      "word": "mouse",
+      "sentence": "A tiny mouse hid behind the cupboard.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "id": "animals-easy-006",
+      "word": "tiger",
+      "sentence": "The tiger has orange fur with black stripes.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "id": "animals-easy-007",
+      "word": "zebra",
+      "sentence": "A zebra has black and white stripes.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "id": "animals-easy-008",
+      "word": "rabbit",
+      "sentence": "The rabbit hopped under the garden hedge.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "id": "animals-easy-009",
+      "word": "monkey",
+      "sentence": "The monkey swung from branch to branch.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "id": "animals-easy-010",
+      "word": "penguin",
+      "sentence": "The penguin slid across the ice on its belly.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "id": "animals-easy-011",
+      "word": "dolphin",
+      "sentence": "A dolphin leapt out of the blue sea.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "id": "animals-easy-012",
+      "word": "spider",
+      "sentence": "A spider spun a web in the corner.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "id": "animals-easy-013",
+      "word": "chicken",
+      "sentence": "The chicken laid an egg this morning.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "id": "animals-easy-014",
+      "word": "turtle",
+      "sentence": "The turtle pulled its head into its shell.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "id": "animals-medium-015",
+      "word": "octopus",
+      "sentence": "The octopus hid among the rocks with its eight arms.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "medium"
+    },
+    {
+      "id": "animals-medium-016",
+      "word": "squirrel",
+      "sentence": "A squirrel buried a nut beneath the oak tree.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "medium"
+    },
+    {
+      "id": "animals-medium-017",
+      "word": "hedgehog",
+      "sentence": "The hedgehog curled into a ball of spines.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "medium"
+    },
+    {
+      "id": "animals-medium-018",
+      "word": "flamingo",
+      "sentence": "The flamingo stood on one leg in the lake.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "medium"
+    },
+    {
+      "id": "animals-medium-019",
+      "word": "crocodile",
+      "sentence": "The crocodile lay still at the edge of the river.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "medium"
+    },
+    {
+      "id": "animals-medium-020",
+      "word": "butterfly",
+      "sentence": "A butterfly landed on the purple flower.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "medium"
+    },
+    {
+      "id": "animals-medium-021",
+      "word": "kangaroo",
+      "sentence": "The kangaroo carried her joey in a pouch.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "medium"
+    },
+    {
+      "id": "animals-medium-022",
+      "word": "giraffe",
+      "sentence": "The giraffe stretched its neck to reach the leaves.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "medium"
+    },
+    {
+      "id": "animals-medium-023",
+      "word": "peacock",
+      "sentence": "The peacock spread its bright tail feathers.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "medium"
+    },
+    {
+      "id": "animals-medium-024",
+      "word": "hamster",
+      "sentence": "The hamster ran all night on its little wheel.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "medium"
+    },
+    {
+      "id": "animals-medium-025",
+      "word": "lobster",
+      "sentence": "The lobster crawled across the sandy seabed.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "medium"
+    },
+    {
+      "id": "animals-medium-026",
+      "word": "badger",
+      "sentence": "A badger came out of its sett after dark.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "medium"
+    },
+    {
+      "id": "animals-medium-027",
+      "word": "ostrich",
+      "sentence": "The ostrich ran faster than the other birds.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "medium"
+    },
+    {
+      "id": "animals-medium-028",
+      "word": "leopard",
+      "sentence": "The leopard rested on a branch in the shade.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "medium"
+    },
+    {
+      "id": "animals-hard-029",
+      "word": "chameleon",
+      "sentence": "The chameleon changed colour to match the leaf.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "id": "animals-hard-030",
+      "word": "rhinoceros",
+      "sentence": "The rhinoceros has thick skin and a heavy horn.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "id": "animals-hard-031",
+      "word": "hippopotamus",
+      "sentence": "The hippopotamus sank slowly into the muddy river.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "id": "animals-hard-032",
+      "word": "orangutan",
+      "sentence": "The orangutan used a stick to reach the fruit.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "id": "animals-hard-033",
+      "word": "platypus",
+      "sentence": "The platypus has a bill like a duck and lays eggs.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "id": "animals-hard-034",
+      "word": "salamander",
+      "sentence": "The salamander hid beneath a damp stone.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "id": "animals-hard-035",
+      "word": "porcupine",
+      "sentence": "The porcupine raised its sharp quills in warning.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "id": "animals-hard-036",
+      "word": "meerkat",
+      "sentence": "The meerkat stood upright to watch for danger.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "id": "animals-hard-037",
+      "word": "budgerigar",
+      "sentence": "The budgerigar chirped from its cage by the window.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "id": "animals-hard-038",
+      "word": "dachshund",
+      "sentence": "The dachshund has a long body and very short legs.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "id": "animals-hard-039",
+      "word": "narwhal",
+      "sentence": "The narwhal has a long tusk like a unicorn of the sea.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "id": "animals-hard-040",
+      "word": "gazelle",
+      "sentence": "The gazelle sprang away across the dry grass.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "id": "animals-hard-041",
+      "word": "pheasant",
+      "sentence": "A pheasant rose noisily from the edge of the field.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "id": "animals-hard-042",
+      "word": "mackerel",
+      "sentence": "We grilled a fresh mackerel for supper.",
+      "accept": [],
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "id": "fruitveg-easy-043",
+      "word": "apple",
+      "sentence": "She packed a red apple in her lunch box.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "easy"
+    },
+    {
+      "id": "fruitveg-easy-044",
+      "word": "pear",
+      "sentence": "He sliced a ripe pear and shared it with his sister.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "easy"
+    },
+    {
+      "id": "fruitveg-easy-045",
+      "word": "plum",
+      "sentence": "The plum was sweet and dark purple.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "easy"
+    },
+    {
+      "id": "fruitveg-easy-046",
+      "word": "grape",
+      "sentence": "Each grape on the bunch was ready to eat.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "easy"
+    },
+    {
+      "id": "fruitveg-easy-047",
+      "word": "lemon",
+      "sentence": "The lemon tasted sharp and sour.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "easy"
+    },
+    {
+      "id": "fruitveg-easy-048",
+      "word": "peach",
+      "sentence": "The peach had soft skin and a large stone.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "easy"
+    },
+    {
+      "id": "fruitveg-easy-049",
+      "word": "mango",
+      "sentence": "We chopped a mango for the fruit salad.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "easy"
+    },
+    {
+      "id": "fruitveg-easy-050",
+      "word": "onion",
+      "sentence": "Chopping the onion made her eyes water.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "easy"
+    },
+    {
+      "id": "fruitveg-easy-051",
+      "word": "carrot",
+      "sentence": "The rabbit nibbled a crunchy carrot.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "easy"
+    },
+    {
+      "id": "fruitveg-easy-052",
+      "word": "potato",
+      "sentence": "He baked a potato and filled it with cheese.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "easy"
+    },
+    {
+      "id": "fruitveg-easy-053",
+      "word": "tomato",
+      "sentence": "She sliced a tomato for the sandwich.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "easy"
+    },
+    {
+      "id": "fruitveg-easy-054",
+      "word": "banana",
+      "sentence": "The banana was yellow and ready to eat.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "easy"
+    },
+    {
+      "id": "fruitveg-easy-055",
+      "word": "cherry",
+      "sentence": "A single cherry sat on top of the cake.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "easy"
+    },
+    {
+      "id": "fruitveg-easy-056",
+      "word": "bean",
+      "sentence": "A green bean snapped cleanly in half.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "easy"
+    },
+    {
+      "id": "fruitveg-medium-057",
+      "word": "strawberry",
+      "sentence": "The strawberry was ripe and bright red.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "medium"
+    },
+    {
+      "id": "fruitveg-medium-058",
+      "word": "pineapple",
+      "sentence": "We cut the spiky pineapple into rings.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "medium"
+    },
+    {
+      "id": "fruitveg-medium-059",
+      "word": "cucumber",
+      "sentence": "Slices of cucumber cooled the salad.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "medium"
+    },
+    {
+      "id": "fruitveg-medium-060",
+      "word": "broccoli",
+      "sentence": "The broccoli was steamed until just tender.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "medium"
+    },
+    {
+      "id": "fruitveg-medium-061",
+      "word": "cabbage",
+      "sentence": "She shredded the cabbage for coleslaw.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "medium"
+    },
+    {
+      "id": "fruitveg-medium-062",
+      "word": "spinach",
+      "sentence": "The spinach wilted quickly in the hot pan.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "medium"
+    },
+    {
+      "id": "fruitveg-medium-063",
+      "word": "apricot",
+      "sentence": "The dried apricot was chewy and sweet.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "medium"
+    },
+    {
+      "id": "fruitveg-medium-064",
+      "word": "raspberry",
+      "sentence": "A raspberry stained his fingers pink.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "medium"
+    },
+    {
+      "id": "fruitveg-medium-065",
+      "word": "lettuce",
+      "sentence": "Crisp lettuce filled the sandwich.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "medium"
+    },
+    {
+      "id": "fruitveg-medium-066",
+      "word": "pumpkin",
+      "sentence": "They carved a face into the pumpkin.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "medium"
+    },
+    {
+      "id": "fruitveg-medium-067",
+      "word": "mushroom",
+      "sentence": "A mushroom grew beside the old log.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "medium"
+    },
+    {
+      "id": "fruitveg-medium-068",
+      "word": "celery",
+      "sentence": "He dipped a stick of celery into the hummus.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "medium"
+    },
+    {
+      "id": "fruitveg-medium-069",
+      "word": "avocado",
+      "sentence": "The avocado was soft enough to spread on toast.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "medium"
+    },
+    {
+      "id": "fruitveg-medium-070",
+      "word": "coconut",
+      "sentence": "They cracked the coconut open for the milk inside.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "medium"
+    },
+    {
+      "id": "fruitveg-hard-071",
+      "word": "pomegranate",
+      "sentence": "She split the pomegranate and scooped out the seeds.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "hard"
+    },
+    {
+      "id": "fruitveg-hard-072",
+      "word": "asparagus",
+      "sentence": "The asparagus was served with melted butter.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "hard"
+    },
+    {
+      "id": "fruitveg-hard-073",
+      "word": "courgette",
+      "sentence": "He grated a courgette into the soup.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "hard"
+    },
+    {
+      "id": "fruitveg-hard-074",
+      "word": "aubergine",
+      "sentence": "The aubergine was roasted until soft.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "hard"
+    },
+    {
+      "id": "fruitveg-hard-075",
+      "word": "cauliflower",
+      "sentence": "The cauliflower was covered in cheese sauce.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "hard"
+    },
+    {
+      "id": "fruitveg-hard-076",
+      "word": "rhubarb",
+      "sentence": "Rhubarb and custard is a classic pudding.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "hard"
+    },
+    {
+      "id": "fruitveg-hard-077",
+      "word": "gooseberry",
+      "sentence": "The gooseberry was tart and needed sugar.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "hard"
+    },
+    {
+      "id": "fruitveg-hard-078",
+      "word": "artichoke",
+      "sentence": "They pulled the leaves from the artichoke one by one.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "hard"
+    },
+    {
+      "id": "fruitveg-hard-079",
+      "word": "watercress",
+      "sentence": "Watercress gave the soup a peppery taste.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "hard"
+    },
+    {
+      "id": "fruitveg-hard-080",
+      "word": "blackcurrant",
+      "sentence": "The blackcurrant jam stained the spoon.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "hard"
+    },
+    {
+      "id": "fruitveg-hard-081",
+      "word": "mangetout",
+      "sentence": "She stir-fried the mangetout with ginger.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "hard"
+    },
+    {
+      "id": "fruitveg-hard-082",
+      "word": "cantaloupe",
+      "sentence": "The cantaloupe melon was orange and fragrant.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "hard"
+    },
+    {
+      "id": "fruitveg-hard-083",
+      "word": "kohlrabi",
+      "sentence": "Kohlrabi looks like a pale green turnip.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "hard"
+    },
+    {
+      "id": "fruitveg-hard-084",
+      "word": "quince",
+      "sentence": "The quince was too hard to eat until it was cooked.",
+      "accept": [],
+      "category": "fruitveg",
+      "difficulty": "hard"
+    },
+    {
+      "id": "food-easy-085",
+      "word": "bread",
+      "sentence": "The bread was still warm from the oven.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "easy"
+    },
+    {
+      "id": "food-easy-086",
+      "word": "cake",
+      "sentence": "They lit the candles on the birthday cake.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "easy"
+    },
+    {
+      "id": "food-easy-087",
+      "word": "milk",
+      "sentence": "He poured milk over his cereal.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "easy"
+    },
+    {
+      "id": "food-easy-088",
+      "word": "rice",
+      "sentence": "The rice simmered gently in the pan.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "easy"
+    },
+    {
+      "id": "food-easy-089",
+      "word": "soup",
+      "sentence": "A bowl of soup warmed her on the cold day.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "easy"
+    },
+    {
+      "id": "food-easy-090",
+      "word": "egg",
+      "sentence": "She cracked an egg into the frying pan.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "easy"
+    },
+    {
+      "id": "food-easy-091",
+      "word": "cheese",
+      "sentence": "The cheese melted over the toast.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "easy"
+    },
+    {
+      "id": "food-easy-092",
+      "word": "honey",
+      "sentence": "He stirred honey into his tea.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "easy"
+    },
+    {
+      "id": "food-easy-093",
+      "word": "butter",
+      "sentence": "Spread the butter thinly on the bread.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "easy"
+    },
+    {
+      "id": "food-easy-094",
+      "word": "toast",
+      "sentence": "The toast popped up golden brown.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "easy"
+    },
+    {
+      "id": "food-easy-095",
+      "word": "pizza",
+      "sentence": "They shared a pizza on Friday night.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "easy"
+    },
+    {
+      "id": "food-easy-096",
+      "word": "pasta",
+      "sentence": "The pasta was tossed with tomato sauce.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "easy"
+    },
+    {
+      "id": "food-easy-097",
+      "word": "sugar",
+      "sentence": "She added a spoon of sugar to the bowl.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "easy"
+    },
+    {
+      "id": "food-easy-098",
+      "word": "jam",
+      "sentence": "The jam jar was sticky around the lid.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "easy"
+    },
+    {
+      "id": "food-medium-099",
+      "word": "biscuit",
+      "sentence": "He dunked a biscuit in his tea.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "medium"
+    },
+    {
+      "id": "food-medium-100",
+      "word": "yoghurt",
+      "sentence": "The yoghurt was thick and creamy.",
+      "accept": [
+        "yogurt"
+      ],
+      "category": "food",
+      "difficulty": "medium"
+    },
+    {
+      "id": "food-medium-101",
+      "word": "sausage",
+      "sentence": "The sausage sizzled in the frying pan.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "medium"
+    },
+    {
+      "id": "food-medium-102",
+      "word": "pancake",
+      "sentence": "She flipped the pancake high into the air.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "medium"
+    },
+    {
+      "id": "food-medium-103",
+      "word": "porridge",
+      "sentence": "A bowl of porridge kept him full until lunch.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "medium"
+    },
+    {
+      "id": "food-medium-104",
+      "word": "sandwich",
+      "sentence": "He packed a sandwich for the journey.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "medium"
+    },
+    {
+      "id": "food-medium-105",
+      "word": "chocolate",
+      "sentence": "The chocolate melted slowly in her hand.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "medium"
+    },
+    {
+      "id": "food-medium-106",
+      "word": "vinegar",
+      "sentence": "A splash of vinegar sharpened the chips.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "medium"
+    },
+    {
+      "id": "food-medium-107",
+      "word": "mustard",
+      "sentence": "He spread mustard on the sausage roll.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "medium"
+    },
+    {
+      "id": "food-medium-108",
+      "word": "omelette",
+      "sentence": "The omelette was filled with cheese and herbs.",
+      "accept": [
+        "omelet"
+      ],
+      "category": "food",
+      "difficulty": "medium"
+    },
+    {
+      "id": "food-medium-109",
+      "word": "noodles",
+      "sentence": "The noodles were served in a hot broth.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "medium"
+    },
+    {
+      "id": "food-medium-110",
+      "word": "custard",
+      "sentence": "Warm custard was poured over the pudding.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "medium"
+    },
+    {
+      "id": "food-medium-111",
+      "word": "waffle",
+      "sentence": "The waffle was crisp at the edges.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "medium"
+    },
+    {
+      "id": "food-medium-112",
+      "word": "doughnut",
+      "sentence": "She chose a jam doughnut from the bakery.",
+      "accept": [
+        "donut"
+      ],
+      "category": "food",
+      "difficulty": "medium"
+    },
+    {
+      "id": "food-hard-113",
+      "word": "croissant",
+      "sentence": "The croissant was flaky and still warm.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "hard"
+    },
+    {
+      "id": "food-hard-114",
+      "word": "spaghetti",
+      "sentence": "He twirled the spaghetti around his fork.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "hard"
+    },
+    {
+      "id": "food-hard-115",
+      "word": "lasagne",
+      "sentence": "The lasagne was baked until the top was golden.",
+      "accept": [
+        "lasagna"
+      ],
+      "category": "food",
+      "difficulty": "hard"
+    },
+    {
+      "id": "food-hard-116",
+      "word": "meringue",
+      "sentence": "The meringue cracked softly under the spoon.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "hard"
+    },
+    {
+      "id": "food-hard-117",
+      "word": "mayonnaise",
+      "sentence": "She stirred mayonnaise into the potato salad.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "hard"
+    },
+    {
+      "id": "food-hard-118",
+      "word": "vinaigrette",
+      "sentence": "The vinaigrette was sharp with mustard and lemon.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "hard"
+    },
+    {
+      "id": "food-hard-119",
+      "word": "cappuccino",
+      "sentence": "He ordered a cappuccino with a dusting of cocoa.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "hard"
+    },
+    {
+      "id": "food-hard-120",
+      "word": "horseradish",
+      "sentence": "Horseradish sauce is often served with roast beef.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "hard"
+    },
+    {
+      "id": "food-hard-121",
+      "word": "gnocchi",
+      "sentence": "The gnocchi were soft little potato dumplings.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "hard"
+    },
+    {
+      "id": "food-hard-122",
+      "word": "brioche",
+      "sentence": "The brioche loaf was rich with butter and eggs.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "hard"
+    },
+    {
+      "id": "food-hard-123",
+      "word": "hollandaise",
+      "sentence": "Hollandaise sauce is made with egg yolks and butter.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "hard"
+    },
+    {
+      "id": "food-hard-124",
+      "word": "quesadilla",
+      "sentence": "The quesadilla was filled with melted cheese.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "hard"
+    },
+    {
+      "id": "food-hard-125",
+      "word": "worcestershire",
+      "sentence": "A dash of Worcestershire sauce deepened the stew.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "hard"
+    },
+    {
+      "id": "food-hard-126",
+      "word": "bouillabaisse",
+      "sentence": "The bouillabaisse was a rich fish stew from the coast.",
+      "accept": [],
+      "category": "food",
+      "difficulty": "hard"
+    },
+    {
+      "id": "places-easy-127",
+      "word": "Spain",
+      "sentence": "Spain is a country in the south of Europe.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "id": "places-easy-128",
+      "word": "France",
+      "sentence": "France is famous for its bread and cheese.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "id": "places-easy-129",
+      "word": "Italy",
+      "sentence": "Italy is shaped a little like a boot.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "id": "places-easy-130",
+      "word": "China",
+      "sentence": "China is one of the largest countries in the world.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "id": "places-easy-131",
+      "word": "India",
+      "sentence": "India is a country in South Asia.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "id": "places-easy-132",
+      "word": "Japan",
+      "sentence": "Japan is a country made up of many islands.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "id": "places-easy-133",
+      "word": "Egypt",
+      "sentence": "Egypt is known for its ancient pyramids.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "id": "places-easy-134",
+      "word": "Wales",
+      "sentence": "Wales is a country to the west of England.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "id": "places-easy-135",
+      "word": "London",
+      "sentence": "London is the capital city of England.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "id": "places-easy-136",
+      "word": "Paris",
+      "sentence": "Paris is the capital city of France.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "id": "places-easy-137",
+      "word": "Rome",
+      "sentence": "Rome is the capital city of Italy.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "id": "places-easy-138",
+      "word": "Dublin",
+      "sentence": "Dublin is the capital city of Ireland.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "id": "places-easy-139",
+      "word": "Canada",
+      "sentence": "Canada is a large country in North America.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "id": "places-easy-140",
+      "word": "Brazil",
+      "sentence": "Brazil is the largest country in South America.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "id": "places-medium-141",
+      "word": "Scotland",
+      "sentence": "Scotland is a country north of England.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "id": "places-medium-142",
+      "word": "Ireland",
+      "sentence": "Ireland is an island west of Great Britain.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "id": "places-medium-143",
+      "word": "Germany",
+      "sentence": "Germany is a country in central Europe.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "id": "places-medium-144",
+      "word": "Portugal",
+      "sentence": "Portugal lies on the western edge of Europe.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "id": "places-medium-145",
+      "word": "Australia",
+      "sentence": "Australia is both a country and a continent.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "id": "places-medium-146",
+      "word": "Norway",
+      "sentence": "Norway is known for its deep coastal fjords.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "id": "places-medium-147",
+      "word": "Sweden",
+      "sentence": "Sweden is a country in northern Europe.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "id": "places-medium-148",
+      "word": "Mexico",
+      "sentence": "Mexico is a country south of the United States.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "id": "places-medium-149",
+      "word": "Greece",
+      "sentence": "Greece is famous for its ancient temples.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "id": "places-medium-150",
+      "word": "Poland",
+      "sentence": "Poland is a country in central Europe.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "id": "places-medium-151",
+      "word": "Oxford",
+      "sentence": "Oxford is a city known for its old university.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "id": "places-medium-152",
+      "word": "Bristol",
+      "sentence": "Bristol is a city in the south west of England.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "id": "places-medium-153",
+      "word": "Glasgow",
+      "sentence": "Glasgow is the largest city in Scotland.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "id": "places-medium-154",
+      "word": "Cardiff",
+      "sentence": "Cardiff is the capital city of Wales.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "id": "places-hard-155",
+      "word": "Edinburgh",
+      "sentence": "Edinburgh is the capital city of Scotland.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "id": "places-hard-156",
+      "word": "Leicester",
+      "sentence": "Leicester is a city in the East Midlands of England.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "id": "places-hard-157",
+      "word": "Gloucester",
+      "sentence": "Gloucester is a cathedral city in western England.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "id": "places-hard-158",
+      "word": "Reykjavik",
+      "sentence": "Reykjavik is the capital city of Iceland.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "id": "places-hard-159",
+      "word": "Budapest",
+      "sentence": "Budapest is the capital city of Hungary.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "id": "places-hard-160",
+      "word": "Marseille",
+      "sentence": "Marseille is a port city on the south coast of France.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "id": "places-hard-161",
+      "word": "Johannesburg",
+      "sentence": "Johannesburg is the largest city in South Africa.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "id": "places-hard-162",
+      "word": "Liechtenstein",
+      "sentence": "Liechtenstein is a tiny country in the Alps.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "id": "places-hard-163",
+      "word": "Azerbaijan",
+      "sentence": "Azerbaijan is a country beside the Caspian Sea.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "id": "places-hard-164",
+      "word": "Birmingham",
+      "sentence": "Birmingham is a large city in the centre of England.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "id": "places-hard-165",
+      "word": "Sheffield",
+      "sentence": "Sheffield is a city in the north of England.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "id": "places-hard-166",
+      "word": "Cambridge",
+      "sentence": "Cambridge is a city famous for its university.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "id": "places-hard-167",
+      "word": "Prague",
+      "sentence": "Prague is the capital city of the Czech Republic.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "id": "places-hard-168",
+      "word": "Worcester",
+      "sentence": "Worcester is a cathedral city on the River Severn.",
+      "accept": [],
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "id": "sport-easy-169",
+      "word": "ball",
+      "sentence": "He kicked the ball towards the goal.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sport-easy-170",
+      "word": "goal",
+      "sentence": "The goalkeeper dived but missed the ball.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sport-easy-171",
+      "word": "team",
+      "sentence": "Our team won the match on Saturday.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sport-easy-172",
+      "word": "race",
+      "sentence": "She won the race by a single stride.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sport-easy-173",
+      "word": "swim",
+      "sentence": "They swim in the lake every summer morning.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sport-easy-174",
+      "word": "golf",
+      "sentence": "He hit the golf ball straight down the fairway.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sport-easy-175",
+      "word": "tennis",
+      "sentence": "They played tennis on the grass court.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sport-easy-176",
+      "word": "rugby",
+      "sentence": "Rugby is played with an oval ball.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sport-easy-177",
+      "word": "cricket",
+      "sentence": "Cricket is played with a bat and a hard ball.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sport-easy-178",
+      "word": "hockey",
+      "sentence": "She scored in the last minute of the hockey match.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sport-easy-179",
+      "word": "match",
+      "sentence": "The match ended in a draw.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sport-easy-180",
+      "word": "coach",
+      "sentence": "The coach called the players together.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sport-easy-181",
+      "word": "score",
+      "sentence": "The score was level at half time.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sport-easy-182",
+      "word": "tyre",
+      "sentence": "The bicycle tyre was flat before the race.",
+      "accept": [
+        "tire"
+      ],
+      "category": "sport",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sport-medium-183",
+      "word": "athlete",
+      "sentence": "The athlete trained every morning before school.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sport-medium-184",
+      "word": "stadium",
+      "sentence": "The stadium was full long before kick-off.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sport-medium-185",
+      "word": "medal",
+      "sentence": "She hung the gold medal around her neck.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sport-medium-186",
+      "word": "referee",
+      "sentence": "The referee blew the whistle for full time.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sport-medium-187",
+      "word": "javelin",
+      "sentence": "The javelin landed far beyond the line.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sport-medium-188",
+      "word": "penalty",
+      "sentence": "The penalty was saved by the goalkeeper.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sport-medium-189",
+      "word": "tournament",
+      "sentence": "The tournament lasted for two whole weeks.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sport-medium-190",
+      "word": "champion",
+      "sentence": "The champion lifted the trophy above her head.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sport-medium-191",
+      "word": "gymnast",
+      "sentence": "The gymnast landed cleanly on the mat.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sport-medium-192",
+      "word": "archery",
+      "sentence": "In archery, the arrow must hit the target.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sport-medium-193",
+      "word": "cycling",
+      "sentence": "Cycling up the hill left him out of breath.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sport-medium-194",
+      "word": "football",
+      "sentence": "Football is played by two teams of eleven.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sport-medium-195",
+      "word": "badminton",
+      "sentence": "They played badminton with light rackets and a shuttle.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sport-medium-196",
+      "word": "defence",
+      "sentence": "The defence stopped the attack before the goal.",
+      "accept": [
+        "defense"
+      ],
+      "category": "sport",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sport-hard-197",
+      "word": "manoeuvre",
+      "sentence": "The driver made a sharp manoeuvre around the cone.",
+      "accept": [
+        "maneuver"
+      ],
+      "category": "sport",
+      "difficulty": "hard"
+    },
+    {
+      "id": "sport-hard-198",
+      "word": "lacrosse",
+      "sentence": "Lacrosse is played with a stick and a small ball.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "hard"
+    },
+    {
+      "id": "sport-hard-199",
+      "word": "toboggan",
+      "sentence": "The toboggan raced down the icy track.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "hard"
+    },
+    {
+      "id": "sport-hard-200",
+      "word": "equestrian",
+      "sentence": "The equestrian event included jumping and dressage.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "hard"
+    },
+    {
+      "id": "sport-hard-201",
+      "word": "synchronised",
+      "sentence": "The synchronised swimmers moved as one.",
+      "accept": [
+        "synchronized"
+      ],
+      "category": "sport",
+      "difficulty": "hard"
+    },
+    {
+      "id": "sport-hard-202",
+      "word": "trampoline",
+      "sentence": "She bounced high on the trampoline.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "hard"
+    },
+    {
+      "id": "sport-hard-203",
+      "word": "shuttlecock",
+      "sentence": "The shuttlecock drifted over the badminton net.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "hard"
+    },
+    {
+      "id": "sport-hard-204",
+      "word": "decathlon",
+      "sentence": "The decathlon is made up of ten track and field events.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "hard"
+    },
+    {
+      "id": "sport-hard-205",
+      "word": "pentathlon",
+      "sentence": "The pentathlon includes fencing, swimming and riding.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "hard"
+    },
+    {
+      "id": "sport-hard-206",
+      "word": "velodrome",
+      "sentence": "The cyclists circled the steep velodrome track.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "hard"
+    },
+    {
+      "id": "sport-hard-207",
+      "word": "dressage",
+      "sentence": "Dressage asks horse and rider to move with precision.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "hard"
+    },
+    {
+      "id": "sport-hard-208",
+      "word": "biathlon",
+      "sentence": "The biathlon combines skiing with rifle shooting.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "hard"
+    },
+    {
+      "id": "sport-hard-209",
+      "word": "sabre",
+      "sentence": "The sabre is one of the three weapons used in fencing.",
+      "accept": [
+        "saber"
+      ],
+      "category": "sport",
+      "difficulty": "hard"
+    },
+    {
+      "id": "sport-hard-210",
+      "word": "wicket",
+      "sentence": "The bowler knocked the wicket and the batter was out.",
+      "accept": [],
+      "category": "sport",
+      "difficulty": "hard"
+    },
+    {
+      "id": "science-easy-211",
+      "word": "plant",
+      "sentence": "The plant grew towards the light.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "easy"
+    },
+    {
+      "id": "science-easy-212",
+      "word": "water",
+      "sentence": "Water boils when it gets hot enough.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "easy"
+    },
+    {
+      "id": "science-easy-213",
+      "word": "metal",
+      "sentence": "The spoon was made of shiny metal.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "easy"
+    },
+    {
+      "id": "science-easy-214",
+      "word": "magnet",
+      "sentence": "The magnet pulled the iron nail towards it.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "easy"
+    },
+    {
+      "id": "science-easy-215",
+      "word": "rock",
+      "sentence": "The rock was heavy and rough to hold.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "easy"
+    },
+    {
+      "id": "science-easy-216",
+      "word": "seed",
+      "sentence": "A seed needs water and warmth to grow.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "easy"
+    },
+    {
+      "id": "science-easy-217",
+      "word": "light",
+      "sentence": "Light from the lamp filled the room.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "easy"
+    },
+    {
+      "id": "science-easy-218",
+      "word": "heat",
+      "sentence": "The heat from the fire dried their coats.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "easy"
+    },
+    {
+      "id": "science-easy-219",
+      "word": "bone",
+      "sentence": "A bone gives the body its shape and strength.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "easy"
+    },
+    {
+      "id": "science-easy-220",
+      "word": "heart",
+      "sentence": "The heart pumps blood around the body.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "easy"
+    },
+    {
+      "id": "science-easy-221",
+      "word": "iron",
+      "sentence": "Iron is a strong metal used to make bridges.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "easy"
+    },
+    {
+      "id": "science-easy-222",
+      "word": "metre",
+      "sentence": "The rope was one metre long.",
+      "accept": [
+        "meter"
+      ],
+      "category": "science",
+      "difficulty": "easy"
+    },
+    {
+      "id": "science-easy-223",
+      "word": "steam",
+      "sentence": "Steam rose from the kettle as the water boiled.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "easy"
+    },
+    {
+      "id": "science-easy-224",
+      "word": "cloud",
+      "sentence": "A dark cloud covered the sun.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "easy"
+    },
+    {
+      "id": "science-medium-225",
+      "word": "oxygen",
+      "sentence": "People and animals need oxygen to breathe.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "medium"
+    },
+    {
+      "id": "science-medium-226",
+      "word": "battery",
+      "sentence": "The battery in the torch had run out.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "medium"
+    },
+    {
+      "id": "science-medium-227",
+      "word": "gravity",
+      "sentence": "Gravity pulls objects down towards the Earth.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "medium"
+    },
+    {
+      "id": "science-medium-228",
+      "word": "fossil",
+      "sentence": "The fossil showed the shape of an ancient shell.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "medium"
+    },
+    {
+      "id": "science-medium-229",
+      "word": "liquid",
+      "sentence": "Water is a liquid at room temperature.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "medium"
+    },
+    {
+      "id": "science-medium-230",
+      "word": "litre",
+      "sentence": "She poured a litre of water into the jug.",
+      "accept": [
+        "liter"
+      ],
+      "category": "science",
+      "difficulty": "medium"
+    },
+    {
+      "id": "science-medium-231",
+      "word": "insect",
+      "sentence": "An insect has six legs and a hard outer body.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "medium"
+    },
+    {
+      "id": "science-medium-232",
+      "word": "muscle",
+      "sentence": "A muscle pulls on a bone to make the body move.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "medium"
+    },
+    {
+      "id": "science-medium-233",
+      "word": "energy",
+      "sentence": "Food gives the body energy to move and grow.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "medium"
+    },
+    {
+      "id": "science-medium-234",
+      "word": "carbon",
+      "sentence": "Carbon is found in coal, wood and living things.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "medium"
+    },
+    {
+      "id": "science-medium-235",
+      "word": "vacuum",
+      "sentence": "A vacuum is a space with almost no air.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "medium"
+    },
+    {
+      "id": "science-medium-236",
+      "word": "compass",
+      "sentence": "The compass needle pointed north.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "medium"
+    },
+    {
+      "id": "science-medium-237",
+      "word": "circuit",
+      "sentence": "The bulb lit up when the circuit was closed.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "medium"
+    },
+    {
+      "id": "science-medium-238",
+      "word": "chemical",
+      "sentence": "The chemical turned the liquid bright blue.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "medium"
+    },
+    {
+      "id": "science-hard-239",
+      "word": "photosynthesis",
+      "sentence": "Photosynthesis is how plants make food from light.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "hard"
+    },
+    {
+      "id": "science-hard-240",
+      "word": "thermometer",
+      "sentence": "The thermometer showed that the water was boiling.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "hard"
+    },
+    {
+      "id": "science-hard-241",
+      "word": "microscope",
+      "sentence": "Under the microscope, the cells were easy to see.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "hard"
+    },
+    {
+      "id": "science-hard-242",
+      "word": "laboratory",
+      "sentence": "The laboratory was full of glass tubes and careful notes.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "hard"
+    },
+    {
+      "id": "science-hard-243",
+      "word": "molecule",
+      "sentence": "A molecule is a tiny group of atoms joined together.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "hard"
+    },
+    {
+      "id": "science-hard-244",
+      "word": "bacteria",
+      "sentence": "Some bacteria help us digest food.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "hard"
+    },
+    {
+      "id": "science-hard-245",
+      "word": "chromosome",
+      "sentence": "A chromosome carries genetic information inside a cell.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "hard"
+    },
+    {
+      "id": "science-hard-246",
+      "word": "analyse",
+      "sentence": "The class will analyse the results tomorrow.",
+      "accept": [
+        "analyze"
+      ],
+      "category": "science",
+      "difficulty": "hard"
+    },
+    {
+      "id": "science-hard-247",
+      "word": "sulphur",
+      "sentence": "Sulphur has a sharp smell near the volcano.",
+      "accept": [
+        "sulfur"
+      ],
+      "category": "science",
+      "difficulty": "hard"
+    },
+    {
+      "id": "science-hard-248",
+      "word": "electricity",
+      "sentence": "Electricity flowed through the wire and lit the lamp.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "hard"
+    },
+    {
+      "id": "science-hard-249",
+      "word": "skeleton",
+      "sentence": "The skeleton supports the body and protects the organs.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "hard"
+    },
+    {
+      "id": "science-hard-250",
+      "word": "atmosphere",
+      "sentence": "The atmosphere is the layer of air around the Earth.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "hard"
+    },
+    {
+      "id": "science-hard-251",
+      "word": "nucleus",
+      "sentence": "The nucleus sits at the centre of the cell.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "hard"
+    },
+    {
+      "id": "science-hard-252",
+      "word": "diaphragm",
+      "sentence": "The diaphragm is the muscle that helps us breathe.",
+      "accept": [],
+      "category": "science",
+      "difficulty": "hard"
+    },
+    {
+      "id": "space-easy-253",
+      "word": "moon",
+      "sentence": "The moon looked bright above the rooftops.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "easy"
+    },
+    {
+      "id": "space-easy-254",
+      "word": "star",
+      "sentence": "A single star shone through the gap in the clouds.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "easy"
+    },
+    {
+      "id": "space-easy-255",
+      "word": "sun",
+      "sentence": "The sun rose and warmed the garden.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "easy"
+    },
+    {
+      "id": "space-easy-256",
+      "word": "Mars",
+      "sentence": "Mars is often called the red planet.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "easy"
+    },
+    {
+      "id": "space-easy-257",
+      "word": "rocket",
+      "sentence": "The rocket climbed into the sky on a pillar of fire.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "easy"
+    },
+    {
+      "id": "space-easy-258",
+      "word": "Earth",
+      "sentence": "Earth is the planet we live on.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "easy"
+    },
+    {
+      "id": "space-easy-259",
+      "word": "sky",
+      "sentence": "The sky turned pink as the sun went down.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "easy"
+    },
+    {
+      "id": "space-easy-260",
+      "word": "comet",
+      "sentence": "The comet left a bright tail across the night sky.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "easy"
+    },
+    {
+      "id": "space-easy-261",
+      "word": "space",
+      "sentence": "Astronauts travel into space above the Earth.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "easy"
+    },
+    {
+      "id": "space-easy-262",
+      "word": "Pluto",
+      "sentence": "Pluto is a small icy world far from the sun.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "easy"
+    },
+    {
+      "id": "space-easy-263",
+      "word": "orbit",
+      "sentence": "The moon takes about a month to orbit the Earth.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "easy"
+    },
+    {
+      "id": "space-easy-264",
+      "word": "Saturn",
+      "sentence": "Saturn is the planet with the wide bright rings.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "easy"
+    },
+    {
+      "id": "space-easy-265",
+      "word": "alien",
+      "sentence": "In the story, the alien arrived in a silver ship.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "easy"
+    },
+    {
+      "id": "space-easy-266",
+      "word": "night",
+      "sentence": "The night sky was clear enough to see the stars.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "easy"
+    },
+    {
+      "id": "space-medium-267",
+      "word": "planet",
+      "sentence": "A planet travels around a star.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "medium"
+    },
+    {
+      "id": "space-medium-268",
+      "word": "astronaut",
+      "sentence": "The astronaut floated inside the space station.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "medium"
+    },
+    {
+      "id": "space-medium-269",
+      "word": "galaxy",
+      "sentence": "Our galaxy is called the Milky Way.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "medium"
+    },
+    {
+      "id": "space-medium-270",
+      "word": "meteor",
+      "sentence": "A meteor burned up as it entered the atmosphere.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "medium"
+    },
+    {
+      "id": "space-medium-271",
+      "word": "eclipse",
+      "sentence": "During the eclipse, the moon covered the sun.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "medium"
+    },
+    {
+      "id": "space-medium-272",
+      "word": "telescope",
+      "sentence": "Through the telescope they could see the rings of Saturn.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "medium"
+    },
+    {
+      "id": "space-medium-273",
+      "word": "satellite",
+      "sentence": "The satellite circled the Earth and sent back pictures.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "medium"
+    },
+    {
+      "id": "space-medium-274",
+      "word": "universe",
+      "sentence": "The universe contains more stars than we can count.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "medium"
+    },
+    {
+      "id": "space-medium-275",
+      "word": "shuttle",
+      "sentence": "The space shuttle landed like an aeroplane.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "medium"
+    },
+    {
+      "id": "space-medium-276",
+      "word": "crater",
+      "sentence": "The crater was left by a rock that hit the moon.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "medium"
+    },
+    {
+      "id": "space-medium-277",
+      "word": "Jupiter",
+      "sentence": "Jupiter is the largest planet in our solar system.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "medium"
+    },
+    {
+      "id": "space-medium-278",
+      "word": "Venus",
+      "sentence": "Venus is the brightest planet in the evening sky.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "medium"
+    },
+    {
+      "id": "space-medium-279",
+      "word": "Neptune",
+      "sentence": "Neptune is a cold blue planet far from the sun.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "medium"
+    },
+    {
+      "id": "space-medium-280",
+      "word": "Mercury",
+      "sentence": "Mercury is the planet closest to the sun.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "medium"
+    },
+    {
+      "id": "space-hard-281",
+      "word": "constellation",
+      "sentence": "Orion is a constellation that is easy to spot in winter.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "hard"
+    },
+    {
+      "id": "space-hard-282",
+      "word": "asteroid",
+      "sentence": "The asteroid tumbled slowly through the darkness.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "hard"
+    },
+    {
+      "id": "space-hard-283",
+      "word": "observatory",
+      "sentence": "The observatory dome opened so the telescope could look out.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "hard"
+    },
+    {
+      "id": "space-hard-284",
+      "word": "interstellar",
+      "sentence": "The story followed an interstellar journey between the stars.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "hard"
+    },
+    {
+      "id": "space-hard-285",
+      "word": "supernova",
+      "sentence": "A supernova is the explosion of a dying star.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "hard"
+    },
+    {
+      "id": "space-hard-286",
+      "word": "equinox",
+      "sentence": "At the equinox, day and night are almost equal in length.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "hard"
+    },
+    {
+      "id": "space-hard-287",
+      "word": "solstice",
+      "sentence": "The winter solstice is the shortest day of the year.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "hard"
+    },
+    {
+      "id": "space-hard-288",
+      "word": "nebula",
+      "sentence": "The nebula was a vast cloud of gas and dust.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "hard"
+    },
+    {
+      "id": "space-hard-289",
+      "word": "cosmos",
+      "sentence": "The cosmos is another word for the whole universe.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "hard"
+    },
+    {
+      "id": "space-hard-290",
+      "word": "trajectory",
+      "sentence": "Engineers calculated the trajectory of the spacecraft.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "hard"
+    },
+    {
+      "id": "space-hard-291",
+      "word": "celestial",
+      "sentence": "Sailors once steered by the celestial pole star.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "hard"
+    },
+    {
+      "id": "space-hard-292",
+      "word": "hemisphere",
+      "sentence": "The northern hemisphere has winter in December.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "hard"
+    },
+    {
+      "id": "space-hard-293",
+      "word": "astronomy",
+      "sentence": "Astronomy is the study of stars, planets and space.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "hard"
+    },
+    {
+      "id": "space-hard-294",
+      "word": "weightless",
+      "sentence": "The astronauts felt weightless once they were in orbit.",
+      "accept": [],
+      "category": "space",
+      "difficulty": "hard"
+    },
+    {
+      "id": "nature-easy-295",
+      "word": "tree",
+      "sentence": "The tree lost its leaves in the autumn wind.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "easy"
+    },
+    {
+      "id": "nature-easy-296",
+      "word": "leaf",
+      "sentence": "A yellow leaf drifted down onto the path.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "easy"
+    },
+    {
+      "id": "nature-easy-297",
+      "word": "rain",
+      "sentence": "The rain tapped against the window all afternoon.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "easy"
+    },
+    {
+      "id": "nature-easy-298",
+      "word": "wind",
+      "sentence": "The wind blew the gate shut.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "easy"
+    },
+    {
+      "id": "nature-easy-299",
+      "word": "hill",
+      "sentence": "They climbed the hill to see the view.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "easy"
+    },
+    {
+      "id": "nature-easy-300",
+      "word": "lake",
+      "sentence": "The lake was still and silver in the morning.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "easy"
+    },
+    {
+      "id": "nature-easy-301",
+      "word": "river",
+      "sentence": "The river ran quickly after the heavy rain.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "easy"
+    },
+    {
+      "id": "nature-easy-302",
+      "word": "snow",
+      "sentence": "Snow covered the garden overnight.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "easy"
+    },
+    {
+      "id": "nature-easy-303",
+      "word": "grass",
+      "sentence": "The grass was wet with dew.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "easy"
+    },
+    {
+      "id": "nature-easy-304",
+      "word": "flower",
+      "sentence": "A yellow flower opened in the sunshine.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "easy"
+    },
+    {
+      "id": "nature-easy-305",
+      "word": "wood",
+      "sentence": "They walked along the path through the wood.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "easy"
+    },
+    {
+      "id": "nature-easy-306",
+      "word": "beach",
+      "sentence": "The beach was empty except for a few gulls.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "easy"
+    },
+    {
+      "id": "nature-easy-307",
+      "word": "frost",
+      "sentence": "Frost made the grass white and crisp.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "easy"
+    },
+    {
+      "id": "nature-easy-308",
+      "word": "grey",
+      "sentence": "The sky turned grey before the rain.",
+      "accept": [
+        "gray"
+      ],
+      "category": "nature",
+      "difficulty": "easy"
+    },
+    {
+      "id": "nature-medium-309",
+      "word": "forest",
+      "sentence": "The forest path was dark beneath the tall trees.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "medium"
+    },
+    {
+      "id": "nature-medium-310",
+      "word": "island",
+      "sentence": "The island could only be reached by boat.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "medium"
+    },
+    {
+      "id": "nature-medium-311",
+      "word": "valley",
+      "sentence": "Mist lay along the floor of the valley.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "medium"
+    },
+    {
+      "id": "nature-medium-312",
+      "word": "meadow",
+      "sentence": "Wild flowers filled the meadow in June.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "medium"
+    },
+    {
+      "id": "nature-medium-313",
+      "word": "thunder",
+      "sentence": "Thunder rolled across the hills after the flash.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "medium"
+    },
+    {
+      "id": "nature-medium-314",
+      "word": "desert",
+      "sentence": "The desert was hot by day and cold at night.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "medium"
+    },
+    {
+      "id": "nature-medium-315",
+      "word": "colour",
+      "sentence": "The colour of the leaves changed in October.",
+      "accept": [
+        "color"
+      ],
+      "category": "nature",
+      "difficulty": "medium"
+    },
+    {
+      "id": "nature-medium-316",
+      "word": "stream",
+      "sentence": "The stream ran clear over the stones.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "medium"
+    },
+    {
+      "id": "nature-medium-317",
+      "word": "blossom",
+      "sentence": "Pink blossom covered the apple tree.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "medium"
+    },
+    {
+      "id": "nature-medium-318",
+      "word": "mountain",
+      "sentence": "Snow stayed on the mountain until late spring.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "medium"
+    },
+    {
+      "id": "nature-medium-319",
+      "word": "rainbow",
+      "sentence": "A rainbow appeared as the shower cleared.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "medium"
+    },
+    {
+      "id": "nature-medium-320",
+      "word": "weather",
+      "sentence": "The weather changed from sunshine to rain.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "medium"
+    },
+    {
+      "id": "nature-medium-321",
+      "word": "lightning",
+      "sentence": "Lightning lit the sky for a split second.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "medium"
+    },
+    {
+      "id": "nature-medium-322",
+      "word": "harvest",
+      "sentence": "The harvest was gathered before the autumn rain.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "medium"
+    },
+    {
+      "id": "nature-hard-323",
+      "word": "avalanche",
+      "sentence": "The avalanche roared down the mountainside.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "hard"
+    },
+    {
+      "id": "nature-hard-324",
+      "word": "glacier",
+      "sentence": "The glacier moved only a few metres each year.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "hard"
+    },
+    {
+      "id": "nature-hard-325",
+      "word": "peninsula",
+      "sentence": "The peninsula jutted out into the cold sea.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "hard"
+    },
+    {
+      "id": "nature-hard-326",
+      "word": "hurricane",
+      "sentence": "The hurricane brought fierce wind and rain.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "hard"
+    },
+    {
+      "id": "nature-hard-327",
+      "word": "earthquake",
+      "sentence": "The earthquake rattled cups on the shelves.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "hard"
+    },
+    {
+      "id": "nature-hard-328",
+      "word": "wilderness",
+      "sentence": "They camped for a week in the northern wilderness.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "hard"
+    },
+    {
+      "id": "nature-hard-329",
+      "word": "landscape",
+      "sentence": "The landscape changed from fields to bare rock.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "hard"
+    },
+    {
+      "id": "nature-hard-330",
+      "word": "climate",
+      "sentence": "The climate here is mild and often wet.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "hard"
+    },
+    {
+      "id": "nature-hard-331",
+      "word": "environment",
+      "sentence": "Litter harms the environment of the river.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "hard"
+    },
+    {
+      "id": "nature-hard-332",
+      "word": "precipice",
+      "sentence": "The path ran close to the edge of the precipice.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "hard"
+    },
+    {
+      "id": "nature-hard-333",
+      "word": "tributary",
+      "sentence": "A small tributary joined the main river.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "hard"
+    },
+    {
+      "id": "nature-hard-334",
+      "word": "deciduous",
+      "sentence": "A deciduous tree loses its leaves in autumn.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "hard"
+    },
+    {
+      "id": "nature-hard-335",
+      "word": "coniferous",
+      "sentence": "Coniferous trees keep their needles through winter.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "hard"
+    },
+    {
+      "id": "nature-hard-336",
+      "word": "estuary",
+      "sentence": "The estuary is where the river meets the sea.",
+      "accept": [],
+      "category": "nature",
+      "difficulty": "hard"
+    },
+    {
+      "id": "home-easy-337",
+      "word": "door",
+      "sentence": "Please shut the door behind you.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "easy"
+    },
+    {
+      "id": "home-easy-338",
+      "word": "bed",
+      "sentence": "She made the bed before breakfast.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "easy"
+    },
+    {
+      "id": "home-easy-339",
+      "word": "lamp",
+      "sentence": "He switched on the lamp beside the chair.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "easy"
+    },
+    {
+      "id": "home-easy-340",
+      "word": "chair",
+      "sentence": "The chair stood by the kitchen table.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "easy"
+    },
+    {
+      "id": "home-easy-341",
+      "word": "table",
+      "sentence": "They laid the table for Sunday lunch.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "easy"
+    },
+    {
+      "id": "home-easy-342",
+      "word": "bath",
+      "sentence": "The bath was full of warm water and bubbles.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "easy"
+    },
+    {
+      "id": "home-easy-343",
+      "word": "soap",
+      "sentence": "The soap slipped out of his wet hands.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "easy"
+    },
+    {
+      "id": "home-easy-344",
+      "word": "clock",
+      "sentence": "The clock on the wall struck six.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "easy"
+    },
+    {
+      "id": "home-easy-345",
+      "word": "roof",
+      "sentence": "Rain drummed on the roof all night.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "easy"
+    },
+    {
+      "id": "home-easy-346",
+      "word": "wall",
+      "sentence": "A picture hung on the wall above the sofa.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "easy"
+    },
+    {
+      "id": "home-easy-347",
+      "word": "key",
+      "sentence": "She turned the key and opened the front door.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "easy"
+    },
+    {
+      "id": "home-easy-348",
+      "word": "cup",
+      "sentence": "He filled the cup with hot tea.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "easy"
+    },
+    {
+      "id": "home-easy-349",
+      "word": "sink",
+      "sentence": "The plates were stacked beside the sink.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "easy"
+    },
+    {
+      "id": "home-easy-350",
+      "word": "rug",
+      "sentence": "The rug lay in front of the fire.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "easy"
+    },
+    {
+      "id": "home-medium-351",
+      "word": "kitchen",
+      "sentence": "The kitchen smelled of fresh bread.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "medium"
+    },
+    {
+      "id": "home-medium-352",
+      "word": "window",
+      "sentence": "She opened the window to let in the air.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "medium"
+    },
+    {
+      "id": "home-medium-353",
+      "word": "pillow",
+      "sentence": "He plumped the pillow and settled down to sleep.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "medium"
+    },
+    {
+      "id": "home-medium-354",
+      "word": "blanket",
+      "sentence": "The blanket kept her warm on the sofa.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "medium"
+    },
+    {
+      "id": "home-medium-355",
+      "word": "carpet",
+      "sentence": "The carpet muffled their footsteps.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "medium"
+    },
+    {
+      "id": "home-medium-356",
+      "word": "curtain",
+      "sentence": "She drew the curtain as the evening grew dark.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "medium"
+    },
+    {
+      "id": "home-medium-357",
+      "word": "cupboard",
+      "sentence": "The plates are kept in the kitchen cupboard.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "medium"
+    },
+    {
+      "id": "home-medium-358",
+      "word": "drawer",
+      "sentence": "The spoons live in the top drawer.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "medium"
+    },
+    {
+      "id": "home-medium-359",
+      "word": "mirror",
+      "sentence": "He checked his hair in the mirror.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "medium"
+    },
+    {
+      "id": "home-medium-360",
+      "word": "kettle",
+      "sentence": "The kettle clicked off when the water boiled.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "medium"
+    },
+    {
+      "id": "home-medium-361",
+      "word": "woollen",
+      "sentence": "She pulled on a woollen hat before going out.",
+      "accept": [
+        "woolen"
+      ],
+      "category": "home",
+      "difficulty": "medium"
+    },
+    {
+      "id": "home-medium-362",
+      "word": "garage",
+      "sentence": "The bicycles are kept in the garage.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "medium"
+    },
+    {
+      "id": "home-medium-363",
+      "word": "stairs",
+      "sentence": "She ran up the stairs two at a time.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "medium"
+    },
+    {
+      "id": "home-medium-364",
+      "word": "cosy",
+      "sentence": "The sitting room felt cosy with the fire lit.",
+      "accept": [
+        "cozy"
+      ],
+      "category": "home",
+      "difficulty": "medium"
+    },
+    {
+      "id": "home-hard-365",
+      "word": "chandelier",
+      "sentence": "The chandelier hung above the dining table.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "hard"
+    },
+    {
+      "id": "home-hard-366",
+      "word": "wardrobe",
+      "sentence": "Her coat was hanging in the wardrobe.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "hard"
+    },
+    {
+      "id": "home-hard-367",
+      "word": "mattress",
+      "sentence": "The mattress was too soft for his back.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "hard"
+    },
+    {
+      "id": "home-hard-368",
+      "word": "mould",
+      "sentence": "Mould grew on the damp bathroom wall.",
+      "accept": [
+        "mold"
+      ],
+      "category": "home",
+      "difficulty": "hard"
+    },
+    {
+      "id": "home-hard-369",
+      "word": "chimney",
+      "sentence": "Smoke rose from the chimney into the cold air.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "hard"
+    },
+    {
+      "id": "home-hard-370",
+      "word": "staircase",
+      "sentence": "The wooden staircase curved up to the landing.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "hard"
+    },
+    {
+      "id": "home-hard-371",
+      "word": "upholstery",
+      "sentence": "The upholstery on the old chair had worn thin.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "hard"
+    },
+    {
+      "id": "home-hard-372",
+      "word": "conservatory",
+      "sentence": "They ate breakfast in the sunny conservatory.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "hard"
+    },
+    {
+      "id": "home-hard-373",
+      "word": "radiator",
+      "sentence": "The radiator ticked as it warmed the room.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "hard"
+    },
+    {
+      "id": "home-hard-374",
+      "word": "threshold",
+      "sentence": "He paused on the threshold before going in.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "hard"
+    },
+    {
+      "id": "home-hard-375",
+      "word": "banister",
+      "sentence": "She slid her hand along the banister.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "hard"
+    },
+    {
+      "id": "home-hard-376",
+      "word": "mantelpiece",
+      "sentence": "The clock stood in the middle of the mantelpiece.",
+      "accept": [],
+      "category": "home",
+      "difficulty": "hard"
+    },
+    {
+      "id": "home-hard-377",
+      "word": "pyjamas",
+      "sentence": "He came downstairs in his pyjamas.",
+      "accept": [
+        "pajamas"
+      ],
+      "category": "home",
+      "difficulty": "hard"
+    },
+    {
+      "id": "home-hard-378",
+      "word": "jewellery",
+      "sentence": "The jewellery was kept in a small wooden box.",
+      "accept": [
+        "jewelry"
+      ],
+      "category": "home",
+      "difficulty": "hard"
+    },
+    {
+      "id": "jobs-easy-379",
+      "word": "nurse",
+      "sentence": "The nurse checked the patient's temperature.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "id": "jobs-easy-380",
+      "word": "cook",
+      "sentence": "The cook stirred a large pot of stew.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "id": "jobs-easy-381",
+      "word": "farmer",
+      "sentence": "The farmer drove the sheep into the pen.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "id": "jobs-easy-382",
+      "word": "driver",
+      "sentence": "The driver stopped the bus at the corner.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "id": "jobs-easy-383",
+      "word": "baker",
+      "sentence": "The baker took the loaves out of the oven.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "id": "jobs-easy-384",
+      "word": "singer",
+      "sentence": "The singer held the last note for a long time.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "id": "jobs-easy-385",
+      "word": "doctor",
+      "sentence": "The doctor listened to his chest.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "id": "jobs-easy-386",
+      "word": "pilot",
+      "sentence": "The pilot checked the plane before take-off.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "id": "jobs-easy-387",
+      "word": "guard",
+      "sentence": "The guard stood at the palace gate.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "id": "jobs-easy-388",
+      "word": "clown",
+      "sentence": "The clown made the children laugh.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "id": "jobs-easy-389",
+      "word": "judge",
+      "sentence": "The judge listened carefully to both sides.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "id": "jobs-easy-390",
+      "word": "vet",
+      "sentence": "The vet bandaged the dog's paw.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "id": "jobs-easy-391",
+      "word": "teacher",
+      "sentence": "The teacher wrote the date on the board.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "id": "jobs-easy-392",
+      "word": "king",
+      "sentence": "The king wore a heavy gold crown.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "id": "jobs-medium-393",
+      "word": "dentist",
+      "sentence": "The dentist checked each tooth with a small mirror.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "id": "jobs-medium-394",
+      "word": "builder",
+      "sentence": "The builder mixed cement for the new wall.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "id": "jobs-medium-395",
+      "word": "plumber",
+      "sentence": "The plumber fixed the leaking pipe.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "id": "jobs-medium-396",
+      "word": "artist",
+      "sentence": "The artist mixed blue paint on the palette.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "id": "jobs-medium-397",
+      "word": "writer",
+      "sentence": "The writer finished the last chapter at midnight.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "id": "jobs-medium-398",
+      "word": "sailor",
+      "sentence": "The sailor tied the rope to the harbour post.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "id": "jobs-medium-399",
+      "word": "soldier",
+      "sentence": "The soldier stood on duty outside the gate.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "id": "jobs-medium-400",
+      "word": "chemist",
+      "sentence": "The chemist handed over the prescription.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "id": "jobs-medium-401",
+      "word": "waiter",
+      "sentence": "The waiter brought the menus to the table.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "id": "jobs-medium-402",
+      "word": "painter",
+      "sentence": "The painter covered the wall in two coats.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "id": "jobs-medium-403",
+      "word": "butcher",
+      "sentence": "The butcher wrapped the meat in paper.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "id": "jobs-medium-404",
+      "word": "tailor",
+      "sentence": "The tailor shortened the sleeves of the jacket.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "id": "jobs-medium-405",
+      "word": "organiser",
+      "sentence": "The organiser checked the list before the doors opened.",
+      "accept": [
+        "organizer"
+      ],
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "id": "jobs-medium-406",
+      "word": "librarian",
+      "sentence": "The librarian stamped the date inside the book.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "id": "jobs-hard-407",
+      "word": "architect",
+      "sentence": "The architect drew plans for the new library.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "id": "jobs-hard-408",
+      "word": "engineer",
+      "sentence": "The engineer checked the bridge for cracks.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "id": "jobs-hard-409",
+      "word": "journalist",
+      "sentence": "The journalist wrote the story before the deadline.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "id": "jobs-hard-410",
+      "word": "electrician",
+      "sentence": "The electrician replaced the broken light switch.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "id": "jobs-hard-411",
+      "word": "pharmacist",
+      "sentence": "The pharmacist explained how to take the medicine.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "id": "jobs-hard-412",
+      "word": "receptionist",
+      "sentence": "The receptionist asked them to take a seat.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "id": "jobs-hard-413",
+      "word": "mechanic",
+      "sentence": "The mechanic listened to the engine and frowned.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "id": "jobs-hard-414",
+      "word": "surgeon",
+      "sentence": "The surgeon washed her hands before the operation.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "id": "jobs-hard-415",
+      "word": "astronomer",
+      "sentence": "The astronomer stayed up late to watch the stars.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "id": "jobs-hard-416",
+      "word": "carpenter",
+      "sentence": "The carpenter planed the edge of the door.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "id": "jobs-hard-417",
+      "word": "hairdresser",
+      "sentence": "The hairdresser trimmed the ends of her hair.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "id": "jobs-hard-418",
+      "word": "photographer",
+      "sentence": "The photographer waited for the light to soften.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "id": "jobs-hard-419",
+      "word": "politician",
+      "sentence": "The politician answered questions from the crowd.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "id": "jobs-hard-420",
+      "word": "accountant",
+      "sentence": "The accountant checked the figures twice.",
+      "accept": [],
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "id": "music-easy-421",
+      "word": "song",
+      "sentence": "They sang a song together on the walk home.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "easy"
+    },
+    {
+      "id": "music-easy-422",
+      "word": "drum",
+      "sentence": "He hit the drum with a steady beat.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "easy"
+    },
+    {
+      "id": "music-easy-423",
+      "word": "band",
+      "sentence": "The band played in the park on Sunday.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "easy"
+    },
+    {
+      "id": "music-easy-424",
+      "word": "sing",
+      "sentence": "She likes to sing in the school choir.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "easy"
+    },
+    {
+      "id": "music-easy-425",
+      "word": "note",
+      "sentence": "He held the high note until the end of the line.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "easy"
+    },
+    {
+      "id": "music-easy-426",
+      "word": "piano",
+      "sentence": "She practised the piano before supper.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "easy"
+    },
+    {
+      "id": "music-easy-427",
+      "word": "bell",
+      "sentence": "The bell rang out across the square.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "easy"
+    },
+    {
+      "id": "music-easy-428",
+      "word": "tune",
+      "sentence": "He whistled a tune while he worked.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "easy"
+    },
+    {
+      "id": "music-easy-429",
+      "word": "horn",
+      "sentence": "The horn sounded at the start of the hunt.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "easy"
+    },
+    {
+      "id": "music-easy-430",
+      "word": "harp",
+      "sentence": "The harp stood in the corner of the hall.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "easy"
+    },
+    {
+      "id": "music-easy-431",
+      "word": "jazz",
+      "sentence": "They listened to jazz on the radio.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "easy"
+    },
+    {
+      "id": "music-easy-432",
+      "word": "choir",
+      "sentence": "The choir filled the church with sound.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "easy"
+    },
+    {
+      "id": "music-easy-433",
+      "word": "beat",
+      "sentence": "She clapped along with the beat.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "easy"
+    },
+    {
+      "id": "music-easy-434",
+      "word": "hum",
+      "sentence": "He began to hum the tune under his breath.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "easy"
+    },
+    {
+      "id": "music-medium-435",
+      "word": "guitar",
+      "sentence": "She tuned the guitar before the lesson.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "medium"
+    },
+    {
+      "id": "music-medium-436",
+      "word": "violin",
+      "sentence": "The violin rested under his chin.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "medium"
+    },
+    {
+      "id": "music-medium-437",
+      "word": "trumpet",
+      "sentence": "The trumpet cut through the noise of the crowd.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "medium"
+    },
+    {
+      "id": "music-medium-438",
+      "word": "concert",
+      "sentence": "They arrived early for the evening concert.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "medium"
+    },
+    {
+      "id": "music-medium-439",
+      "word": "melody",
+      "sentence": "The melody was simple enough to remember.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "medium"
+    },
+    {
+      "id": "music-medium-440",
+      "word": "chorus",
+      "sentence": "Everyone joined in for the chorus.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "medium"
+    },
+    {
+      "id": "music-medium-441",
+      "word": "opera",
+      "sentence": "The opera lasted for nearly three hours.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "medium"
+    },
+    {
+      "id": "music-medium-442",
+      "word": "flute",
+      "sentence": "The flute sounded light and clear.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "medium"
+    },
+    {
+      "id": "music-medium-443",
+      "word": "cello",
+      "sentence": "The cello has a deep, warm voice.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "medium"
+    },
+    {
+      "id": "music-medium-444",
+      "word": "organ",
+      "sentence": "The organ filled the cathedral with sound.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "medium"
+    },
+    {
+      "id": "music-medium-445",
+      "word": "banjo",
+      "sentence": "He picked out a tune on the banjo.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "medium"
+    },
+    {
+      "id": "music-medium-446",
+      "word": "programme",
+      "sentence": "The programme listed every piece in the concert.",
+      "accept": [
+        "program"
+      ],
+      "category": "music",
+      "difficulty": "medium"
+    },
+    {
+      "id": "music-medium-447",
+      "word": "anthem",
+      "sentence": "The crowd stood for the national anthem.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "medium"
+    },
+    {
+      "id": "music-medium-448",
+      "word": "theatre",
+      "sentence": "The theatre filled up before the concert.",
+      "accept": [
+        "theater"
+      ],
+      "category": "music",
+      "difficulty": "medium"
+    },
+    {
+      "id": "music-hard-449",
+      "word": "orchestra",
+      "sentence": "The orchestra tuned up before the conductor arrived.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "hard"
+    },
+    {
+      "id": "music-hard-450",
+      "word": "saxophone",
+      "sentence": "The saxophone solo began softly and grew louder.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "hard"
+    },
+    {
+      "id": "music-hard-451",
+      "word": "xylophone",
+      "sentence": "She struck the xylophone with two small mallets.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "hard"
+    },
+    {
+      "id": "music-hard-452",
+      "word": "accordion",
+      "sentence": "The accordion breathed in and out as he played.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "hard"
+    },
+    {
+      "id": "music-hard-453",
+      "word": "tambourine",
+      "sentence": "The tambourine jingled on every beat.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "hard"
+    },
+    {
+      "id": "music-hard-454",
+      "word": "conductor",
+      "sentence": "The conductor raised the baton and the music began.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "hard"
+    },
+    {
+      "id": "music-hard-455",
+      "word": "symphony",
+      "sentence": "The symphony ended with a quiet final chord.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "hard"
+    },
+    {
+      "id": "music-hard-456",
+      "word": "harmony",
+      "sentence": "The two voices met in close harmony.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "hard"
+    },
+    {
+      "id": "music-hard-457",
+      "word": "rhythm",
+      "sentence": "The rhythm of the drums kept everyone dancing.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "hard"
+    },
+    {
+      "id": "music-hard-458",
+      "word": "microphone",
+      "sentence": "She stepped up to the microphone and began to sing.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "hard"
+    },
+    {
+      "id": "music-hard-459",
+      "word": "clarinet",
+      "sentence": "The clarinet has a smooth, woody sound.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "hard"
+    },
+    {
+      "id": "music-hard-460",
+      "word": "trombone",
+      "sentence": "The trombone slide moved in and out as he played.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "hard"
+    },
+    {
+      "id": "music-hard-461",
+      "word": "percussion",
+      "sentence": "The percussion section kept the pulse of the piece.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "hard"
+    },
+    {
+      "id": "music-hard-462",
+      "word": "bagpipes",
+      "sentence": "The bagpipes sounded across the glen.",
+      "accept": [],
+      "category": "music",
+      "difficulty": "hard"
+    },
+    {
+      "id": "christmas-easy-463",
+      "word": "gift",
+      "sentence": "She wrapped the gift in brown paper and string.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "easy"
+    },
+    {
+      "id": "christmas-easy-464",
+      "word": "holly",
+      "sentence": "A sprig of holly sat on top of the pudding.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "easy"
+    },
+    {
+      "id": "christmas-easy-465",
+      "word": "carol",
+      "sentence": "They sang a carol at the front door.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "easy"
+    },
+    {
+      "id": "christmas-easy-466",
+      "word": "turkey",
+      "sentence": "The turkey roasted slowly in the oven.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "easy"
+    },
+    {
+      "id": "christmas-easy-467",
+      "word": "candle",
+      "sentence": "A candle burned in the window.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "easy"
+    },
+    {
+      "id": "christmas-easy-468",
+      "word": "robin",
+      "sentence": "A robin hopped across the frosty lawn.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "easy"
+    },
+    {
+      "id": "christmas-easy-469",
+      "word": "sleigh",
+      "sentence": "The sleigh bells rang across the snow.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "easy"
+    },
+    {
+      "id": "christmas-easy-470",
+      "word": "tinsel",
+      "sentence": "Tinsel glittered on the branches of the tree.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "easy"
+    },
+    {
+      "id": "christmas-easy-471",
+      "word": "wreath",
+      "sentence": "A wreath of leaves hung on the front door.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "easy"
+    },
+    {
+      "id": "christmas-easy-472",
+      "word": "stocking",
+      "sentence": "A stocking hung at the end of the bed.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "easy"
+    },
+    {
+      "id": "christmas-easy-473",
+      "word": "present",
+      "sentence": "He shook the present and tried to guess what was inside.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "easy"
+    },
+    {
+      "id": "christmas-easy-474",
+      "word": "bauble",
+      "sentence": "A glass bauble caught the light on the tree.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "easy"
+    },
+    {
+      "id": "christmas-easy-475",
+      "word": "pudding",
+      "sentence": "The Christmas pudding was brought in with a sprig of holly.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "easy"
+    },
+    {
+      "id": "christmas-easy-476",
+      "word": "angel",
+      "sentence": "An angel stood on the very top of the tree.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "easy"
+    },
+    {
+      "id": "christmas-medium-477",
+      "word": "reindeer",
+      "sentence": "The reindeer pulled the sleigh through the snow.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "medium"
+    },
+    {
+      "id": "christmas-medium-478",
+      "word": "ornament",
+      "sentence": "She hung a wooden ornament on the tree.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "medium"
+    },
+    {
+      "id": "christmas-medium-479",
+      "word": "nativity",
+      "sentence": "The children performed a nativity play at school.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "medium"
+    },
+    {
+      "id": "christmas-medium-480",
+      "word": "mistletoe",
+      "sentence": "A bunch of mistletoe hung in the doorway.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "medium"
+    },
+    {
+      "id": "christmas-medium-481",
+      "word": "fireplace",
+      "sentence": "They hung their stockings by the fireplace.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "medium"
+    },
+    {
+      "id": "christmas-medium-482",
+      "word": "wrapping",
+      "sentence": "Torn wrapping paper covered the floor.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "medium"
+    },
+    {
+      "id": "christmas-medium-483",
+      "word": "lantern",
+      "sentence": "A lantern glowed beside the garden path.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "medium"
+    },
+    {
+      "id": "christmas-medium-484",
+      "word": "feast",
+      "sentence": "The Christmas feast lasted all afternoon.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "medium"
+    },
+    {
+      "id": "christmas-medium-485",
+      "word": "jumper",
+      "sentence": "He wore a woolly jumper with a robin on the front.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "medium"
+    },
+    {
+      "id": "christmas-medium-486",
+      "word": "garland",
+      "sentence": "A garland of leaves ran along the mantelpiece.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "medium"
+    },
+    {
+      "id": "christmas-medium-487",
+      "word": "chestnut",
+      "sentence": "A chestnut roasted on the open fire.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "medium"
+    },
+    {
+      "id": "christmas-medium-488",
+      "word": "advent",
+      "sentence": "They opened one advent window each morning.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "medium"
+    },
+    {
+      "id": "christmas-medium-489",
+      "word": "cracker",
+      "sentence": "They pulled a cracker and read out the joke.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "medium"
+    },
+    {
+      "id": "christmas-medium-490",
+      "word": "snowfall",
+      "sentence": "A heavy snowfall covered the village overnight.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "medium"
+    },
+    {
+      "id": "christmas-hard-491",
+      "word": "frankincense",
+      "sentence": "Frankincense was one of the gifts brought to the baby.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "hard"
+    },
+    {
+      "id": "christmas-hard-492",
+      "word": "poinsettia",
+      "sentence": "The poinsettia had deep red leaves.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "hard"
+    },
+    {
+      "id": "christmas-hard-493",
+      "word": "pantomime",
+      "sentence": "They went to see a pantomime during the holidays.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "hard"
+    },
+    {
+      "id": "christmas-hard-494",
+      "word": "celebration",
+      "sentence": "The celebration continued late into the evening.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "hard"
+    },
+    {
+      "id": "christmas-hard-495",
+      "word": "generosity",
+      "sentence": "Her generosity meant everyone received a gift.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "hard"
+    },
+    {
+      "id": "christmas-hard-496",
+      "word": "tradition",
+      "sentence": "It is a family tradition to walk after lunch.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "hard"
+    },
+    {
+      "id": "christmas-hard-497",
+      "word": "Bethlehem",
+      "sentence": "The story of the first Christmas begins in Bethlehem.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "hard"
+    },
+    {
+      "id": "christmas-hard-498",
+      "word": "nutcracker",
+      "sentence": "The nutcracker stood guard beside the tree.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "hard"
+    },
+    {
+      "id": "christmas-hard-499",
+      "word": "gingerbread",
+      "sentence": "The gingerbread biscuits were shaped like stars.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "hard"
+    },
+    {
+      "id": "christmas-hard-500",
+      "word": "cranberry",
+      "sentence": "Cranberry sauce was served with the turkey.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "hard"
+    },
+    {
+      "id": "christmas-hard-501",
+      "word": "decoration",
+      "sentence": "Each decoration was unwrapped and hung with care.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "hard"
+    },
+    {
+      "id": "christmas-hard-502",
+      "word": "yuletide",
+      "sentence": "The yuletide fire burned late into the night.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "hard"
+    },
+    {
+      "id": "christmas-hard-503",
+      "word": "midwinter",
+      "sentence": "Midwinter is the darkest time of the year.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "hard"
+    },
+    {
+      "id": "christmas-hard-504",
+      "word": "evergreen",
+      "sentence": "An evergreen tree keeps its leaves all winter.",
+      "accept": [],
+      "category": "christmas",
+      "difficulty": "hard"
+    }
+  ]
+}

@@ -418,6 +418,7 @@ function render(): void {
   `;
   document.body.classList.toggle("tv-finale", Boolean(state.podium && serverNow() < state.podium.finaleEndsAt));
   fitLogo();
+  document.querySelectorAll(".fairy").forEach((node) => node.setAttribute("preserveAspectRatio", "none"));
   bind();
   if (state.gate === "code" || state.gate === "missing" || state.gate === "ended") {
     document.querySelector<HTMLInputElement>("#tv-code")?.focus();
@@ -463,6 +464,21 @@ function screenHtml(): string {
   return lobbyHtml();
 }
 
+function codeSlotsHtml(code: string): string {
+  const chars = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5).padEnd(5, " ").split("");
+  return `<div class="tv-code-slots" aria-hidden="true">${chars.map((char, index) => `<span data-slot="${index}">${char.trim() ? escapeHtml(char) : "·"}</span>`).join("")}</div>`;
+}
+
+function paintCodeSlots(code: string): void {
+  const slots = document.querySelectorAll<HTMLElement>(".tv-code-slots [data-slot]");
+  const chars = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5).padEnd(5, " ").split("");
+  slots.forEach((slot, index) => {
+    const char = chars[index] ?? " ";
+    slot.textContent = char.trim() ? char : "·";
+    slot.classList.toggle("on", Boolean(char.trim()));
+  });
+}
+
 function codeHtml(): string {
   return `
     <section class="tv-gate">
@@ -471,8 +487,9 @@ function codeHtml(): string {
       <p class="tv-lede">Type the room code from a phone. This screen never joins as a player.</p>
       <p class="tv-do">Use the arrow keys to change a letter, then Open the room.</p>
       <form id="tv-code-form" class="tv-code-form">
-        <label>
+        <label class="tv-code-label">
           <span>Room code</span>
+          ${codeSlotsHtml(state.typedCode)}
           <input id="tv-code" type="text" maxlength="6" value="${escapeHtml(state.typedCode)}" autocapitalize="characters" autocomplete="off" spellcheck="false" />
         </label>
         <button type="submit">Open the room</button>
@@ -489,8 +506,9 @@ function goneHtml(title: string, detail: string): string {
       <h1>${escapeHtml(title)}</h1>
       <p class="tv-lede">${escapeHtml(detail)}</p>
       <form id="tv-code-form" class="tv-code-form">
-        <label>
+        <label class="tv-code-label">
           <span>Room code</span>
+          ${codeSlotsHtml(state.typedCode)}
           <input id="tv-code" type="text" maxlength="6" value="${escapeHtml(state.typedCode)}" autocapitalize="characters" autocomplete="off" spellcheck="false" />
         </label>
         <button type="submit">Try another code</button>
@@ -585,14 +603,14 @@ function roundHtml(): string {
           <p class="tv-do">${doing}</p>
           ${maths && prompt ? `<p class="tv-maths-sum" data-testid="tv-maths-prompt">${escapeHtml(prompt)}</p>` : ""}
           ${state.hearFailed && round.speak ? `<button class="tv-hear" id="tv-hear" type="button">Tap to hear the word</button>` : ""}
-          <div class="tv-timer" aria-hidden="true"><i style="transform: scaleX(${width / 100})"></i></div>
+          ${open ? `<div class="tv-timer" aria-hidden="true"><i style="transform: scaleX(${width / 100})"></i></div>` : ""}
         </div>
         <div class="tv-seconds" data-testid="tv-timer">${open ? seconds : ""}</div>
       </div>
       <div>
         <p class="tv-answered" data-testid="tv-answered">${counts.answered} of ${counts.answering} answered</p>
         ${teamsHtml()}
-        <ul class="tv-answer-pips${denseClass(live.length)}">
+        <ul class="tv-answer-pips${denseClass(live.length)}" style="grid-template-columns: repeat(${Math.min(live.length > 12 ? 5 : 6, Math.max(live.length, 1))}, minmax(0, 1fr))">
           ${live.map((player) => {
             const answered = player.submitted || state.submittedNames.includes(player.nickname);
             return `<li class="${answered ? "in" : ""}">${avatarHtml(player.id, answered ? "cheering" : "listening", 64)}<span>${escapeHtml(player.nickname)}</span></li>`;
@@ -637,7 +655,10 @@ function revealHtml(): string {
         ${!reveal.maths && reveal.accepted.length ? `<p class="tv-note">${escapeHtml(spellingLine(reveal.word, reveal.accepted))}</p>` : ""}
         ${!reveal.maths ? `<p class="tv-lede">${escapeHtml(reveal.sentence)}</p>` : ""}
         ${fastestHtml(reveal)}
-        <p class="tv-do">Scores next.</p>
+        <p class="tv-do">${(() => {
+          const left = secondsLeft(state.snapshot?.phaseEndsAt, serverNow());
+          return left ? `Scores in ${left}.` : "Scores next.";
+        })()}</p>
       </div>
       ${teamsHtml()}
       <ul class="tv-reveal-list">
@@ -654,7 +675,7 @@ function revealHtml(): string {
 
 function boardHtml(): string {
   const rows = state.board ?? [];
-  const cols = rows.length > 12 ? " cols-3" : rows.length > 6 ? " cols-2" : "";
+  const cols = rows.length > 16 ? " cols-4" : rows.length > 12 ? " cols-3" : rows.length > 6 ? " cols-2" : "";
   const seconds = secondsLeft(state.nextAt ?? state.snapshot?.phaseEndsAt, serverNow());
   const maths = state.snapshot?.settings.game === "maths";
   return `
@@ -672,7 +693,8 @@ function boardHtml(): string {
             <span class="tv-rank">${row.rank}</span>
             ${avatarHtml(row.playerId, row.rank === 1 ? "cheering" : "idle", 52)}
             <span class="tv-who">${escapeHtml(row.nickname)}</span>
-            <span class="tv-score">${row.score}${row.previousRank > 0 && row.rank < row.previousRank ? ` · up ${row.previousRank - row.rank}` : row.previousRank > 0 && row.rank > row.previousRank ? ` · down ${row.rank - row.previousRank}` : ""}</span>
+            <span class="tv-score">${row.score}</span>
+            <span class="tv-delta ${row.previousRank > 0 && row.rank < row.previousRank ? "up" : row.previousRank > 0 && row.rank > row.previousRank ? "down" : ""}">${row.previousRank > 0 && row.rank < row.previousRank ? `up ${row.previousRank - row.rank}` : row.previousRank > 0 && row.rank > row.previousRank ? `down ${row.rank - row.previousRank}` : ""}</span>
           </li>`).join("")}
       </ol>
     </section>
@@ -766,6 +788,13 @@ function bind(): void {
       state.typedCode = input.value;
       input.setSelectionRange(index, index);
     }
+    paintCodeSlots(input.value);
+  });
+  document.querySelector("#tv-code")?.addEventListener("input", (event) => {
+    const input = event.currentTarget as HTMLInputElement;
+    input.value = input.value.toUpperCase();
+    state.typedCode = input.value;
+    paintCodeSlots(input.value);
   });
   document.querySelector("#tv-code-form")?.addEventListener("submit", (event) => {
     event.preventDefault();

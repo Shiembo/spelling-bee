@@ -1,244 +1,7 @@
 {
   "checked": 504,
-  "heldOut": 149,
-  "shortBuckets": [
-    {
-      "category": "animals",
-      "difficulty": "hard",
-      "playable": 8
-    },
-    {
-      "category": "animals",
-      "difficulty": "medium",
-      "playable": 9
-    },
-    {
-      "category": "christmas",
-      "difficulty": "easy",
-      "playable": 10
-    },
-    {
-      "category": "christmas",
-      "difficulty": "hard",
-      "playable": 10
-    },
-    {
-      "category": "christmas",
-      "difficulty": "medium",
-      "playable": 10
-    },
-    {
-      "category": "food",
-      "difficulty": "easy",
-      "playable": 8
-    },
-    {
-      "category": "food",
-      "difficulty": "hard",
-      "playable": 7
-    },
-    {
-      "category": "food",
-      "difficulty": "medium",
-      "playable": 11
-    },
-    {
-      "category": "fruitveg",
-      "difficulty": "easy",
-      "playable": 10
-    },
-    {
-      "category": "fruitveg",
-      "difficulty": "hard",
-      "playable": 6
-    },
-    {
-      "category": "home",
-      "difficulty": "easy",
-      "playable": 5
-    },
-    {
-      "category": "home",
-      "difficulty": "hard",
-      "playable": 11
-    },
-    {
-      "category": "home",
-      "difficulty": "medium",
-      "playable": 9
-    },
-    {
-      "category": "jobs",
-      "difficulty": "easy",
-      "playable": 11
-    },
-    {
-      "category": "jobs",
-      "difficulty": "medium",
-      "playable": 11
-    },
-    {
-      "category": "music",
-      "difficulty": "easy",
-      "playable": 11
-    },
-    {
-      "category": "music",
-      "difficulty": "hard",
-      "playable": 11
-    },
-    {
-      "category": "music",
-      "difficulty": "medium",
-      "playable": 11
-    },
-    {
-      "category": "nature",
-      "difficulty": "easy",
-      "playable": 6
-    },
-    {
-      "category": "nature",
-      "difficulty": "hard",
-      "playable": 9
-    },
-    {
-      "category": "places",
-      "difficulty": "hard",
-      "playable": 11
-    },
-    {
-      "category": "places",
-      "difficulty": "medium",
-      "playable": 11
-    },
-    {
-      "category": "science",
-      "difficulty": "easy",
-      "playable": 8
-    },
-    {
-      "category": "science",
-      "difficulty": "hard",
-      "playable": 11
-    },
-    {
-      "category": "science",
-      "difficulty": "medium",
-      "playable": 11
-    },
-    {
-      "category": "space",
-      "difficulty": "easy",
-      "playable": 9
-    },
-    {
-      "category": "space",
-      "difficulty": "hard",
-      "playable": 9
-    },
-    {
-      "category": "space",
-      "difficulty": "medium",
-      "playable": 10
-    },
-    {
-      "category": "sport",
-      "difficulty": "easy",
-      "playable": 8
-    },
-    {
-      "category": "sport",
-      "difficulty": "hard",
-      "playable": 10
-    },
-    {
-      "category": "sport",
-      "difficulty": "medium",
-      "playable": 11
-    }
-  ],
+  "heldOut": 39,
   "misses": [
-    {
-      "id": "animals-medium-022",
-      "word": "giraffe",
-      "category": "animals",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Jirath"
-        },
-        {
-          "kind": "sentence",
-          "heard": "The deer stretched its neck to reach the leaves."
-        }
-      ]
-    },
-    {
-      "id": "animals-medium-023",
-      "word": "peacock",
-      "category": "animals",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Bye!"
-        }
-      ]
-    },
-    {
-      "id": "animals-medium-024",
-      "word": "hamster",
-      "category": "animals",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "... ... ..."
-        }
-      ]
-    },
-    {
-      "id": "animals-medium-027",
-      "word": "ostrich",
-      "category": "animals",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Lost Ridge"
-        }
-      ]
-    },
-    {
-      "id": "animals-medium-028",
-      "word": "leopard",
-      "category": "animals",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "...Lepid"
-        }
-      ]
-    },
-    {
-      "id": "animals-hard-031",
-      "word": "hippopotamus",
-      "category": "animals",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "I keep a pot of mercy."
-        },
-        {
-          "kind": "slow",
-          "heard": "Iguipopotamacy"
-        }
-      ]
-    },
     {
       "id": "animals-hard-035",
       "word": "porcupine",
@@ -247,39 +10,13 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "Pull"
+          "heard": "Port Cupina's",
+          "reason": "asr"
         },
         {
           "kind": "slow",
-          "heard": "Poor Occupy"
-        }
-      ]
-    },
-    {
-      "id": "animals-hard-036",
-      "word": "meerkat",
-      "category": "animals",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "meerk"
-        }
-      ]
-    },
-    {
-      "id": "animals-hard-037",
-      "word": "budgerigar",
-      "category": "animals",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Badgerigar."
-        },
-        {
-          "kind": "slow",
-          "heard": "Budgerigirl."
+          "heard": "Poor Cupinas.",
+          "reason": "asr"
         }
       ]
     },
@@ -291,15 +28,13 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "Daxinde."
+          "heard": "Didaxand.",
+          "reason": "asr"
         },
         {
           "kind": "slow",
-          "heard": "Daxinde"
-        },
-        {
-          "kind": "sentence",
-          "heard": "The Daxond has a long body and very short legs."
+          "heard": "Dax and I",
+          "reason": "asr"
         }
       ]
     },
@@ -311,11 +46,13 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "novels"
+          "heard": "The novels.",
+          "reason": "asr"
         },
         {
           "kind": "slow",
-          "heard": "Novels"
+          "heard": "Novels",
+          "reason": "asr"
         }
       ]
     },
@@ -327,59 +64,13 @@
       "problems": [
         {
           "kind": "word",
-          "heard": ""
+          "heard": "to the pair.",
+          "reason": "asr"
         },
         {
           "kind": "slow",
-          "heard": "spell"
-        }
-      ]
-    },
-    {
-      "id": "fruitveg-easy-047",
-      "word": "lemon",
-      "category": "fruitveg",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "sentence",
-          "heard": ""
-        }
-      ]
-    },
-    {
-      "id": "fruitveg-easy-051",
-      "word": "carrot",
-      "category": "fruitveg",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Ikarit"
-        }
-      ]
-    },
-    {
-      "id": "fruitveg-easy-055",
-      "word": "cherry",
-      "category": "fruitveg",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "and"
-        }
-      ]
-    },
-    {
-      "id": "fruitveg-medium-063",
-      "word": "apricot",
-      "category": "fruitveg",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "8 per cut"
+          "heard": "Sperr",
+          "reason": "asr"
         }
       ]
     },
@@ -391,87 +82,8 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "Pumped Kins"
-        },
-        {
-          "kind": "sentence",
-          "heard": "They carved a face into the pump."
-        }
-      ]
-    },
-    {
-      "id": "fruitveg-hard-072",
-      "word": "asparagus",
-      "category": "fruitveg",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Isparagus"
-        }
-      ]
-    },
-    {
-      "id": "fruitveg-hard-073",
-      "word": "courgette",
-      "category": "fruitveg",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "A courget."
-        }
-      ]
-    },
-    {
-      "id": "fruitveg-hard-074",
-      "word": "aubergine",
-      "category": "fruitveg",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Obagene"
-        }
-      ]
-    },
-    {
-      "id": "fruitveg-hard-077",
-      "word": "gooseberry",
-      "category": "fruitveg",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": ""
-        },
-        {
-          "kind": "slow",
-          "heard": "Goodsbury"
-        }
-      ]
-    },
-    {
-      "id": "fruitveg-hard-078",
-      "word": "artichoke",
-      "category": "fruitveg",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Oh, to joke."
-        }
-      ]
-    },
-    {
-      "id": "fruitveg-hard-080",
-      "word": "blackcurrant",
-      "category": "fruitveg",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Bloock!"
+          "heard": "Pumped kidneys.",
+          "reason": "asr"
         }
       ]
     },
@@ -483,15 +95,18 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "Monja 2"
+          "heard": "The Monja 2.",
+          "reason": "asr"
         },
         {
           "kind": "slow",
-          "heard": "Monge 2"
+          "heard": "Monge 2",
+          "reason": "asr"
         },
         {
           "kind": "sentence",
-          "heard": "She stir-fried the mong2 with ginger."
+          "heard": "She stir fried the mong2 with ginger.",
+          "reason": "asr"
         }
       ]
     },
@@ -502,60 +117,9 @@
       "difficulty": "hard",
       "problems": [
         {
-          "kind": "sentence",
-          "heard": "Kollrabi looks like a pale green turnip."
-        }
-      ]
-    },
-    {
-      "id": "food-easy-090",
-      "word": "egg",
-      "category": "food",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "leg"
-        },
-        {
           "kind": "slow",
-          "heard": "LEG"
-        }
-      ]
-    },
-    {
-      "id": "food-easy-091",
-      "word": "cheese",
-      "category": "food",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Cheers!"
-        }
-      ]
-    },
-    {
-      "id": "food-easy-092",
-      "word": "honey",
-      "category": "food",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "the"
-        }
-      ]
-    },
-    {
-      "id": "food-easy-094",
-      "word": "toast",
-      "category": "food",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "I don't know."
+          "heard": "KOLRABY",
+          "reason": "asr"
         }
       ]
     },
@@ -567,43 +131,13 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "pastor"
+          "heard": "pastor",
+          "reason": "asr"
         },
         {
           "kind": "slow",
-          "heard": "pastor"
-        }
-      ]
-    },
-    {
-      "id": "food-easy-098",
-      "word": "jam",
-      "category": "food",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "The gem."
-        },
-        {
-          "kind": "slow",
-          "heard": "The gem."
-        }
-      ]
-    },
-    {
-      "id": "food-medium-102",
-      "word": "pancake",
-      "category": "food",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Pantake"
-        },
-        {
-          "kind": "slow",
-          "heard": "PANTAKE"
+          "heard": "pastor",
+          "reason": "asr"
         }
       ]
     },
@@ -614,8 +148,14 @@
       "difficulty": "medium",
       "problems": [
         {
+          "kind": "word",
+          "heard": "The Sand Witchy",
+          "reason": "asr"
+        },
+        {
           "kind": "slow",
-          "heard": "The Sand Witchy"
+          "heard": "The Sand Witchy",
+          "reason": "asr"
         }
       ]
     },
@@ -627,11 +167,13 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "and"
+          "heard": "The custody.",
+          "reason": "asr"
         },
         {
           "kind": "slow",
-          "heard": "And cast dirty"
+          "heard": "Cast Dirty.",
+          "reason": "asr"
         }
       ]
     },
@@ -643,15 +185,18 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "You're qua, sir."
+          "heard": "The Quarcer.",
+          "reason": "asr"
         },
         {
           "kind": "slow",
-          "heard": "Iqwa, sir."
+          "heard": "Iqeosa",
+          "reason": "asr"
         },
         {
           "kind": "sentence",
-          "heard": "The kwasa was flaky and still warm."
+          "heard": "The kwasa was flaky and still warm.",
+          "reason": "asr"
         }
       ]
     },
@@ -663,35 +208,8 @@
       "problems": [
         {
           "kind": "word",
-          "heard": ""
-        }
-      ]
-    },
-    {
-      "id": "food-hard-121",
-      "word": "gnocchi",
-      "category": "food",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "and yucky"
-        },
-        {
-          "kind": "slow",
-          "heard": "and yucky"
-        }
-      ]
-    },
-    {
-      "id": "food-hard-122",
-      "word": "brioche",
-      "category": "food",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "You"
+          "heard": "Smirangd",
+          "reason": "asr"
         }
       ]
     },
@@ -703,11 +221,13 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "A full and days."
+          "heard": "The Holland days",
+          "reason": "asr"
         },
         {
           "kind": "slow",
-          "heard": "A full-on days."
+          "heard": "A full in days.",
+          "reason": "asr"
         }
       ]
     },
@@ -719,7 +239,13 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "Thank you."
+          "heard": "Cessadilla",
+          "reason": "asr"
+        },
+        {
+          "kind": "slow",
+          "heard": "Cessadilla",
+          "reason": "asr"
         }
       ]
     },
@@ -731,95 +257,18 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "Booyabes."
+          "heard": "The Booyabes",
+          "reason": "asr"
         },
         {
           "kind": "slow",
-          "heard": "Boo your bess."
+          "heard": "Booyabus",
+          "reason": "asr"
         },
         {
           "kind": "sentence",
-          "heard": "The Booyabes was a rich fish stew from the coast."
-        }
-      ]
-    },
-    {
-      "id": "places-easy-129",
-      "word": "Italy",
-      "category": "places",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "literally"
-        }
-      ]
-    },
-    {
-      "id": "places-easy-137",
-      "word": "Rome",
-      "category": "places",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "roamedmed"
-        },
-        {
-          "kind": "slow",
-          "heard": "roamed"
-        }
-      ]
-    },
-    {
-      "id": "places-medium-141",
-      "word": "Scotland",
-      "category": "places",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "S'c"
-        }
-      ]
-    },
-    {
-      "id": "places-medium-146",
-      "word": "Norway",
-      "category": "places",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "No way."
-        }
-      ]
-    },
-    {
-      "id": "places-medium-149",
-      "word": "Greece",
-      "category": "places",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Agree, sir."
-        },
-        {
-          "kind": "slow",
-          "heard": "Greaser."
-        }
-      ]
-    },
-    {
-      "id": "places-hard-157",
-      "word": "Gloucester",
-      "category": "places",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "A glossed air."
+          "heard": "The Booyabes was a rich fish stew from the coast.",
+          "reason": "asr"
         }
       ]
     },
@@ -831,23 +280,8 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "Johannes Berge"
-        },
-        {
-          "kind": "slow",
-          "heard": "Johannes Berge"
-        }
-      ]
-    },
-    {
-      "id": "places-hard-162",
-      "word": "Liechtenstein",
-      "category": "places",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Lichtensteiner"
+          "heard": "Johannes Berge",
+          "reason": "asr"
         }
       ]
     },
@@ -859,23 +293,8 @@
       "problems": [
         {
           "kind": "slow",
-          "heard": "BOL"
-        }
-      ]
-    },
-    {
-      "id": "sport-easy-170",
-      "word": "goal",
-      "category": "sport",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "G'g'g'g'ol"
-        },
-        {
-          "kind": "slow",
-          "heard": "G.O.L.E."
+          "heard": "BOL",
+          "reason": "asr"
         }
       ]
     },
@@ -886,8 +305,9 @@
       "difficulty": "easy",
       "problems": [
         {
-          "kind": "word",
-          "heard": "Gulf"
+          "kind": "slow",
+          "heard": "Gulf",
+          "reason": "asr"
         }
       ]
     },
@@ -899,103 +319,13 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "The Tennicer."
+          "heard": "The Tenuses",
+          "reason": "asr"
         },
         {
           "kind": "slow",
-          "heard": "Tenacer."
-        }
-      ]
-    },
-    {
-      "id": "sport-easy-178",
-      "word": "hockey",
-      "category": "sport",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Hucky."
-        }
-      ]
-    },
-    {
-      "id": "sport-easy-181",
-      "word": "score",
-      "category": "sport",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "It's gone."
-        }
-      ]
-    },
-    {
-      "id": "sport-medium-185",
-      "word": "medal",
-      "category": "sport",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Meddle"
-        }
-      ]
-    },
-    {
-      "id": "sport-medium-189",
-      "word": "tournament",
-      "category": "sport",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "TONIMENTE"
-        },
-        {
-          "kind": "slow",
-          "heard": "TORNAMENTER"
-        }
-      ]
-    },
-    {
-      "id": "sport-medium-195",
-      "word": "badminton",
-      "category": "sport",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "BADMINTEN"
-        }
-      ]
-    },
-    {
-      "id": "sport-hard-197",
-      "word": "manoeuvre",
-      "category": "sport",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "V-ma-na-na-na, v-ma-na-na-na-na-na-na."
-        }
-      ]
-    },
-    {
-      "id": "sport-hard-199",
-      "word": "toboggan",
-      "category": "sport",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "It's a bug in it."
-        },
-        {
-          "kind": "slow",
-          "heard": "It's a bug in there."
+          "heard": "of the tenuses",
+          "reason": "asr"
         }
       ]
     },
@@ -1007,47 +337,21 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "...de kathlone I"
+          "heard": "De kaslone",
+          "reason": "asr"
         }
       ]
     },
     {
-      "id": "sport-hard-210",
-      "word": "wicket",
-      "category": "sport",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Wicked"
-        }
-      ]
-    },
-    {
-      "id": "science-easy-216",
-      "word": "seed",
-      "category": "science",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Zayd"
-        },
-        {
-          "kind": "slow",
-          "heard": "Zayd"
-        }
-      ]
-    },
-    {
-      "id": "science-easy-218",
-      "word": "heat",
+      "id": "science-easy-215",
+      "word": "rock",
       "category": "science",
       "difficulty": "easy",
       "problems": [
         {
           "kind": "slow",
-          "heard": "I hate."
+          "heard": "The Roke",
+          "reason": "asr"
         }
       ]
     },
@@ -1058,24 +362,9 @@
       "difficulty": "easy",
       "problems": [
         {
-          "kind": "word",
-          "heard": "...hurt"
-        },
-        {
           "kind": "slow",
-          "heard": "Not."
-        }
-      ]
-    },
-    {
-      "id": "science-easy-222",
-      "word": "metre",
-      "category": "science",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "META"
+          "heard": "It hurt.",
+          "reason": "asr"
         }
       ]
     },
@@ -1087,31 +376,13 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "Esteem"
-        }
-      ]
-    },
-    {
-      "id": "science-easy-224",
-      "word": "cloud",
-      "category": "science",
-      "difficulty": "easy",
-      "problems": [
+          "heard": "esteem",
+          "reason": "asr"
+        },
         {
           "kind": "slow",
-          "heard": "The The The"
-        }
-      ]
-    },
-    {
-      "id": "science-medium-226",
-      "word": "battery",
-      "category": "science",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "."
+          "heard": "esteem",
+          "reason": "asr"
         }
       ]
     },
@@ -1123,219 +394,39 @@
       "problems": [
         {
           "kind": "slow",
-          "heard": "If also"
+          "heard": "If also",
+          "reason": "asr"
         }
       ]
     },
     {
-      "id": "science-medium-234",
-      "word": "carbon",
+      "id": "science-medium-230",
+      "word": "litre",
       "category": "science",
       "difficulty": "medium",
       "problems": [
         {
           "kind": "word",
-          "heard": "... ... ... ..."
-        }
-      ]
-    },
-    {
-      "id": "science-hard-240",
-      "word": "thermometer",
-      "category": "science",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Themometer"
-        }
-      ]
-    },
-    {
-      "id": "science-hard-241",
-      "word": "microscope",
-      "category": "science",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Microscopy"
-        }
-      ]
-    },
-    {
-      "id": "science-hard-245",
-      "word": "chromosome",
-      "category": "science",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "the world."
-        }
-      ]
-    },
-    {
-      "id": "space-easy-254",
-      "word": "star",
-      "category": "space",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "It's done."
+          "heard": "Lita",
+          "reason": "asr"
         },
         {
           "kind": "slow",
-          "heard": "Is-da!"
+          "heard": "Lita",
+          "reason": "asr"
         }
       ]
     },
     {
-      "id": "space-easy-259",
-      "word": "sky",
-      "category": "space",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "This guy."
-        }
-      ]
-    },
-    {
-      "id": "space-easy-260",
-      "word": "comet",
-      "category": "space",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "and commit"
-        },
-        {
-          "kind": "slow",
-          "heard": "and commit"
-        }
-      ]
-    },
-    {
-      "id": "space-easy-263",
-      "word": "orbit",
-      "category": "space",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "lawbit"
-        },
-        {
-          "kind": "slow",
-          "heard": "lawbit"
-        }
-      ]
-    },
-    {
-      "id": "space-easy-264",
-      "word": "Saturn",
-      "category": "space",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Is that in..."
-        },
-        {
-          "kind": "slow",
-          "heard": "Is that in?"
-        }
-      ]
-    },
-    {
-      "id": "space-medium-270",
-      "word": "meteor",
+      "id": "space-medium-275",
+      "word": "shuttle",
       "category": "space",
       "difficulty": "medium",
       "problems": [
         {
-          "kind": "word",
-          "heard": "Meet ya."
-        },
-        {
           "kind": "slow",
-          "heard": "Meet ya."
-        },
-        {
-          "kind": "sentence",
-          "heard": "A mirror burned up as it entered the atmosphere."
-        }
-      ]
-    },
-    {
-      "id": "space-medium-271",
-      "word": "eclipse",
-      "category": "space",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Eclipsa"
-        },
-        {
-          "kind": "slow",
-          "heard": "Eclipsa"
-        }
-      ]
-    },
-    {
-      "id": "space-medium-276",
-      "word": "crater",
-      "category": "space",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "greater."
-        },
-        {
-          "kind": "slow",
-          "heard": "Greater"
-        }
-      ]
-    },
-    {
-      "id": "space-medium-279",
-      "word": "Neptune",
-      "category": "space",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "The Neptuna"
-        }
-      ]
-    },
-    {
-      "id": "space-hard-281",
-      "word": "constellation",
-      "category": "space",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "I'm not going to do that."
-        }
-      ]
-    },
-    {
-      "id": "space-hard-286",
-      "word": "equinox",
-      "category": "space",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Equ"
+          "heard": "Ischottel",
+          "reason": "asr"
         }
       ]
     },
@@ -1346,68 +437,9 @@
       "difficulty": "hard",
       "problems": [
         {
-          "kind": "word",
-          "heard": "As all states say."
-        },
-        {
           "kind": "slow",
-          "heard": "As old Stacey."
-        }
-      ]
-    },
-    {
-      "id": "space-hard-288",
-      "word": "nebula",
-      "category": "space",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "NABULOUS"
-        },
-        {
-          "kind": "slow",
-          "heard": "Noth"
-        }
-      ]
-    },
-    {
-      "id": "space-hard-294",
-      "word": "weightless",
-      "category": "space",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "waitless"
-        }
-      ]
-    },
-    {
-      "id": "nature-easy-295",
-      "word": "tree",
-      "category": "nature",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "sentence",
-          "heard": "The"
-        }
-      ]
-    },
-    {
-      "id": "nature-easy-296",
-      "word": "leaf",
-      "category": "nature",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Leifah"
-        },
-        {
-          "kind": "slow",
-          "heard": "LEAVE HER"
+          "heard": "The Souls days.",
+          "reason": "asr"
         }
       ]
     },
@@ -1418,92 +450,22 @@
       "difficulty": "easy",
       "problems": [
         {
-          "kind": "slow",
-          "heard": "Reins."
-        }
-      ]
-    },
-    {
-      "id": "nature-easy-299",
-      "word": "hill",
-      "category": "nature",
-      "difficulty": "easy",
-      "problems": [
-        {
           "kind": "word",
-          "heard": "till"
+          "heard": "Reins",
+          "reason": "asr"
         }
       ]
     },
     {
-      "id": "nature-easy-302",
-      "word": "snow",
-      "category": "nature",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "There's no..."
-        },
-        {
-          "kind": "slow",
-          "heard": "There, there's no..."
-        }
-      ]
-    },
-    {
-      "id": "nature-easy-303",
-      "word": "grass",
-      "category": "nature",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Gross."
-        },
-        {
-          "kind": "slow",
-          "heard": "Gross."
-        }
-      ]
-    },
-    {
-      "id": "nature-easy-305",
-      "word": "wood",
+      "id": "nature-easy-306",
+      "word": "beach",
       "category": "nature",
       "difficulty": "easy",
       "problems": [
         {
           "kind": "slow",
-          "heard": "Would"
-        }
-      ]
-    },
-    {
-      "id": "nature-easy-307",
-      "word": "frost",
-      "category": "nature",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "We've rost."
-        },
-        {
-          "kind": "slow",
-          "heard": "of roast"
-        }
-      ]
-    },
-    {
-      "id": "nature-medium-309",
-      "word": "forest",
-      "category": "nature",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "VORESST"
+          "heard": "Veach",
+          "reason": "asr"
         }
       ]
     },
@@ -1515,63 +477,8 @@
       "problems": [
         {
           "kind": "slow",
-          "heard": "This dream."
-        }
-      ]
-    },
-    {
-      "id": "nature-hard-324",
-      "word": "glacier",
-      "category": "nature",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "A glassier"
-        },
-        {
-          "kind": "slow",
-          "heard": "A glassier."
-        }
-      ]
-    },
-    {
-      "id": "nature-hard-326",
-      "word": "hurricane",
-      "category": "nature",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "A Herakans"
-        }
-      ]
-    },
-    {
-      "id": "nature-hard-331",
-      "word": "environment",
-      "category": "nature",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Environ"
-        }
-      ]
-    },
-    {
-      "id": "nature-hard-332",
-      "word": "precipice",
-      "category": "nature",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Press the person."
-        },
-        {
-          "kind": "slow",
-          "heard": "Impressive Pearson"
+          "heard": "This dream.",
+          "reason": "asr"
         }
       ]
     },
@@ -1582,128 +489,9 @@
       "difficulty": "hard",
       "problems": [
         {
-          "kind": "sentence",
-          "heard": "Caniferous trees keep their needles through winter."
-        }
-      ]
-    },
-    {
-      "id": "home-easy-337",
-      "word": "door",
-      "category": "home",
-      "difficulty": "easy",
-      "problems": [
-        {
           "kind": "slow",
-          "heard": "Duh."
-        }
-      ]
-    },
-    {
-      "id": "home-easy-340",
-      "word": "chair",
-      "category": "home",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Ciao!"
-        },
-        {
-          "kind": "slow",
-          "heard": "Cheers!"
-        }
-      ]
-    },
-    {
-      "id": "home-easy-342",
-      "word": "bath",
-      "category": "home",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Birth"
-        },
-        {
-          "kind": "slow",
-          "heard": "both."
-        }
-      ]
-    },
-    {
-      "id": "home-easy-343",
-      "word": "soap",
-      "category": "home",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Beep beep."
-        }
-      ]
-    },
-    {
-      "id": "home-easy-345",
-      "word": "roof",
-      "category": "home",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Wraith"
-        },
-        {
-          "kind": "slow",
-          "heard": "Wraith"
-        }
-      ]
-    },
-    {
-      "id": "home-easy-346",
-      "word": "wall",
-      "category": "home",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "was."
-        },
-        {
-          "kind": "slow",
-          "heard": "was"
-        }
-      ]
-    },
-    {
-      "id": "home-easy-347",
-      "word": "key",
-      "category": "home",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Okay."
-        },
-        {
-          "kind": "slow",
-          "heard": "K"
-        }
-      ]
-    },
-    {
-      "id": "home-easy-348",
-      "word": "cup",
-      "category": "home",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Pick up."
-        },
-        {
-          "kind": "slow",
-          "heard": "Pick up"
+          "heard": "you can if for us",
+          "reason": "asr"
         }
       ]
     },
@@ -1715,35 +503,8 @@
       "problems": [
         {
           "kind": "slow",
-          "heard": "Think!"
-        }
-      ]
-    },
-    {
-      "id": "home-medium-357",
-      "word": "cupboard",
-      "category": "home",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "and covered"
-        }
-      ]
-    },
-    {
-      "id": "home-medium-358",
-      "word": "drawer",
-      "category": "home",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Drawrith"
-        },
-        {
-          "kind": "slow",
-          "heard": "Drawrith"
+          "heard": "Think!",
+          "reason": "asr"
         }
       ]
     },
@@ -1754,184 +515,35 @@
       "difficulty": "medium",
       "problems": [
         {
-          "kind": "word",
-          "heard": "Zmira"
-        },
-        {
           "kind": "slow",
-          "heard": "Zmira"
+          "heard": "Zmirath",
+          "reason": "asr"
         }
       ]
     },
     {
-      "id": "home-medium-361",
-      "word": "woollen",
+      "id": "home-hard-369",
+      "word": "chimney",
       "category": "home",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "problems": [
         {
-          "kind": "word",
-          "heard": "Willand"
-        },
-        {
           "kind": "slow",
-          "heard": "Willands"
+          "heard": "Jimny",
+          "reason": "asr"
         }
       ]
     },
     {
-      "id": "home-medium-362",
-      "word": "garage",
-      "category": "home",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Garrosh"
-        },
-        {
-          "kind": "slow",
-          "heard": "Garrosh"
-        }
-      ]
-    },
-    {
-      "id": "home-hard-375",
-      "word": "banister",
+      "id": "home-hard-372",
+      "word": "conservatory",
       "category": "home",
       "difficulty": "hard",
       "problems": [
         {
           "kind": "word",
-          "heard": "Bannister."
-        },
-        {
-          "kind": "slow",
-          "heard": "Bannister"
-        }
-      ]
-    },
-    {
-      "id": "home-hard-376",
-      "word": "mantelpiece",
-      "category": "home",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Mantle piece."
-        },
-        {
-          "kind": "slow",
-          "heard": "Mantle piece."
-        }
-      ]
-    },
-    {
-      "id": "home-hard-377",
-      "word": "pyjamas",
-      "category": "home",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "sentence",
-          "heard": "He came downstairs."
-        }
-      ]
-    },
-    {
-      "id": "jobs-easy-381",
-      "word": "farmer",
-      "category": "jobs",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Tharmey."
-        },
-        {
-          "kind": "slow",
-          "heard": "Tha meh."
-        }
-      ]
-    },
-    {
-      "id": "jobs-easy-385",
-      "word": "doctor",
-      "category": "jobs",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "sentence",
-          "heard": ""
-        }
-      ]
-    },
-    {
-      "id": "jobs-easy-387",
-      "word": "guard",
-      "category": "jobs",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "God."
-        },
-        {
-          "kind": "slow",
-          "heard": "God!"
-        }
-      ]
-    },
-    {
-      "id": "jobs-medium-399",
-      "word": "soldier",
-      "category": "jobs",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "The Sulfur The Sulfur The Sulfur"
-        }
-      ]
-    },
-    {
-      "id": "jobs-medium-400",
-      "word": "chemist",
-      "category": "jobs",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "You can't miss it."
-        },
-        {
-          "kind": "slow",
-          "heard": "You can't miss it."
-        }
-      ]
-    },
-    {
-      "id": "jobs-medium-404",
-      "word": "tailor",
-      "category": "jobs",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": ""
-        }
-      ]
-    },
-    {
-      "id": "jobs-hard-415",
-      "word": "astronomer",
-      "category": "jobs",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Astronomy"
+          "heard": "A",
+          "reason": "asr"
         }
       ]
     },
@@ -1942,144 +554,22 @@
       "difficulty": "hard",
       "problems": [
         {
-          "kind": "word",
-          "heard": "The Carpinter."
-        },
-        {
-          "kind": "sentence",
-          "heard": "The"
-        }
-      ]
-    },
-    {
-      "id": "music-easy-424",
-      "word": "sing",
-      "category": "music",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "A thing."
-        },
-        {
           "kind": "slow",
-          "heard": "The Thing."
+          "heard": "The Carpinter",
+          "reason": "asr"
         }
       ]
     },
     {
-      "id": "music-easy-429",
-      "word": "horn",
-      "category": "music",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "...honed."
-        }
-      ]
-    },
-    {
-      "id": "music-easy-430",
-      "word": "harp",
-      "category": "music",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Hup."
-        },
-        {
-          "kind": "slow",
-          "heard": "love"
-        }
-      ]
-    },
-    {
-      "id": "music-medium-438",
-      "word": "concert",
-      "category": "music",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "sentence",
-          "heard": "They"
-        }
-      ]
-    },
-    {
-      "id": "music-medium-440",
-      "word": "chorus",
-      "category": "music",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "and"
-        }
-      ]
-    },
-    {
-      "id": "music-medium-443",
-      "word": "cello",
-      "category": "music",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Ciao! I love you!"
-        }
-      ]
-    },
-    {
-      "id": "music-hard-449",
-      "word": "orchestra",
-      "category": "music",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Walkistra"
-        }
-      ]
-    },
-    {
-      "id": "music-hard-456",
-      "word": "harmony",
-      "category": "music",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "Harmonies"
-        }
-      ]
-    },
-    {
-      "id": "music-hard-458",
-      "word": "microphone",
-      "category": "music",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Mmm..."
-        }
-      ]
-    },
-    {
-      "id": "christmas-easy-468",
-      "word": "robin",
+      "id": "christmas-easy-464",
+      "word": "holly",
       "category": "christmas",
       "difficulty": "easy",
       "problems": [
         {
-          "kind": "word",
-          "heard": "Rubins."
-        },
-        {
           "kind": "slow",
-          "heard": "RUBBINS"
+          "heard": "Holy...",
+          "reason": "asr"
         }
       ]
     },
@@ -2091,27 +581,13 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "A Slay"
+          "heard": "A Slay",
+          "reason": "asr"
         },
         {
           "kind": "slow",
-          "heard": "The Slay"
-        }
-      ]
-    },
-    {
-      "id": "christmas-easy-471",
-      "word": "wreath",
-      "category": "christmas",
-      "difficulty": "easy",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "a"
-        },
-        {
-          "kind": "slow",
-          "heard": "Rhaetha"
+          "heard": "Aslay",
+          "reason": "asr"
         }
       ]
     },
@@ -2123,115 +599,13 @@
       "problems": [
         {
           "kind": "word",
-          "heard": "Bawbels"
-        }
-      ]
-    },
-    {
-      "id": "christmas-medium-484",
-      "word": "feast",
-      "category": "christmas",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Avista"
+          "heard": "Bawbels",
+          "reason": "asr"
         },
         {
           "kind": "slow",
-          "heard": "Avista"
-        }
-      ]
-    },
-    {
-      "id": "christmas-medium-487",
-      "word": "chestnut",
-      "category": "christmas",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "You're just not."
-        },
-        {
-          "kind": "slow",
-          "heard": "You're just not."
-        }
-      ]
-    },
-    {
-      "id": "christmas-medium-489",
-      "word": "cracker",
-      "category": "christmas",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "You gr Gratter"
-        }
-      ]
-    },
-    {
-      "id": "christmas-medium-490",
-      "word": "snowfall",
-      "category": "christmas",
-      "difficulty": "medium",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "It's no fool."
-        }
-      ]
-    },
-    {
-      "id": "christmas-hard-497",
-      "word": "Bethlehem",
-      "category": "christmas",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "word",
-          "heard": "Bethlee Hemmer"
-        },
-        {
-          "kind": "slow",
-          "heard": "Bethlee Hemmer"
-        }
-      ]
-    },
-    {
-      "id": "christmas-hard-500",
-      "word": "cranberry",
-      "category": "christmas",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "sentence",
-          "heard": ""
-        }
-      ]
-    },
-    {
-      "id": "christmas-hard-502",
-      "word": "yuletide",
-      "category": "christmas",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "slow",
-          "heard": "You'll tired."
-        }
-      ]
-    },
-    {
-      "id": "christmas-hard-504",
-      "word": "evergreen",
-      "category": "christmas",
-      "difficulty": "hard",
-      "problems": [
-        {
-          "kind": "sentence",
-          "heard": "An tree keeps its leaves all winter."
+          "heard": "Bawbels",
+          "reason": "asr"
         }
       ]
     }

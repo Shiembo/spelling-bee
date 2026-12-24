@@ -34,6 +34,8 @@ ALIASES = {
     "queue": {"q", "cue"},
     "choir": {"quire", "choir", "squire"},
     "yacht": {"yot", "yott", "yod", "yacht"},
+    "mantelpiece": {"mantelpiece", "mantlepiece"},
+    "banister": {"banister", "bannister"},
 }
 
 
@@ -129,6 +131,11 @@ def clip_id(word_id: str, kind: str) -> str:
     return digest
 
 
+def load_asr() -> WhisperModel:
+    # One CPU thread and a fixed temperature keep the listening check repeatable.
+    return WhisperModel("small.en", device="cpu", compute_type="int8", cpu_threads=1)
+
+
 def transcribe(model: WhisperModel, path: Path) -> str:
     wav = path.with_name(path.stem + f".{os.getpid()}.check.wav")
     subprocess.check_call(
@@ -143,7 +150,14 @@ def transcribe(model: WhisperModel, path: Path) -> str:
         np.asarray(audio, dtype=np.float32),
         np.zeros(8000, dtype=np.float32),
     ])
-    segments, _ = model.transcribe(padded, language="en", beam_size=1, vad_filter=False)
+    segments, _ = model.transcribe(
+        padded,
+        language="en",
+        beam_size=1,
+        vad_filter=False,
+        temperature=0.0,
+        condition_on_previous_text=False,
+    )
     return " ".join(segment.text.strip() for segment in segments).strip()
 
 

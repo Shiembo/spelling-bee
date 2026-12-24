@@ -17,6 +17,7 @@ import {
   preload,
   setEffectsMuted,
   speechIsPlaying,
+  holdSpeechSequence,
   stopSpeech,
   tone,
   unlockAudio,
@@ -336,6 +337,8 @@ function onMessage(message: ServerMessage): void {
   if (message.type === "reveal") {
     rememberReveal(message);
     stopSpeech();
+    playToken += 1;
+    holdSpeechSequence(false);
     state.reveal = message;
     state.nextAt = message.nextAt;
     state.board = null;
@@ -395,23 +398,31 @@ async function beginRoundAudio(round: RoundView): Promise<void> {
   await playSequence(round, token);
 }
 
+const SPEECH_GAP_MS = 550;
+
 async function playSequence(round: RoundView, token: number): Promise<void> {
   const steps = [round.clips.word.url, round.clips.sentence.url, round.clips.word.url];
-  const first = playClip(steps[0]!);
-  state.playing = true;
-  state.hearFailed = false;
-  render();
-  let ok = await first;
-  for (const url of steps.slice(1)) {
-    if (!ok || token !== playToken) break;
-    await new Promise((resolve) => setTimeout(resolve, 280));
+  holdSpeechSequence(true);
+  try {
+    const first = playClip(steps[0]!);
+    state.playing = true;
+    state.hearFailed = false;
+    render();
+    let ok = await first;
+    for (const url of steps.slice(1)) {
+      if (!ok || token !== playToken) break;
+      await new Promise((resolve) => setTimeout(resolve, SPEECH_GAP_MS));
+      if (token !== playToken) return;
+      ok = await playClip(url);
+    }
     if (token !== playToken) return;
-    ok = await playClip(url);
+    state.playing = false;
+    if (!ok) state.hearFailed = true;
+    render();
+  } finally {
+    // A replay tap starts a new token; it must not leave game sounds held back.
+    if (token === playToken || !state.playing) holdSpeechSequence(false);
   }
-  if (token !== playToken) return;
-  state.playing = false;
-  if (!ok) state.hearFailed = true;
-  render();
 }
 
 function you() {
@@ -1339,7 +1350,7 @@ document.addEventListener("pointerdown", (event) => {
   unlockAudio();
 }, true);
 
-const TEST_SOUND_URL = "/audio/32391c55cb8bebeefd6c.mp3";
+const TEST_SOUND_URL = "/audio/585abf303a23b082b322.mp3";
 type HearPress = { type: "test" } | { type: "tap" } | { type: "clip"; kind: "word" | "slow" | "sentence" };
 let pendingHear: HearPress | null = null;
 let pendingPointerId: number | null = null;
@@ -1348,6 +1359,7 @@ let playedHear: HearPress | null = null;
 
 function playHearClip(url: string): void {
   const token = ++playToken;
+  holdSpeechSequence(false);
   const pendingPlay = playClip(url);
   state.playing = true;
   state.hearFailed = false;

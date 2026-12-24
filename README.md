@@ -25,7 +25,7 @@ Coolify can build this repository from the Dockerfile at the root. The process l
 
 ## Voice
 
-Word and sentence clips were generated ahead of time with Kokoro-82M, voice `bf_emma`, British English. Kokoro weights are Apache License 2.0. If a clip cannot be played, the page asks the player to tap and hear it again. The browser speech engine is not used, because the word is not sent to the page before the reveal.
+Word and sentence clips were generated ahead of time with ElevenLabs, using the British voice Alice. See VOICE.md. If a clip cannot be played, the page asks the player to tap and hear it again. The browser speech engine is not used, because the word is not sent to the page before the reveal.
 
 ## Words
 

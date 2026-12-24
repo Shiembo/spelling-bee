@@ -112,7 +112,7 @@ export interface Timings {
 
 export const DEFAULT_TIMINGS: Timings = {
   countdownMs: 4000,
-  listenPadMs: 700,
+  listenPadMs: 1600,
   revealMs: 7000,
   leaderboardMs: 6000,
   timesUpMs: 1200,

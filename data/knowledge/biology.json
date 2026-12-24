@@ -1,0 +1,1115 @@
+[
+  {
+    "id": "biology-001",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What green pigment helps plants capture energy from sunlight?",
+    "answer": "chlorophyll",
+    "accept": [],
+    "strict": false,
+    "fact": "Chlorophyll absorbs red and blue light strongly and reflects much of the green light we see.",
+    "source": "https://en.wikipedia.org/wiki/Chlorophyll"
+  },
+  {
+    "id": "biology-002",
+    "subject": "biology",
+    "level": "easy",
+    "question": "Which organ pumps blood around the body?",
+    "answer": "heart",
+    "accept": [],
+    "strict": false,
+    "fact": "An adult heart at rest beats close to 72 times a minute.",
+    "source": "https://en.wikipedia.org/wiki/Heart"
+  },
+  {
+    "id": "biology-003",
+    "subject": "biology",
+    "level": "easy",
+    "question": "How many chambers does the human heart have?",
+    "answer": "four",
+    "accept": [
+      "4"
+    ],
+    "strict": true,
+    "fact": "The two upper chambers are atria and the two lower chambers are ventricles.",
+    "source": "https://en.wikipedia.org/wiki/Heart"
+  },
+  {
+    "id": "biology-004",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What gas do humans need to breathe in to stay alive?",
+    "answer": "oxygen",
+    "accept": [
+      "O2"
+    ],
+    "strict": true,
+    "fact": "Oxygen makes up about 21 per cent of dry air at sea level.",
+    "source": "https://en.wikipedia.org/wiki/Oxygen"
+  },
+  {
+    "id": "biology-005",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What is a young frog called?",
+    "answer": "tadpole",
+    "accept": [
+      "polliwog",
+      "pollywog"
+    ],
+    "strict": false,
+    "fact": "Tadpoles breathe with gills and later grow lungs as they become frogs.",
+    "source": "https://en.wikipedia.org/wiki/Tadpole"
+  },
+  {
+    "id": "biology-006",
+    "subject": "biology",
+    "level": "easy",
+    "question": "How many legs does an insect have?",
+    "answer": "six",
+    "accept": [
+      "6"
+    ],
+    "strict": true,
+    "fact": "All adult insects have three pairs of legs attached to the thorax.",
+    "source": "https://en.wikipedia.org/wiki/Insect"
+  },
+  {
+    "id": "biology-007",
+    "subject": "biology",
+    "level": "easy",
+    "question": "How many legs does a spider have?",
+    "answer": "eight",
+    "accept": [
+      "8"
+    ],
+    "strict": true,
+    "fact": "Spiders are arachnids, not insects, and they have four pairs of legs.",
+    "source": "https://en.wikipedia.org/wiki/Spider"
+  },
+  {
+    "id": "biology-008",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What is the largest animal known to have lived on Earth?",
+    "answer": "blue whale",
+    "accept": [],
+    "strict": false,
+    "fact": "Blue whales can reach about 30 metres in length and weigh up to around 190 tonnes.",
+    "source": "https://en.wikipedia.org/wiki/Blue_whale"
+  },
+  {
+    "id": "biology-009",
+    "subject": "biology",
+    "level": "easy",
+    "question": "Which part of a plant usually absorbs water from the soil?",
+    "answer": "roots",
+    "accept": [
+      "root"
+    ],
+    "strict": false,
+    "fact": "Root hairs greatly increase the surface area available for taking up water.",
+    "source": "https://en.wikipedia.org/wiki/Root"
+  },
+  {
+    "id": "biology-010",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What sugary liquid do bees collect from flowers?",
+    "answer": "nectar",
+    "accept": [],
+    "strict": false,
+    "fact": "Bees turn nectar into honey by reducing its water content and adding enzymes.",
+    "source": "https://en.wikipedia.org/wiki/Nectar"
+  },
+  {
+    "id": "biology-011",
+    "subject": "biology",
+    "level": "easy",
+    "question": "Which group of animals is covered in feathers?",
+    "answer": "birds",
+    "accept": [
+      "bird"
+    ],
+    "strict": false,
+    "fact": "Feathers help birds fly, stay warm and, in many species, attract a mate.",
+    "source": "https://en.wikipedia.org/wiki/Bird"
+  },
+  {
+    "id": "biology-012",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What do fish use to take oxygen from water?",
+    "answer": "gills",
+    "accept": [
+      "gill"
+    ],
+    "strict": false,
+    "fact": "Water flows over thin gill filaments where oxygen passes into the blood.",
+    "source": "https://en.wikipedia.org/wiki/Gill"
+  },
+  {
+    "id": "biology-013",
+    "subject": "biology",
+    "level": "easy",
+    "question": "Which mammal is capable of true powered flight?",
+    "answer": "bat",
+    "accept": [
+      "bats"
+    ],
+    "strict": false,
+    "fact": "A bat's wing is a thin membrane of skin stretched over elongated finger bones.",
+    "source": "https://en.wikipedia.org/wiki/Bat"
+  },
+  {
+    "id": "biology-014",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What is the largest living bird?",
+    "answer": "ostrich",
+    "accept": [
+      "common ostrich"
+    ],
+    "strict": false,
+    "fact": "An ostrich can run at about 70 kilometres per hour, faster than any other bird.",
+    "source": "https://en.wikipedia.org/wiki/Ostrich"
+  },
+  {
+    "id": "biology-015",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What is a group of lions called?",
+    "answer": "pride",
+    "accept": [],
+    "strict": false,
+    "fact": "A pride usually includes related lionesses, their cubs and one or more males.",
+    "source": "https://en.wikipedia.org/wiki/Lion"
+  },
+  {
+    "id": "biology-016",
+    "subject": "biology",
+    "level": "easy",
+    "question": "Which pair of organs in the chest is used for breathing?",
+    "answer": "lungs",
+    "accept": [
+      "lung"
+    ],
+    "strict": false,
+    "fact": "The right lung is slightly larger and has three lobes, while the left has two.",
+    "source": "https://en.wikipedia.org/wiki/Lung"
+  },
+  {
+    "id": "biology-017",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What red liquid tissue carries oxygen around the body?",
+    "answer": "blood",
+    "accept": [],
+    "strict": false,
+    "fact": "An adult human body typically holds about five litres of blood.",
+    "source": "https://en.wikipedia.org/wiki/Blood"
+  },
+  {
+    "id": "biology-018",
+    "subject": "biology",
+    "level": "easy",
+    "question": "Which organ is used for sight?",
+    "answer": "eye",
+    "accept": [
+      "eyes"
+    ],
+    "strict": false,
+    "fact": "The human eye can distinguish millions of different colours.",
+    "source": "https://en.wikipedia.org/wiki/Eye"
+  },
+  {
+    "id": "biology-019",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What name is given to an animal that eats only plants?",
+    "answer": "herbivore",
+    "accept": [
+      "herbivores"
+    ],
+    "strict": false,
+    "fact": "Cows, rabbits and many caterpillars are herbivores.",
+    "source": "https://en.wikipedia.org/wiki/Herbivore"
+  },
+  {
+    "id": "biology-020",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What name is given to an animal that eats only other animals?",
+    "answer": "carnivore",
+    "accept": [
+      "carnivores"
+    ],
+    "strict": false,
+    "fact": "Lions, eagles and sharks are examples of carnivores.",
+    "source": "https://en.wikipedia.org/wiki/Carnivore"
+  },
+  {
+    "id": "biology-021",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What is the scientific study of living things called?",
+    "answer": "biology",
+    "accept": [],
+    "strict": false,
+    "fact": "The word biology comes from Greek roots meaning life and study.",
+    "source": "https://en.wikipedia.org/wiki/Biology"
+  },
+  {
+    "id": "biology-022",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What is the scientific study of plants called?",
+    "answer": "botany",
+    "accept": [
+      "plant science"
+    ],
+    "strict": false,
+    "fact": "Botany covers plant structure, growth, reproduction and classification.",
+    "source": "https://en.wikipedia.org/wiki/Botany"
+  },
+  {
+    "id": "biology-023",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What is the scientific study of animals called?",
+    "answer": "zoology",
+    "accept": [],
+    "strict": false,
+    "fact": "Zoology includes the study of animal behaviour, bodies and evolution.",
+    "source": "https://en.wikipedia.org/wiki/Zoology"
+  },
+  {
+    "id": "biology-024",
+    "subject": "biology",
+    "level": "easy",
+    "question": "Which bony case protects the brain?",
+    "answer": "skull",
+    "accept": [
+      "cranium"
+    ],
+    "strict": false,
+    "fact": "The adult human skull is generally counted as 22 bones.",
+    "source": "https://en.wikipedia.org/wiki/Skull"
+  },
+  {
+    "id": "biology-025",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What light structures cover a bird's body?",
+    "answer": "feathers",
+    "accept": [
+      "feather"
+    ],
+    "strict": false,
+    "fact": "Feathers are made of keratin, the same protein found in human hair and nails.",
+    "source": "https://en.wikipedia.org/wiki/Feather"
+  },
+  {
+    "id": "biology-026",
+    "subject": "biology",
+    "level": "easy",
+    "question": "Which vitamin can the skin make when it is exposed to sunlight?",
+    "answer": "vitamin D",
+    "accept": [
+      "D",
+      "cholecalciferol"
+    ],
+    "strict": true,
+    "fact": "Vitamin D helps the body absorb calcium needed for strong bones.",
+    "source": "https://en.wikipedia.org/wiki/Vitamin_D"
+  },
+  {
+    "id": "biology-027",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What is a young dog called?",
+    "answer": "puppy",
+    "accept": [
+      "pup",
+      "puppies"
+    ],
+    "strict": false,
+    "fact": "Newborn puppies cannot open their eyes, and their ears stay sealed for about two weeks.",
+    "source": "https://en.wikipedia.org/wiki/Puppy"
+  },
+  {
+    "id": "biology-028",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What is the change from a caterpillar into a butterfly called?",
+    "answer": "metamorphosis",
+    "accept": [],
+    "strict": false,
+    "fact": "During metamorphosis the caterpillar rebuilds its body inside a chrysalis.",
+    "source": "https://en.wikipedia.org/wiki/Metamorphosis"
+  },
+  {
+    "id": "biology-029",
+    "subject": "biology",
+    "level": "easy",
+    "question": "Which lizard is famous for changing colour to blend in?",
+    "answer": "chameleon",
+    "accept": [
+      "chameleons"
+    ],
+    "strict": false,
+    "fact": "Chameleons also change colour to signal mood and to control body temperature.",
+    "source": "https://en.wikipedia.org/wiki/Chameleon"
+  },
+  {
+    "id": "biology-030",
+    "subject": "biology",
+    "level": "easy",
+    "question": "What is an insect's hard outer covering called?",
+    "answer": "exoskeleton",
+    "accept": [],
+    "strict": false,
+    "fact": "An insect must moult, shedding its exoskeleton, in order to grow.",
+    "source": "https://en.wikipedia.org/wiki/Exoskeleton"
+  },
+  {
+    "id": "biology-031",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What is the smallest unit of a living thing?",
+    "answer": "cell",
+    "accept": [
+      "cells"
+    ],
+    "strict": false,
+    "fact": "The human body contains tens of trillions of cells.",
+    "source": "https://en.wikipedia.org/wiki/Cell_(biology)"
+  },
+  {
+    "id": "biology-032",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What is the control centre of a typical animal cell?",
+    "answer": "nucleus",
+    "accept": [
+      "cell nucleus"
+    ],
+    "strict": false,
+    "fact": "The nucleus stores most of the cell's DNA and is wrapped in a double membrane.",
+    "source": "https://en.wikipedia.org/wiki/Cell_nucleus"
+  },
+  {
+    "id": "biology-033",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What jelly-like substance fills the inside of a cell?",
+    "answer": "cytoplasm",
+    "accept": [],
+    "strict": false,
+    "fact": "Cytoplasm holds the organelles and is the site of many chemical reactions.",
+    "source": "https://en.wikipedia.org/wiki/Cytoplasm"
+  },
+  {
+    "id": "biology-034",
+    "subject": "biology",
+    "level": "medium",
+    "question": "Which blood cells carry oxygen around the body?",
+    "answer": "red blood cells",
+    "accept": [
+      "red blood cell",
+      "erythrocytes",
+      "erythrocyte"
+    ],
+    "strict": false,
+    "fact": "Mature human red blood cells have no nucleus, leaving more room for haemoglobin.",
+    "source": "https://en.wikipedia.org/wiki/Red_blood_cell"
+  },
+  {
+    "id": "biology-035",
+    "subject": "biology",
+    "level": "medium",
+    "question": "Which blood cells help the body fight infection?",
+    "answer": "white blood cells",
+    "accept": [
+      "white blood cell",
+      "leucocytes",
+      "leukocytes",
+      "leucocyte",
+      "leukocyte"
+    ],
+    "strict": false,
+    "fact": "White blood cells can squeeze through capillary walls to reach infected tissue.",
+    "source": "https://en.wikipedia.org/wiki/White_blood_cell"
+  },
+  {
+    "id": "biology-036",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What is the scientific name for the windpipe?",
+    "answer": "trachea",
+    "accept": [],
+    "strict": false,
+    "fact": "C-shaped rings of cartilage keep the trachea open while you breathe.",
+    "source": "https://en.wikipedia.org/wiki/Trachea"
+  },
+  {
+    "id": "biology-037",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What is the scientific name for the food pipe?",
+    "answer": "oesophagus",
+    "accept": [
+      "esophagus",
+      "gullet"
+    ],
+    "strict": false,
+    "fact": "Waves of muscle contraction push food down the oesophagus to the stomach.",
+    "source": "https://en.wikipedia.org/wiki/Esophagus"
+  },
+  {
+    "id": "biology-038",
+    "subject": "biology",
+    "level": "medium",
+    "question": "Which organ produces bile?",
+    "answer": "liver",
+    "accept": [],
+    "strict": false,
+    "fact": "The liver is the largest internal organ and also stores glycogen.",
+    "source": "https://en.wikipedia.org/wiki/Liver"
+  },
+  {
+    "id": "biology-039",
+    "subject": "biology",
+    "level": "medium",
+    "question": "Which small organ stores bile?",
+    "answer": "gall bladder",
+    "accept": [
+      "gallbladder"
+    ],
+    "strict": false,
+    "fact": "Bile from the gall bladder helps break fats into smaller droplets.",
+    "source": "https://en.wikipedia.org/wiki/Gallbladder"
+  },
+  {
+    "id": "biology-040",
+    "subject": "biology",
+    "level": "medium",
+    "question": "Which organ makes the hormone insulin?",
+    "answer": "pancreas",
+    "accept": [],
+    "strict": false,
+    "fact": "Insulin is made by beta cells in clusters called the islets of Langerhans.",
+    "source": "https://en.wikipedia.org/wiki/Pancreas"
+  },
+  {
+    "id": "biology-041",
+    "subject": "biology",
+    "level": "medium",
+    "question": "How many bones are in a typical adult human skeleton?",
+    "answer": "206",
+    "accept": [
+      "two hundred and six",
+      "two hundred six"
+    ],
+    "strict": true,
+    "fact": "A baby is born with more bones, and some of them fuse as the child grows.",
+    "source": "https://en.wikipedia.org/wiki/Human_skeleton"
+  },
+  {
+    "id": "biology-042",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What is the longest bone in the human body?",
+    "answer": "femur",
+    "accept": [
+      "thigh bone",
+      "thighbone"
+    ],
+    "strict": false,
+    "fact": "The femur runs from the hip to the knee and is also the strongest human bone.",
+    "source": "https://en.wikipedia.org/wiki/Femur"
+  },
+  {
+    "id": "biology-043",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What is the scientific name for the voice box?",
+    "answer": "larynx",
+    "accept": [],
+    "strict": false,
+    "fact": "Sound is made when air from the lungs vibrates the vocal cords in the larynx.",
+    "source": "https://en.wikipedia.org/wiki/Larynx"
+  },
+  {
+    "id": "biology-044",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What is the coloured ring around the pupil called?",
+    "answer": "iris",
+    "accept": [],
+    "strict": false,
+    "fact": "Muscles in the iris change the size of the pupil to control how much light enters.",
+    "source": "https://en.wikipedia.org/wiki/Iris_(anatomy)"
+  },
+  {
+    "id": "biology-045",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What gas do plants give out during photosynthesis?",
+    "answer": "oxygen",
+    "accept": [
+      "O2"
+    ],
+    "strict": true,
+    "fact": "The oxygen released in photosynthesis comes from water molecules split by light.",
+    "source": "https://en.wikipedia.org/wiki/Photosynthesis"
+  },
+  {
+    "id": "biology-046",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What is the loss of water vapour from plant leaves called?",
+    "answer": "transpiration",
+    "accept": [],
+    "strict": false,
+    "fact": "Most water leaves a plant through tiny pores called stomata.",
+    "source": "https://en.wikipedia.org/wiki/Transpiration"
+  },
+  {
+    "id": "biology-047",
+    "subject": "biology",
+    "level": "medium",
+    "question": "Which blood vessels carry blood away from the heart?",
+    "answer": "arteries",
+    "accept": [
+      "artery"
+    ],
+    "strict": false,
+    "fact": "Artery walls are thick and elastic to withstand high pressure from the heart.",
+    "source": "https://en.wikipedia.org/wiki/Artery"
+  },
+  {
+    "id": "biology-048",
+    "subject": "biology",
+    "level": "medium",
+    "question": "Which blood vessels carry blood back towards the heart?",
+    "answer": "veins",
+    "accept": [
+      "vein"
+    ],
+    "strict": false,
+    "fact": "Many veins have valves that stop blood flowing backwards.",
+    "source": "https://en.wikipedia.org/wiki/Vein"
+  },
+  {
+    "id": "biology-049",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What is the name of the tiniest blood vessels?",
+    "answer": "capillaries",
+    "accept": [
+      "capillary"
+    ],
+    "strict": false,
+    "fact": "Capillary walls are only one cell thick, so substances can pass in and out easily.",
+    "source": "https://en.wikipedia.org/wiki/Capillary"
+  },
+  {
+    "id": "biology-050",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What is the scientific name for the kneecap?",
+    "answer": "patella",
+    "accept": [],
+    "strict": false,
+    "fact": "The patella is a sesamoid bone, meaning it sits inside a tendon.",
+    "source": "https://en.wikipedia.org/wiki/Patella"
+  },
+  {
+    "id": "biology-051",
+    "subject": "biology",
+    "level": "medium",
+    "question": "Which organs filter the blood and make urine?",
+    "answer": "kidneys",
+    "accept": [
+      "kidney"
+    ],
+    "strict": false,
+    "fact": "Each kidney contains about a million tiny filters called nephrons.",
+    "source": "https://en.wikipedia.org/wiki/Kidney"
+  },
+  {
+    "id": "biology-052",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What pigment gives skin, hair and eyes their colour?",
+    "answer": "melanin",
+    "accept": [],
+    "strict": false,
+    "fact": "Melanin also helps protect the skin from ultraviolet light.",
+    "source": "https://en.wikipedia.org/wiki/Melanin"
+  },
+  {
+    "id": "biology-053",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What type of joint is found at the elbow?",
+    "answer": "hinge joint",
+    "accept": [
+      "hinge"
+    ],
+    "strict": false,
+    "fact": "A hinge joint allows movement in one plane, like a door on its hinges.",
+    "source": "https://en.wikipedia.org/wiki/Hinge_joint"
+  },
+  {
+    "id": "biology-054",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What name is given to animals that have a backbone?",
+    "answer": "vertebrates",
+    "accept": [
+      "vertebrate"
+    ],
+    "strict": false,
+    "fact": "Fish, amphibians, reptiles, birds and mammals are all vertebrates.",
+    "source": "https://en.wikipedia.org/wiki/Vertebrate"
+  },
+  {
+    "id": "biology-055",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What name is given to animals that have no backbone?",
+    "answer": "invertebrates",
+    "accept": [
+      "invertebrate"
+    ],
+    "strict": false,
+    "fact": "Most animal species on Earth, including insects and molluscs, are invertebrates.",
+    "source": "https://en.wikipedia.org/wiki/Invertebrate"
+  },
+  {
+    "id": "biology-056",
+    "subject": "biology",
+    "level": "medium",
+    "question": "Which blood fragments help the blood to clot?",
+    "answer": "platelets",
+    "accept": [
+      "platelet",
+      "thrombocytes",
+      "thrombocyte"
+    ],
+    "strict": false,
+    "fact": "Platelets are not whole cells but fragments broken off larger bone-marrow cells.",
+    "source": "https://en.wikipedia.org/wiki/Platelet"
+  },
+  {
+    "id": "biology-057",
+    "subject": "biology",
+    "level": "medium",
+    "question": "Which sheet of muscle below the lungs helps us breathe?",
+    "answer": "diaphragm",
+    "accept": [],
+    "strict": false,
+    "fact": "When the diaphragm contracts it flattens, drawing air into the lungs.",
+    "source": "https://en.wikipedia.org/wiki/Thoracic_diaphragm"
+  },
+  {
+    "id": "biology-058",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What is the scientific name of modern humans?",
+    "answer": "Homo sapiens",
+    "accept": [],
+    "strict": false,
+    "fact": "Homo sapiens means wise man in Latin.",
+    "source": "https://en.wikipedia.org/wiki/Human"
+  },
+  {
+    "id": "biology-059",
+    "subject": "biology",
+    "level": "medium",
+    "question": "Which part of a stamen produces pollen?",
+    "answer": "anther",
+    "accept": [
+      "anthers"
+    ],
+    "strict": false,
+    "fact": "The anther sits on a stalk called the filament, and together they form the stamen.",
+    "source": "https://en.wikipedia.org/wiki/Stamen"
+  },
+  {
+    "id": "biology-060",
+    "subject": "biology",
+    "level": "medium",
+    "question": "What is the transfer of pollen from anther to stigma called?",
+    "answer": "pollination",
+    "accept": [],
+    "strict": false,
+    "fact": "Insects, wind and water can all carry pollen from one flower to another.",
+    "source": "https://en.wikipedia.org/wiki/Pollination"
+  },
+  {
+    "id": "biology-061",
+    "subject": "biology",
+    "level": "hard",
+    "question": "Which enzyme in saliva begins the digestion of starch?",
+    "answer": "amylase",
+    "accept": [
+      "salivary amylase",
+      "ptyalin"
+    ],
+    "strict": false,
+    "fact": "Amylase breaks starch into smaller sugars such as maltose.",
+    "source": "https://en.wikipedia.org/wiki/Amylase"
+  },
+  {
+    "id": "biology-062",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What is the working unit of the kidney called?",
+    "answer": "nephron",
+    "accept": [
+      "nephrons"
+    ],
+    "strict": false,
+    "fact": "Each nephron filters blood and then reabsorbs useful water, salts and glucose.",
+    "source": "https://en.wikipedia.org/wiki/Nephron"
+  },
+  {
+    "id": "biology-063",
+    "subject": "biology",
+    "level": "hard",
+    "question": "Which protein in red blood cells binds to oxygen?",
+    "answer": "haemoglobin",
+    "accept": [
+      "hemoglobin"
+    ],
+    "strict": false,
+    "fact": "Each haemoglobin molecule contains four iron-rich haem groups that can hold oxygen.",
+    "source": "https://en.wikipedia.org/wiki/Hemoglobin"
+  },
+  {
+    "id": "biology-064",
+    "subject": "biology",
+    "level": "hard",
+    "question": "Which part of the brain controls balance and coordination?",
+    "answer": "cerebellum",
+    "accept": [],
+    "strict": false,
+    "fact": "The cerebellum sits at the back of the brain and fine-tunes movement.",
+    "source": "https://en.wikipedia.org/wiki/Cerebellum"
+  },
+  {
+    "id": "biology-065",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What is the tiny gap between two nerve cells called?",
+    "answer": "synapse",
+    "accept": [
+      "synaptic cleft"
+    ],
+    "strict": false,
+    "fact": "Chemical messengers called neurotransmitters carry the signal across a synapse.",
+    "source": "https://en.wikipedia.org/wiki/Synapse"
+  },
+  {
+    "id": "biology-066",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What fatty layer insulates many nerve fibres?",
+    "answer": "myelin",
+    "accept": [
+      "myelin sheath"
+    ],
+    "strict": false,
+    "fact": "Myelin lets nerve impulses jump along the fibre much faster.",
+    "source": "https://en.wikipedia.org/wiki/Myelin"
+  },
+  {
+    "id": "biology-067",
+    "subject": "biology",
+    "level": "hard",
+    "question": "Which hormone lowers the level of glucose in the blood?",
+    "answer": "insulin",
+    "accept": [],
+    "strict": false,
+    "fact": "Insulin helps cells take in glucose and helps the liver store it as glycogen.",
+    "source": "https://en.wikipedia.org/wiki/Insulin"
+  },
+  {
+    "id": "biology-068",
+    "subject": "biology",
+    "level": "hard",
+    "question": "Which hormone raises the level of glucose in the blood?",
+    "answer": "glucagon",
+    "accept": [],
+    "strict": false,
+    "fact": "Glucagon tells the liver to break down stored glycogen and release glucose.",
+    "source": "https://en.wikipedia.org/wiki/Glucagon"
+  },
+  {
+    "id": "biology-069",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What is the first section of the small intestine called?",
+    "answer": "duodenum",
+    "accept": [],
+    "strict": false,
+    "fact": "Bile and pancreatic juice both empty into the duodenum.",
+    "source": "https://en.wikipedia.org/wiki/Duodenum"
+  },
+  {
+    "id": "biology-070",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What is the largest part of the human brain?",
+    "answer": "cerebrum",
+    "accept": [],
+    "strict": false,
+    "fact": "The cerebrum is divided into two hemispheres and handles thought, memory and the senses.",
+    "source": "https://en.wikipedia.org/wiki/Cerebrum"
+  },
+  {
+    "id": "biology-071",
+    "subject": "biology",
+    "level": "hard",
+    "question": "Which heart chamber pumps blood to the lungs?",
+    "answer": "right ventricle",
+    "accept": [],
+    "strict": false,
+    "fact": "The right ventricle sends blood through the pulmonary artery to pick up oxygen.",
+    "source": "https://en.wikipedia.org/wiki/Ventricle_(heart)"
+  },
+  {
+    "id": "biology-072",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What is the heart's natural pacemaker called?",
+    "answer": "sinoatrial node",
+    "accept": [
+      "SA node",
+      "SAN",
+      "sinus node"
+    ],
+    "strict": false,
+    "fact": "The sinoatrial node sits in the right atrium and starts each heartbeat.",
+    "source": "https://en.wikipedia.org/wiki/Sinoatrial_node"
+  },
+  {
+    "id": "biology-073",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What type of cell division produces sex cells?",
+    "answer": "meiosis",
+    "accept": [],
+    "strict": true,
+    "fact": "Meiosis halves the chromosome number so that fertilisation restores the full set.",
+    "source": "https://en.wikipedia.org/wiki/Meiosis"
+  },
+  {
+    "id": "biology-074",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What type of cell division is used for growth and repair?",
+    "answer": "mitosis",
+    "accept": [],
+    "strict": true,
+    "fact": "Mitosis produces two daughter cells with the same chromosome number as the parent.",
+    "source": "https://en.wikipedia.org/wiki/Mitosis"
+  },
+  {
+    "id": "biology-075",
+    "subject": "biology",
+    "level": "hard",
+    "question": "Which molecule stores genetic information in cells?",
+    "answer": "DNA",
+    "accept": [
+      "deoxyribonucleic acid"
+    ],
+    "strict": true,
+    "fact": "DNA is a double helix made of two strands twisted around each other.",
+    "source": "https://en.wikipedia.org/wiki/DNA"
+  },
+  {
+    "id": "biology-076",
+    "subject": "biology",
+    "level": "hard",
+    "question": "Which DNA base pairs with adenine?",
+    "answer": "thymine",
+    "accept": [
+      "T"
+    ],
+    "strict": true,
+    "fact": "In RNA, adenine pairs with uracil instead of thymine.",
+    "source": "https://en.wikipedia.org/wiki/Base_pair"
+  },
+  {
+    "id": "biology-077",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What is a change in a gene or chromosome called?",
+    "answer": "mutation",
+    "accept": [
+      "mutations"
+    ],
+    "strict": false,
+    "fact": "Most mutations have little effect, but some can change how a protein works.",
+    "source": "https://en.wikipedia.org/wiki/Mutation"
+  },
+  {
+    "id": "biology-078",
+    "subject": "biology",
+    "level": "hard",
+    "question": "Which organelle is known as the suicide bag of the cell?",
+    "answer": "lysosome",
+    "accept": [
+      "lysosomes"
+    ],
+    "strict": false,
+    "fact": "Lysosomes contain digestive enzymes that break down worn-out cell parts.",
+    "source": "https://en.wikipedia.org/wiki/Lysosome"
+  },
+  {
+    "id": "biology-079",
+    "subject": "biology",
+    "level": "hard",
+    "question": "Which kingdom do mushrooms belong to?",
+    "answer": "fungi",
+    "accept": [
+      "fungus",
+      "kingdom fungi"
+    ],
+    "strict": false,
+    "fact": "Fungi absorb food from their surroundings and do not photosynthesise.",
+    "source": "https://en.wikipedia.org/wiki/Fungus"
+  },
+  {
+    "id": "biology-080",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What is the scientific study of fungi called?",
+    "answer": "mycology",
+    "accept": [],
+    "strict": false,
+    "fact": "Mycologists study yeasts, moulds and mushrooms, among other fungi.",
+    "source": "https://en.wikipedia.org/wiki/Mycology"
+  },
+  {
+    "id": "biology-081",
+    "subject": "biology",
+    "level": "hard",
+    "question": "A long-term lack of which vitamin causes scurvy?",
+    "answer": "vitamin C",
+    "accept": [
+      "C",
+      "ascorbic acid"
+    ],
+    "strict": true,
+    "fact": "Vitamin C is needed to make collagen, a protein that holds tissues together.",
+    "source": "https://en.wikipedia.org/wiki/Scurvy"
+  },
+  {
+    "id": "biology-082",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What protein makes up hair and nails?",
+    "answer": "keratin",
+    "accept": [],
+    "strict": false,
+    "fact": "Keratin is also the main protein in the outer layer of human skin.",
+    "source": "https://en.wikipedia.org/wiki/Keratin"
+  },
+  {
+    "id": "biology-083",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What is the largest artery in the human body?",
+    "answer": "aorta",
+    "accept": [],
+    "strict": false,
+    "fact": "The aorta carries oxygen-rich blood from the left ventricle to the rest of the body.",
+    "source": "https://en.wikipedia.org/wiki/Aorta"
+  },
+  {
+    "id": "biology-084",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What is the double membrane that surrounds the heart?",
+    "answer": "pericardium",
+    "accept": [
+      "pericardial sac"
+    ],
+    "strict": false,
+    "fact": "Fluid between the pericardium layers lets the heart beat with little friction.",
+    "source": "https://en.wikipedia.org/wiki/Pericardium"
+  },
+  {
+    "id": "biology-085",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What is the hole in the centre of the iris called?",
+    "answer": "pupil",
+    "accept": [],
+    "strict": false,
+    "fact": "The pupil looks black because most light that enters the eye is absorbed inside.",
+    "source": "https://en.wikipedia.org/wiki/Pupil"
+  },
+  {
+    "id": "biology-086",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What molecule is often called the energy currency of the cell?",
+    "answer": "ATP",
+    "accept": [
+      "adenosine triphosphate"
+    ],
+    "strict": true,
+    "fact": "Cells release energy by breaking ATP down into ADP and phosphate.",
+    "source": "https://en.wikipedia.org/wiki/Adenosine_triphosphate"
+  },
+  {
+    "id": "biology-087",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What is the first stage of cellular respiration called?",
+    "answer": "glycolysis",
+    "accept": [],
+    "strict": false,
+    "fact": "Glycolysis splits glucose and takes place in the cytoplasm.",
+    "source": "https://en.wikipedia.org/wiki/Glycolysis"
+  },
+  {
+    "id": "biology-088",
+    "subject": "biology",
+    "level": "hard",
+    "question": "Which plant tissue carries water up from the roots?",
+    "answer": "xylem",
+    "accept": [],
+    "strict": false,
+    "fact": "Xylem vessels are dead hollow tubes strengthened with lignin.",
+    "source": "https://en.wikipedia.org/wiki/Xylem"
+  },
+  {
+    "id": "biology-089",
+    "subject": "biology",
+    "level": "hard",
+    "question": "Which plant tissue carries sugars around a plant?",
+    "answer": "phloem",
+    "accept": [],
+    "strict": false,
+    "fact": "Phloem moves sugars from leaves to growing parts and storage organs.",
+    "source": "https://en.wikipedia.org/wiki/Phloem"
+  },
+  {
+    "id": "biology-090",
+    "subject": "biology",
+    "level": "hard",
+    "question": "What is a fertilised egg cell called?",
+    "answer": "zygote",
+    "accept": [],
+    "strict": false,
+    "fact": "A zygote forms when a sperm cell fuses with an egg cell.",
+    "source": "https://en.wikipedia.org/wiki/Zygote"
+  }
+]

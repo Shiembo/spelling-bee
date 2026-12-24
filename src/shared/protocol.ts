@@ -48,6 +48,7 @@ export interface RoomSettings {
   teamCount: 2 | 3 | 4;
   game?: GameId;
   topic?: MathsTopic;
+  subject?: string;
 }
 
 export const REACTIONS = ["👏", "🎉", "😮", "💛"] as const;
@@ -63,6 +64,7 @@ export interface LobbySnapshot {
   serverNow: number;
   teams: TeamStanding[];
   tvWatching?: boolean;
+  knowledgeSubjects?: { id: string; label: string }[];
   /** When the current phase ends. Optional so older clients can ignore it. */
   phaseEndsAt?: number | null;
   roundIndex?: number;
@@ -97,14 +99,14 @@ export interface Award {
 }
 
 export type ClientMessage =
-  | { type: "create"; nickname: string; difficulty: Difficulty; category: CategoryId; rounds: number; game?: GameId; topic?: MathsTopic; history?: unknown }
+  | { type: "create"; nickname: string; difficulty: Difficulty; category: CategoryId; rounds: number; game?: GameId; topic?: MathsTopic; subject?: string; history?: unknown }
   | { type: "join"; code: string; nickname: string; seatToken?: string; history?: unknown }
   | { type: "ready"; ready: boolean }
   | { type: "start" }
   | { type: "submit"; text: string }
   | { type: "react"; text: string }
   | { type: "playAgain" }
-  | { type: "updateSettings"; difficulty: Difficulty; category: CategoryId; rounds: number; game?: GameId; topic?: MathsTopic }
+  | { type: "updateSettings"; difficulty: Difficulty; category: CategoryId; rounds: number; game?: GameId; topic?: MathsTopic; subject?: string }
   | { type: "setSpeaker"; mode: "everyone" | "one"; playerId?: string }
   | { type: "skipFinale" }
   | { type: "setTeamMode"; enabled: boolean; count: number }
@@ -135,6 +137,7 @@ export type ServerMessage =
       speakerName: string | null;
       prompt?: string;
       game?: GameId;
+      hintAvailable?: boolean;
     }
   | { type: "submitted"; playerId: string; nickname: string }
   | {
@@ -153,6 +156,9 @@ export type ServerMessage =
       game?: GameId;
       wordId?: string;
       mathId?: string;
+      knowledgeAnswer?: string;
+      fact?: string;
+      knowledgeId?: string;
     }
   | { type: "leaderboard"; rows: LeaderboardRow[]; teams: TeamStanding[]; serverNow: number; nextAt: number; upcomingFinal: boolean }
   | {
@@ -165,6 +171,7 @@ export type ServerMessage =
       finaleStartsAt: number;
       finaleEndsAt: number;
       questions?: { prompt: string; answer: number; working: string }[];
+      knowledge?: { question: string; answer: string; fact: string }[];
       game?: GameId;
     }
   | { type: "hint"; firstLetter: string; length: number; round: number }

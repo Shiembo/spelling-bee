@@ -5,6 +5,8 @@ import { topicLabel } from "../shared/maths.js";
 import { teamStandings } from "../shared/teams.js";
 import type { LobbySnapshot, RevealAttempt, ServerMessage } from "../shared/protocol.js";
 import { CATEGORIES } from "../shared/constants.js";
+import { isKnowledgeRoom, buildKnowledgeAwards, knowledgeRevealPayload } from "../shared/knowledge-engine.js";
+import { subjectLabel, type KnowledgeQuestion } from "../shared/knowledge.js";
 
 export interface SocketMeta {
   playerId: string | null;
@@ -81,6 +83,29 @@ export function tvRoundMessage(
   now: number,
   clips: TvClipFiles | undefined,
 ): ServerMessage | null {
+  if (isKnowledgeRoom(room)) {
+    if (!room.currentKnowledge || room.playAt == null || room.answerOpensAt == null || room.answerClosesAt == null) return null;
+    const active = room.players.filter((player) => !player.waiting);
+    return {
+      type: "round",
+      round: room.roundIndex,
+      total: room.settings.rounds,
+      final: room.roundIndex >= room.settings.rounds,
+      categoryLabel: subjectLabel(room.settings.subject ?? "mix"),
+      clips: silentClips(),
+      playAt: room.playAt,
+      answerOpensAt: room.answerOpensAt,
+      answerClosesAt: room.answerClosesAt,
+      serverNow: now,
+      waiting: false,
+      speak: false,
+      speakerName: null,
+      prompt: room.currentKnowledge.question,
+      game: "knowledge",
+      answered: active.filter((player) => player.submitted).length,
+      answering: active.length,
+    } as ServerMessage;
+  }
   if (isMathsRoom(room)) {
     if (!room.currentMaths || room.playAt == null || room.answerOpensAt == null || room.answerClosesAt == null) return null;
     const active = room.players.filter((player) => !player.waiting);
@@ -142,6 +167,7 @@ export function sendTvCatchup(
   send: (socket: WebSocket, message: ServerMessage) => void,
   clips: TvClipFiles | undefined,
   watching: boolean,
+  knowledgeBank: KnowledgeQuestion[] = [],
 ): void {
   send(socket, { type: "watching", code: room.code });
   send(socket, { type: "state", snapshot: snapshotForTv(room, now, watching) });
@@ -149,7 +175,26 @@ export function sendTvCatchup(
     const round = tvRoundMessage(room, now, clips);
     if (round) send(socket, round);
   } else if (room.phase === "reveal") {
-    if (isMathsRoom(room)) {
+    if (isKnowledgeRoom(room)) {
+      const payload = knowledgeRevealPayload(room, knowledgeBank);
+      if (payload) {
+        send(socket, {
+          type: "reveal",
+          word: "",
+          sentence: "",
+          accepted: [],
+          attempts: payload.attempts,
+          you: null,
+          serverNow: now,
+          nextAt: room.phaseEndsAt ?? now,
+          prompt: payload.question,
+          knowledgeAnswer: payload.answer,
+          fact: payload.fact,
+          fastest: payload.fastest,
+          game: "knowledge",
+        });
+      }
+    } else if (isMathsRoom(room)) {
       const maths = mathsRevealPayload(room);
       if (maths) {
         send(socket, {
@@ -198,13 +243,14 @@ export function sendTvCatchup(
       type: "podium",
       rows: leaderboardRows(room),
       teams: teamStandings(room),
-      awards: isMathsRoom(room) ? buildMathAwards(room) : buildAwards(room),
+      awards: isKnowledgeRoom(room) ? buildKnowledgeAwards(room) : isMathsRoom(room) ? buildMathAwards(room) : buildAwards(room),
       words: room.history.map((item) => ({ word: item.word, sentence: item.sentence, accepted: item.accept })),
       serverNow: now,
       finaleStartsAt: room.finaleStartsAt ?? now,
       finaleEndsAt: room.finaleEndsAt ?? now,
       questions: isMathsRoom(room) ? room.mathHistory : undefined,
-      game: isMathsRoom(room) ? "maths" : "spelling",
+      knowledge: isKnowledgeRoom(room) ? room.knowledgeHistory : undefined,
+      game: isKnowledgeRoom(room) ? "knowledge" : isMathsRoom(room) ? "maths" : "spelling",
     });
   }
 }

@@ -615,6 +615,7 @@ h2 { font-size: clamp(1.8rem, 3vw, 3rem); }
 
 .bee, .avatar { display: block; }
 .bee-mascot { animation: flybob 2.8s ease-in-out infinite; }
+.tv-knowledge-answer { font-size: clamp(2.2rem, 5vw, 4rem); margin: 10px 0; }
 
 @keyframes fly { 50% { transform: translate3d(10px, -16px, 0); opacity: 0.35; } }
 @keyframes snow { to { transform: translate3d(12px, 110vh, 0); } }

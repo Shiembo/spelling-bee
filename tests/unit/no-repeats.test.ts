@@ -74,12 +74,13 @@ describe("no repeats", () => {
     expect(cleanHistory("nope", known)).toBeNull();
     expect(cleanHistory({ words: "cat", maths: [] }, known)).toBeNull();
     expect(cleanHistory({ words: [1], maths: [] }, known)).toBeNull();
-    expect(cleanHistory({ words: ["bad id!"], maths: [] }, known)).toEqual({ words: [], maths: [] });
+    expect(cleanHistory({ words: ["bad id!"], maths: [] }, known)).toEqual({ words: [], maths: [], knowledge: [] });
     expect(cleanHistory({ words: [bank[0]!.id], maths: ["7 × ? = 56"] }, known)).toEqual({
       words: [bank[0]!.id],
       maths: ["7 × ? = 56"],
+      knowledge: [],
     });
-    expect(cleanHistory(undefined, known)).toEqual({ words: [], maths: [] });
+    expect(cleanHistory(undefined, known)).toEqual({ words: [], maths: [], knowledge: [] });
   });
 
   it("keeps maths questions from repeating across play again until the pool is reused oldest first", () => {

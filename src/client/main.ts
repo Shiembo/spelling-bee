@@ -979,14 +979,16 @@ type HearPress = { type: "test" } | { type: "tap" } | { type: "clip"; kind: "wor
 let pendingHear: HearPress | null = null;
 let pendingPointerId: number | null = null;
 let hearPlayedThisPress = false;
+let playedHear: HearPress | null = null;
 
 function playHearClip(url: string): void {
-  playToken++;
+  const token = ++playToken;
   const pendingPlay = playClip(url);
   state.playing = true;
   state.hearFailed = false;
   render();
   void pendingPlay.then((ok) => {
+    if (token !== playToken) return;
     state.playing = false;
     if (!ok && !playWasBlocked() && !audioNeedsTap()) state.hearFailed = true;
     render();
@@ -1003,6 +1005,7 @@ function hearControl(target: Element): HearPress | null {
 }
 
 function playHearPress(press: HearPress): void {
+  playedHear = press;
   if (press.type === "test") {
     playHearClip(TEST_SOUND_URL);
     return;
@@ -1061,9 +1064,12 @@ document.addEventListener("pointercancel", (event) => {
 document.addEventListener("click", (event) => {
   const target = event.target;
   if (hearPlayedThisPress) {
+    const blockedPress = playWasBlocked() ? playedHear : null;
     hearPlayedThisPress = false;
     pendingHear = null;
     pendingPointerId = null;
+    playedHear = null;
+    if (blockedPress) playHearPress(blockedPress);
     return;
   }
   if (pendingHear) {

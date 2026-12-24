@@ -302,9 +302,7 @@
     "level": "easy",
     "question": "What reddish-brown coating forms when iron reacts with oxygen and water?",
     "answer": "rust",
-    "accept": [
-      "iron oxide"
-    ],
+    "accept": [],
     "strict": false,
     "fact": "Rust is mainly hydrated iron(III) oxide.",
     "source": "https://en.wikipedia.org/wiki/Rust"
@@ -534,7 +532,11 @@
     "question": "What is the reaction between an acid and a base called?",
     "answer": "neutralisation",
     "accept": [
-      "neutralization"
+      "neutralization",
+      "neutralisation reaction",
+      "neutralization reaction",
+      "acid-base reaction",
+      "acid base reaction"
     ],
     "strict": false,
     "fact": "Neutralisation of an acid and an alkali produces a salt and water.",
@@ -984,8 +986,7 @@
     "answer": "lattice",
     "accept": [
       "crystal lattice",
-      "crystalline lattice",
-      "crystal"
+      "crystalline lattice"
     ],
     "strict": false,
     "fact": "Sodium chloride forms a giant ionic lattice of alternating ions.",
@@ -1103,8 +1104,7 @@
     "accept": [
       "buckyball",
       "buckyballs",
-      "C60",
-      "fullerene"
+      "C60"
     ],
     "strict": false,
     "fact": "Buckminsterfullerene contains 60 carbon atoms arranged in pentagons and hexagons.",

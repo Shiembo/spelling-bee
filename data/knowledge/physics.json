@@ -370,10 +370,13 @@
     "id": "physics-029",
     "subject": "physics",
     "level": "easy",
-    "question": "Can sound travel through a vacuum?",
-    "answer": "no",
-    "accept": [],
-    "strict": true,
+    "question": "What can sound not travel through?",
+    "answer": "vacuum",
+    "accept": [
+      "a vacuum",
+      "empty space"
+    ],
+    "strict": false,
     "fact": "Sound needs a material medium, so it cannot travel through empty space.",
     "source": "https://en.wikipedia.org/wiki/Sound"
   },
@@ -467,7 +470,7 @@
     "id": "physics-037",
     "subject": "physics",
     "level": "medium",
-    "question": "Is a light wave longitudinal or transverse?",
+    "question": "What type of wave is light?",
     "answer": "transverse",
     "accept": [
       "transverse wave"

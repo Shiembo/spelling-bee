@@ -132,7 +132,7 @@
     "id": "geography-012",
     "subject": "geography",
     "level": "easy",
-    "question": "How many continents are there in the usual seven-continent model?",
+    "question": "How many continents do most English-speaking countries recognise?",
     "answer": "seven",
     "accept": [
       "7"
@@ -453,7 +453,6 @@
     "question": "What is the highest mountain in Kenya?",
     "answer": "Mount Kenya",
     "accept": [
-      "Kenya",
       "Mt Kenya"
     ],
     "strict": false,
@@ -529,9 +528,7 @@
     "level": "medium",
     "question": "What is the capital city of India?",
     "answer": "New Delhi",
-    "accept": [
-      "Delhi"
-    ],
+    "accept": [],
     "strict": false,
     "fact": "New Delhi was designed as a planned capital in the early twentieth century.",
     "source": "https://en.wikipedia.org/wiki/New_Delhi"
@@ -638,11 +635,12 @@
     "id": "geography-053",
     "subject": "geography",
     "level": "medium",
-    "question": "What traditional shield appears in the centre of Kenya's flag?",
-    "answer": "Maasai shield",
+    "question": "Which community's traditional shield is shown on Kenya's flag?",
+    "answer": "Maasai",
     "accept": [
-      "Masai shield",
-      "shield"
+      "Masai",
+      "Maasai shield",
+      "Masai shield"
     ],
     "strict": false,
     "fact": "Kenya's flag has black, red and green stripes with a Maasai shield and crossed spears.",
@@ -1003,7 +1001,7 @@
     "id": "geography-082",
     "subject": "geography",
     "level": "hard",
-    "question": "What is the capital city of Sri Lanka's legislature?",
+    "question": "Which city is the legislative capital of Sri Lanka?",
     "answer": "Sri Jayawardenepura Kotte",
     "accept": [
       "Kotte",
@@ -1088,12 +1086,12 @@
     "id": "geography-089",
     "subject": "geography",
     "level": "hard",
-    "question": "What green star appears on the flag of Morocco?",
-    "answer": "pentagram",
+    "question": "What green emblem sits in the centre of Morocco's flag?",
+    "answer": "five-pointed star",
     "accept": [
-      "five-pointed star",
+      "pentagram",
       "Seal of Solomon",
-      "green star"
+      "star"
     ],
     "strict": false,
     "fact": "Morocco's flag is a red field with a green five-pointed star.",

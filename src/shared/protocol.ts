@@ -30,7 +30,11 @@ export interface RoomSettings {
   difficulty: Difficulty;
   category: CategoryId;
   rounds: number;
+  speakerMode: "everyone" | "one";
+  speakerId: string | null;
 }
+
+export const REACTIONS = ["👏", "🎉", "😮", "💛"] as const;
 
 export interface LobbySnapshot {
   code: string;
@@ -78,6 +82,8 @@ export type ClientMessage =
   | { type: "react"; text: string }
   | { type: "playAgain" }
   | { type: "updateSettings"; difficulty: Difficulty; category: CategoryId; rounds: number }
+  | { type: "setSpeaker"; mode: "everyone" | "one"; playerId?: string }
+  | { type: "skipFinale" }
   | { type: "ping"; t: number }
   | { type: "leave" };
 
@@ -97,6 +103,8 @@ export type ServerMessage =
       answerClosesAt: number;
       serverNow: number;
       waiting: boolean;
+      speak: boolean;
+      speakerName: string | null;
     }
   | { type: "submitted"; playerId: string; nickname: string }
   | {
@@ -109,13 +117,15 @@ export type ServerMessage =
       serverNow: number;
       nextAt: number;
     }
-  | { type: "leaderboard"; rows: LeaderboardRow[]; serverNow: number; nextAt: number }
+  | { type: "leaderboard"; rows: LeaderboardRow[]; serverNow: number; nextAt: number; upcomingFinal: boolean }
   | {
       type: "podium";
       rows: LeaderboardRow[];
       awards: Award[];
       words: { word: string; sentence: string; accepted: string[] }[];
       serverNow: number;
+      finaleStartsAt: number;
+      finaleEndsAt: number;
     }
   | { type: "reaction"; playerId: string; nickname: string; text: string }
   | { type: "pong"; t: number; serverNow: number }

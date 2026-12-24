@@ -59,7 +59,7 @@ test("four players finish a game, including join by link and by code", async ({ 
     await expect(host.getByRole("heading", { name: "Scores" })).toBeVisible({ timeout: 15_000 });
   }
 
-  await expect(host.getByRole("heading", { name: /wins/i })).toBeVisible({ timeout: 20_000 });
+  await expect(host.getByRole("heading", { name: /win/i })).toBeVisible({ timeout: 20_000 });
   await expect(host.getByRole("button", { name: "Play again" })).toBeVisible();
   await host.getByRole("button", { name: "Play again" }).click();
   await expect(host.getByTestId("room-code")).toHaveText(code);
@@ -164,6 +164,64 @@ test("an American spelling is marked correct and both spellings are shown", asyn
   await expect(marks).toHaveCount(5);
   for (let i = 0; i < 5; i++) await expect(marks.nth(i)).toHaveClass(/ok/);
   await expect(page.locator(".attempt .bad, .attempt .extra, .attempt .missing")).toHaveCount(0);
+});
+
+test("one device reads the word and the others are told to listen", async ({ browser }) => {
+  const hostContext = await browser.newContext();
+  const guestContext = await browser.newContext();
+  const host = await hostContext.newPage();
+  const guest = await guestContext.newPage();
+  const code = await createGame(host, "Reader", 3);
+  await joinGame(guest, code, "Listener");
+  await host.getByText("Room options").click();
+  await host.getByRole("button", { name: "One device" }).click();
+  await expect(host.getByText("One device reads the word: Reader.")).toBeVisible();
+  await ready(host);
+  await ready(guest);
+  await expect(host.getByRole("button", { name: "Replay word" })).toBeVisible({ timeout: 15_000 });
+  await expect(guest.getByTestId("listen-state")).toHaveText("Listen to Reader.");
+  await expect(guest.getByRole("button", { name: "Replay word" })).toHaveCount(0);
+  await expect(guest.locator("#answer")).toBeVisible();
+  await hostContext.close();
+  await guestContext.close();
+});
+
+test("the last word is announced as double points and emoji reactions stay off the answer box", async ({ browser }) => {
+  const hostContext = await browser.newContext();
+  const guestContext = await browser.newContext();
+  const host = await hostContext.newPage();
+  const guest = await guestContext.newPage();
+  const code = await createGame(host, "Hosta", 3);
+  await joinGame(guest, code, "Guesta");
+  await guest.getByRole("button", { name: "React 👏" }).click();
+  await expect(host.getByText("Guesta: 👏")).toBeVisible();
+  await ready(host);
+  await ready(guest);
+  await expect(host.locator("#answer")).toBeVisible({ timeout: 15_000 });
+  await expect(host.getByRole("button", { name: "React 👏" })).toHaveCount(0);
+  await playRoundGuessing([host, guest]);
+  await host.getByRole("button", { name: "React 🎉" }).click();
+  await expect(guest.getByText("Hosta: 🎉")).toBeVisible();
+  await expect(host.getByRole("heading", { name: "Scores" })).toBeVisible({ timeout: 15_000 });
+  await playRoundGuessing([host, guest]);
+  await expect(host.getByTestId("double-soon")).toBeVisible({ timeout: 15_000 });
+  await expect(host.getByTestId("double-points")).toBeVisible({ timeout: 15_000 });
+  await hostContext.close();
+  await guestContext.close();
+});
+
+test("the host can skip the winner finale", async ({ page }) => {
+  await createGame(page, "Solo", 3);
+  await ready(page);
+  for (let round = 0; round < 3; round++) {
+    await spellCurrentWord(page);
+    await expect(page.getByTestId("reveal-word")).toBeVisible({ timeout: 15_000 });
+    if (round < 2) await expect(page.getByRole("heading", { name: "Scores" })).toBeVisible({ timeout: 15_000 });
+  }
+  await expect(page.getByTestId("finale")).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.getByRole("heading", { name: /win/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Play again" })).toBeVisible();
 });
 
 test("invalid code and duplicate nickname show a clear message", async ({ browser }) => {

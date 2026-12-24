@@ -129,7 +129,9 @@ h1, h2, .display {
   margin: 0;
 }
 
-h1 { font-size: clamp(2.4rem, 8vw, 4.6rem); margin-top: 28px; max-width: 11ch; }
+h1 { font-size: clamp(2.4rem, 8vw, 4.6rem); margin-top: 28px; max-width: 11ch; overflow-wrap: anywhere; }
+
+.results-title, .winner-name { max-width: none; }
 h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); }
 
 .lede {
@@ -266,15 +268,33 @@ input[type="text"], select {
   border-bottom: 1px solid var(--line);
 }
 
+.players li span:first-child,
+.board li span,
+.place .who,
+.submitted {
+  overflow-wrap: anywhere;
+}
+
 .players .meta { color: var(--ink-soft); }
+
+.recap li {
+  flex-wrap: wrap;
+}
+
+.recap .meta {
+  max-width: 100%;
+}
 
 .round-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   margin-top: 22px;
   color: var(--ink-soft);
 }
+
+.round-head span { overflow-wrap: anywhere; }
 
 .listen-stage {
   margin-top: 28px;
@@ -405,6 +425,57 @@ input[type="text"], select {
   border-bottom: 1px solid var(--line);
 }
 
+.options {
+  margin-top: 18px;
+  max-width: 420px;
+}
+
+.options summary {
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+
+.listen-state {
+  margin-top: 18px;
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+}
+
+body.finale-on {
+  background: #241f1a;
+  color: #f6f1e7;
+}
+
+body.finale-on .quiet,
+body.finale-on .note,
+body.finale-on .lede {
+  color: #d9d0c2;
+}
+
+body.finale-on .top {
+  border-color: #f6f1e7;
+}
+
+.finale {
+  margin-top: 36px;
+  min-height: 52vh;
+}
+
+.finale h1,
+.winner-name {
+  max-width: none;
+}
+
+.winner-name {
+  font-size: clamp(3rem, 12vw, 6.5rem);
+}
+
+.confetti {
+  height: 8px;
+  margin-top: 18px;
+  background: repeating-linear-gradient(90deg, var(--brick) 0 18px, transparent 18px 28px, var(--leaf) 28px 40px, transparent 40px 52px);
+}
+
 .reactions {
   display: flex;
   flex-wrap: wrap;
@@ -421,11 +492,12 @@ input[type="text"], select {
 
 .floaters {
   position: fixed;
-  right: 16px;
-  bottom: 88px;
+  left: 16px;
+  top: 64px;
   display: grid;
   gap: 6px;
   pointer-events: none;
+  z-index: 2;
 }
 
 .floaters div {
@@ -451,6 +523,8 @@ input[type="text"], select {
   .place.first { order: -1; }
   h1 { max-width: none; }
   .shell { width: min(1080px, calc(100% - 24px)); }
+  .board li { grid-template-columns: 1.6rem minmax(0, 1fr) auto; }
+  .board li span:last-child { grid-column: 2 / -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

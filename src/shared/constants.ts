@@ -1,4 +1,4 @@
-export const MAX_PLAYERS = 20;
+export const MAX_PLAYERS = 32;
 export const MIN_ROUNDS = 3;
 export const MAX_ROUNDS = 12;
 export const DEFAULT_ROUNDS = 8;

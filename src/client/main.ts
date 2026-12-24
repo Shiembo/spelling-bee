@@ -2,7 +2,7 @@ import "./styles.css";
 import QRCode from "qrcode";
 import { CATEGORIES, DEFAULT_ROUNDS, DIFFICULTIES, type CategoryId, type Difficulty } from "../shared/constants";
 import { markAttempt, spellingLine } from "../shared/matching";
-import type { Award, LeaderboardRow, LobbySnapshot, RevealAttempt, ServerMessage } from "../shared/protocol";
+import { REACTIONS, type Award, type LeaderboardRow, type LobbySnapshot, type RevealAttempt, type ServerMessage } from "../shared/protocol";
 import {
   effectsAreMuted,
   haptic,
@@ -10,6 +10,7 @@ import {
   playClip,
   preload,
   setEffectsMuted,
+  speechIsPlaying,
   stopSpeech,
   tone,
   unlockAudio,
@@ -27,6 +28,8 @@ interface RoundView {
   answerOpensAt: number;
   answerClosesAt: number;
   waiting: boolean;
+  speak: boolean;
+  speakerName: string | null;
 }
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
@@ -46,12 +49,18 @@ const state = {
   round: null as RoundView | null,
   reveal: null as null | { word: string; sentence: string; accepted: string[]; attempts: RevealAttempt[]; you: RevealAttempt | null },
   board: null as LeaderboardRow[] | null,
-  podium: null as null | { rows: LeaderboardRow[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[] },
+  podium: null as null | { rows: LeaderboardRow[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[]; finaleStartsAt: number; finaleEndsAt: number },
   submittedNames: [] as string[],
   clockOffset: 0,
   hearFailed: false,
   playing: false,
   reactions: [] as string[],
+  seenPlayers: 0,
+  lastTickSecond: -1,
+  finaleBeat: -1,
+  lastPhase: "",
+  optionsOpen: false,
+  upcomingFinal: false,
 };
 
 let socket: WebSocket | null = null;
@@ -160,19 +169,33 @@ function onMessage(message: ServerMessage): void {
       state.board = null;
       if (message.snapshot.phase === "lobby") state.podium = null;
     }
+    if (message.snapshot.players.length > state.seenPlayers && state.seenPlayers > 0) tone("join");
+    state.seenPlayers = message.snapshot.players.length;
+    if (message.snapshot.phase === "countdown" && state.lastPhase !== "countdown") tone("countdown");
+    state.lastPhase = message.snapshot.phase;
     render();
     return;
   }
   if (message.type === "round") {
+    const sameRound = Boolean(
+      state.round
+      && state.round.round === message.round
+      && state.round.answerOpensAt === message.answerOpensAt,
+    );
+    const becameSpeaker = message.speak && !state.round?.speak;
     state.round = message;
     state.reveal = null;
     state.board = null;
     state.podium = null;
-    state.submittedNames = [];
-    state.hearFailed = false;
+    state.upcomingFinal = false;
+    if (!sameRound) {
+      state.submittedNames = [];
+      state.hearFailed = false;
+      state.lastTickSecond = -1;
+    }
     state.notice = message.waiting ? "You will play from the next word." : "";
     render();
-    void beginRoundAudio(message);
+    if (!sameRound || becameSpeaker) void beginRoundAudio(message);
     return;
   }
   if (message.type === "submitted") {
@@ -185,7 +208,7 @@ function onMessage(message: ServerMessage): void {
     state.reveal = message;
     state.board = null;
     if (message.you?.correct) {
-      tone("good");
+      tone(message.you.streak >= 2 ? "streak" : "good");
       haptic(20);
     } else {
       tone("bad");
@@ -197,6 +220,9 @@ function onMessage(message: ServerMessage): void {
   if (message.type === "leaderboard") {
     state.board = message.rows;
     state.reveal = null;
+    state.upcomingFinal = message.upcomingFinal;
+    const mine = message.rows.find((row) => row.playerId === state.playerId);
+    if (mine && mine.rank < mine.previousRank) tone("rank");
     render();
     return;
   }
@@ -204,8 +230,7 @@ function onMessage(message: ServerMessage): void {
     state.podium = message;
     state.board = null;
     state.round = null;
-    tone("win");
-    haptic([30, 40, 30, 40, 60]);
+    state.finaleBeat = -1;
     render();
     return;
   }
@@ -223,6 +248,7 @@ async function beginRoundAudio(round: RoundView): Promise<void> {
   const token = ++playToken;
   await preload([round.clips.word, round.clips.sentence, round.clips.slow]);
   if (token !== playToken || round.waiting) return;
+  if (!round.speak) return;
   const wait = round.playAt - serverNow();
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
   if (token !== playToken) return;
@@ -266,7 +292,7 @@ function render(): void {
       <header class="top">
         <div class="wordmark">Hearthbee</div>
         <div class="top-actions">
-          <button class="quiet" id="mute" type="button">${effectsAreMuted() ? "Effects off" : "Effects on"}</button>
+          <button class="quiet" id="mute" type="button">${effectsAreMuted() ? "Effects muted" : "Mute effects"}</button>
           ${snap ? `<button class="quiet" id="leave" type="button">Leave</button>` : ""}
         </div>
       </header>
@@ -274,6 +300,7 @@ function render(): void {
       <div class="floaters">${state.reactions.map((item) => `<div>${escapeHtml(item)}</div>`).join("")}</div>
     </div>
   `;
+  document.body.classList.toggle("finale-on", Boolean(state.podium && serverNow() < state.podium.finaleEndsAt));
   bind();
   const answer = document.querySelector<HTMLInputElement>("#answer");
   if (answer && previous) answer.value = previous;
@@ -366,6 +393,8 @@ function lobbyHtml(): string {
         <canvas class="qr" id="qr" width="148" height="148" aria-label="QR code for the join link"></canvas>
         <p class="note">${escapeHtml(labelFor(snap))}</p>
         <p class="note">British spelling is used. American spellings count too.</p>
+        ${speakerNote(snap)}
+        ${me?.host ? speakerControls(snap) : ""}
       </section>
       <section>
         <h2>In the room</h2>
@@ -382,9 +411,40 @@ function lobbyHtml(): string {
           <button class="primary" id="ready" type="button">${me?.ready ? "Ready" : "Tap when you are ready"}</button>
           ${me?.host ? `<button class="secondary" id="start" type="button">Start without waiting</button>` : ""}
         </div>
+        ${reactionBar()}
       </section>
     </div>
   `;
+}
+
+function speakerName(snap: LobbySnapshot): string {
+  const speaker = snap.players.find((player) => player.id === snap.settings.speakerId);
+  return speaker?.nickname ?? "the host";
+}
+
+function speakerNote(snap: LobbySnapshot): string {
+  if (snap.settings.speakerMode !== "one") return "";
+  return `<p class="note">One device reads the word: ${escapeHtml(speakerName(snap))}.</p>`;
+}
+
+function speakerControls(snap: LobbySnapshot): string {
+  return `
+    <details class="options" ${state.optionsOpen ? "open" : ""}>
+      <summary>Room options</summary>
+      <div class="segment" id="speaker-mode">
+        <button type="button" data-speaker="everyone" aria-pressed="${snap.settings.speakerMode !== "one"}">Everyone's phone</button>
+        <button type="button" data-speaker="one" aria-pressed="${snap.settings.speakerMode === "one"}">One device</button>
+      </div>
+      ${snap.settings.speakerMode === "one" ? `
+        <label class="field"><span>Who reads the word</span>
+          <select id="speaker-pick">${snap.players.map((player) => `<option value="${escapeHtml(player.id)}" ${player.id === snap.settings.speakerId ? "selected" : ""}>${escapeHtml(player.nickname)}</option>`).join("")}</select>
+        </label>` : ""}
+    </details>
+  `;
+}
+
+function reactionBar(): string {
+  return `<div class="reactions">${REACTIONS.map((emoji) => `<button type="button" data-react="${emoji}" aria-label="React ${emoji}">${emoji}</button>`).join("")}</div>`;
 }
 
 function labelFor(snap: LobbySnapshot): string {
@@ -407,13 +467,14 @@ function roundHtml(): string {
     </div>
     <div class="listen-stage">
       <h2>${round.waiting ? "Next word soon" : open ? "Spell the word" : "Listen"}</h2>
-      <p class="lede">${round.waiting ? "You joined during a round. You can play from the next one." : "The word, then a sentence, then the word again."}</p>
-      ${state.hearFailed ? `<button class="tap-hear" id="tap-hear" type="button">Tap to hear the word</button>` : ""}
-      <div class="hear-row">
+      ${round.final ? `<p class="note" data-testid="double-points">Last word. Double points.</p>` : ""}
+      <p class="lede">${round.waiting ? "You joined during a round. You can play from the next one." : round.speak ? "The word, then a sentence, then the word again." : `Listen to ${round.speakerName ?? "the reader"}.`}</p>
+      ${state.hearFailed && round.speak ? `<button class="tap-hear" id="tap-hear" type="button">Tap to hear the word</button>` : ""}
+      ${round.speak ? `<div class="hear-row">
         <button type="button" data-hear="word">Replay word</button>
         <button type="button" data-hear="slow">Slower</button>
         <button type="button" data-hear="sentence">Replay sentence</button>
-      </div>
+      </div>` : `<p class="listen-state" data-testid="listen-state">Listen to ${escapeHtml(round.speakerName ?? "the reader")}.</p>`}
       ${open ? `<div class="timer" aria-hidden="true"><i style="transform: scaleX(${width / 100})"></i></div>` : `<p class="note">The timer starts after the first reading.</p>`}
       <p class="submitted">${state.submittedNames.length ? `In: ${state.submittedNames.map(escapeHtml).join(", ")}` : "Nobody has sent a spelling yet."}</p>
       ${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}
@@ -448,9 +509,7 @@ function revealHtml(): string {
     <ul class="players">
       ${reveal.attempts.map((attempt) => `<li><span>${escapeHtml(attempt.nickname)}</span><span class="meta">${attempt.correct ? `+${attempt.points}` : "0"}</span></li>`).join("")}
     </ul>
-    <div class="reactions">
-      ${["Nice", "Close", "Wow", "Unlucky"].map((text) => `<button type="button" data-react="${text}">${text}</button>`).join("")}
-    </div>
+    ${reactionBar()}
   `;
 }
 
@@ -458,6 +517,7 @@ function boardHtml(): string {
   const rows = state.board ?? [];
   return `
     <h2>Scores</h2>
+    ${state.upcomingFinal ? `<p class="note" data-testid="double-soon">Next word is the last one. Double points.</p>` : ""}
     <ol class="board">
       ${rows.map((row) => `
         <li>
@@ -467,6 +527,45 @@ function boardHtml(): string {
           <span class="${row.delta > 0 ? "up" : row.delta < 0 ? "down" : ""}">${row.delta > 0 ? `up ${row.delta}` : row.delta < 0 ? `down ${Math.abs(row.delta)}` : ""}</span>
         </li>`).join("")}
     </ol>
+    ${reactionBar()}
+  `;
+}
+
+function winnersOf(rows: LeaderboardRow[]): LeaderboardRow[] {
+  const top = rows[0]?.score;
+  if (top == null) return [];
+  return rows.filter((row) => row.score === top);
+}
+
+function winnerLabel(rows: LeaderboardRow[]): string {
+  const winners = winnersOf(rows);
+  if (winners.length === 0) return "Nobody";
+  if (winners.length <= 3) return winners.map((row) => escapeHtml(row.nickname)).join(" and ");
+  return `${winners.length} players tied. They`;
+}
+
+function finaleHtml(podium: NonNullable<typeof state.podium>): string {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const elapsed = Math.max(0, serverNow() - podium.finaleStartsAt);
+  const span = Math.max(1, podium.finaleEndsAt - podium.finaleStartsAt);
+  const step = reduced ? 1 : elapsed / span;
+  const rows = podium.rows;
+  const third = rows[2];
+  const second = rows[1];
+  const winners = winnersOf(rows);
+  const me = you();
+  let body = `<p class="note">The scores are in</p><h1>Drumroll</h1>`;
+  if (rows.length >= 3 && step >= 0.18) body = `<p class="note">Third</p><h1>${escapeHtml(third!.nickname)}</h1><p class="lede">${third!.score} points</p>`;
+  if (rows.length >= 2 && step >= 0.4) body = `<p class="note">Second</p><h1>${escapeHtml(second!.nickname)}</h1><p class="lede">${second!.score} points</p>`;
+  if (step >= 0.58 && step < 0.74) body = `<p class="note">And the winner</p><h1>…</h1>`;
+  if (step >= 0.74) {
+    body = `<p class="note">${winners.length > 1 ? "Joint winners" : "Winner"}</p><h1 class="winner-name">${winnerLabel(rows)}</h1><div class="confetti" aria-hidden="true"></div>`;
+  }
+  return `
+    <div class="finale" data-testid="finale">
+      ${body}
+      ${me?.host ? `<button class="quiet" id="skip-finale" type="button">Skip</button>` : ""}
+    </div>
   `;
 }
 
@@ -474,13 +573,14 @@ function podiumHtml(): string {
   const podium = state.podium;
   const snap = state.snapshot;
   if (!podium) return `<p class="lede">Counting the scores…</p>`;
+  if (serverNow() < podium.finaleEndsAt) return finaleHtml(podium);
   const first = podium.rows[0];
   const second = podium.rows[1];
   const third = podium.rows[2];
   const me = you();
   return `
     <p class="note">The night is over</p>
-    <h1>${first ? escapeHtml(first.nickname) : "Nobody"} wins.</h1>
+    <h1 class="results-title">${winnerLabel(podium.rows)} ${winnersOf(podium.rows).length > 1 ? "win" : "wins"}.</h1>
     <div class="podium">
       ${placeHtml(second, "Second")}
       ${placeHtml(first, "First", true)}
@@ -494,6 +594,7 @@ function podiumHtml(): string {
       <h2>The words</h2>
       <ul class="players">${podium.words.map((item) => `<li><span>${escapeHtml(spellingLine(item.word, item.accepted ?? []))}</span><span class="meta">${escapeHtml(item.sentence)}</span></li>`).join("")}</ul>
     </section>
+    ${reactionBar()}
     ${me?.host ? `
       <div class="stack">
         <button class="primary" id="again" type="button">Play again</button>
@@ -593,8 +694,22 @@ function bind(): void {
     await unlockAudio();
     const me = you();
     send({ type: "ready", ready: !me?.ready });
-    tone("tick");
+    tone("ready");
   });
+  document.querySelector<HTMLDetailsElement>(".options")?.addEventListener("toggle", (event) => {
+    state.optionsOpen = (event.target as HTMLDetailsElement).open;
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-speaker]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const mode = button.dataset.speaker === "one" ? "one" : "everyone";
+      state.optionsOpen = true;
+      send({ type: "setSpeaker", mode, playerId: state.playerId });
+    });
+  });
+  document.querySelector("#speaker-pick")?.addEventListener("change", (event) => {
+    send({ type: "setSpeaker", mode: "one", playerId: (event.target as HTMLSelectElement).value });
+  });
+  document.querySelector("#skip-finale")?.addEventListener("click", () => send({ type: "skipFinale" }));
   document.querySelector("#start")?.addEventListener("click", () => send({ type: "start" }));
   document.querySelector("#copy")?.addEventListener("click", async () => {
     await navigator.clipboard.writeText(`${location.origin}/j/${state.code}`);
@@ -632,6 +747,7 @@ function bind(): void {
     const input = document.querySelector<HTMLInputElement>("#answer");
     if (!input) return;
     send({ type: "submit", text: input.value });
+    tone("submit");
     haptic(12);
   });
   document.querySelectorAll<HTMLButtonElement>("[data-react]").forEach((button) => {
@@ -660,7 +776,25 @@ window.setInterval(() => {
       const left = Math.max(0, round.answerClosesAt - serverNow());
       const total = Math.max(1, round.answerClosesAt - round.answerOpensAt);
       timer.style.transform = `scaleX(${left / total})`;
+      const second = Math.ceil(left / 1000);
+      if (second <= 5 && second > 0 && second !== state.lastTickSecond && !speechIsPlaying()) {
+        state.lastTickSecond = second;
+        tone("tick");
+      }
     }
+  }
+  if (state.podium && serverNow() < state.podium.finaleEndsAt) {
+    const beat = Math.floor((serverNow() - state.podium.finaleStartsAt) / 280);
+    if (beat !== state.finaleBeat) {
+      state.finaleBeat = beat;
+      const span = Math.max(1, state.podium.finaleEndsAt - state.podium.finaleStartsAt);
+      const step = (serverNow() - state.podium.finaleStartsAt) / span;
+      if (step < 0.18) tone("drum");
+      if (step >= 0.74 && beat % 4 === 0) tone("win");
+      render();
+    }
+  } else if (state.podium && document.querySelector("[data-testid=finale]")) {
+    render();
   }
 }, 200);
 

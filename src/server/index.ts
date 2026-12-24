@@ -7,6 +7,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import {
   DEFAULT_TIMINGS,
   addPlayer,
+  allowReaction,
   beginRound,
   buildAwards,
   cleanNickname,
@@ -23,6 +24,9 @@ import {
   resetForReplay,
   revealPayload,
   setReady,
+  setSpeaker,
+  skipFinale,
+  speakerFor,
   submitAnswer,
   tickRoom,
   transferHost,
@@ -35,6 +39,7 @@ import {
 import type { Difficulty } from "../shared/constants.js";
 import type { ClientMessage, LobbySnapshot, RoomSettings, ServerMessage } from "../shared/protocol.js";
 import { CATEGORIES } from "../shared/constants.js";
+import { REACTIONS } from "../shared/protocol.js";
 
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const PORT = Number(process.env.PORT || 3000);
@@ -45,11 +50,12 @@ const timings: Timings = TEST
       countdownMs: 800,
       listenPadMs: 200,
       revealMs: 900,
-      leaderboardMs: 800,
+      leaderboardMs: 2500,
       preloadMs: 250,
       readyGraceMs: 2500,
       submitGraceMs: 200,
       disconnectGraceMs: 1500,
+      finaleMs: 2400,
     }
   : DEFAULT_TIMINGS;
 
@@ -186,7 +192,9 @@ function roundMessage(room: GameRoom, playerId: string): ServerMessage | null {
   if (!room.current || room.playAt == null || room.answerOpensAt == null || room.answerClosesAt == null) return null;
   const entry = manifest.words[room.current.id];
   const player = room.players.find((item) => item.id === playerId);
-  const clips = entry
+  const speak = room.settings.speakerMode !== "one" || room.settings.speakerId === playerId;
+  const silent = { url: "", durationMs: 0 };
+  const clips = entry && speak
     ? {
         word: { url: `/audio/${entry.clips.word.file}`, durationMs: entry.clips.word.durationMs },
         slow: entry.slowOk === false
@@ -194,11 +202,7 @@ function roundMessage(room: GameRoom, playerId: string): ServerMessage | null {
           : { url: `/audio/${entry.clips.slow.file}`, durationMs: entry.clips.slow.durationMs },
         sentence: { url: `/audio/${entry.clips.sentence.file}`, durationMs: entry.clips.sentence.durationMs },
       }
-    : {
-        word: { url: "", durationMs: 0 },
-        slow: { url: "", durationMs: 0 },
-        sentence: { url: "", durationMs: 0 },
-      };
+    : { word: silent, slow: silent, sentence: silent };
   return {
     type: "round",
     round: room.roundIndex,
@@ -211,7 +215,19 @@ function roundMessage(room: GameRoom, playerId: string): ServerMessage | null {
     answerClosesAt: room.answerClosesAt,
     serverNow: now(),
     waiting: Boolean(player?.waiting),
+    speak,
+    speakerName: speakerFor(room)?.nickname ?? null,
   };
+}
+
+function rebroadcastRounds(room: GameRoom): void {
+  if (room.phase !== "listen" && room.phase !== "answer") return;
+  for (const [socket, meta] of sockets) {
+    if (meta.code === room.code && meta.playerId) {
+      const message = roundMessage(room, meta.playerId);
+      if (message) send(socket, message);
+    }
+  }
 }
 
 function startRound(room: GameRoom): void {
@@ -226,6 +242,10 @@ function startRound(room: GameRoom): void {
     return;
   }
   beginRound(room, word, clipTiming(word), now(), timings);
+  if (room.settings.speakerMode === "one") {
+    const speaker = speakerFor(room);
+    if (speaker) room.settings.speakerId = speaker.id;
+  }
   for (const [socket, meta] of sockets) {
     if (meta.code === room.code && meta.playerId) {
       const message = roundMessage(room, meta.playerId);
@@ -261,6 +281,7 @@ function emitLeaderboard(room: GameRoom): void {
     rows: leaderboardRows(room),
     serverNow: now(),
     nextAt: room.phaseEndsAt ?? now(),
+    upcomingFinal: room.roundIndex === room.settings.rounds - 1,
   });
   broadcastState(room);
 }
@@ -270,8 +291,10 @@ function emitPodium(room: GameRoom): void {
     type: "podium",
     rows: leaderboardRows(room),
     awards: buildAwards(room),
-            words: room.history.map((item) => ({ word: item.word, sentence: item.sentence, accepted: item.accept })),
+    words: room.history.map((item) => ({ word: item.word, sentence: item.sentence, accepted: item.accept })),
     serverNow: now(),
+    finaleStartsAt: room.finaleStartsAt ?? now(),
+    finaleEndsAt: room.finaleEndsAt ?? now(),
   });
   broadcastState(room);
 }
@@ -340,6 +363,7 @@ function handle(socket: WebSocket, raw: string): void {
     const code = uniqueCode();
     const player = makePlayer(crypto.randomUUID(), nickname, crypto.randomUUID(), now());
     const room = createRoom(code, player, capped, now());
+    room.settings.speakerId = null;
     rooms.set(code, room);
     meta.playerId = player.id;
     meta.code = code;
@@ -386,7 +410,13 @@ function handle(socket: WebSocket, raw: string): void {
             });
           }
         } else if (room.phase === "leaderboard") {
-          send(socket, { type: "leaderboard", rows: leaderboardRows(room), serverNow: now(), nextAt: room.phaseEndsAt ?? now() });
+          send(socket, {
+            type: "leaderboard",
+            rows: leaderboardRows(room),
+            serverNow: now(),
+            nextAt: room.phaseEndsAt ?? now(),
+            upcomingFinal: room.roundIndex === room.settings.rounds - 1,
+          });
         } else if (room.phase === "podium") {
           send(socket, {
             type: "podium",
@@ -394,6 +424,8 @@ function handle(socket: WebSocket, raw: string): void {
             awards: buildAwards(room),
             words: room.history.map((item) => ({ word: item.word, sentence: item.sentence, accepted: item.accept })),
             serverNow: now(),
+            finaleStartsAt: room.finaleStartsAt ?? now(),
+            finaleEndsAt: room.finaleEndsAt ?? now(),
           });
         }
         return;
@@ -457,12 +489,27 @@ function handle(socket: WebSocket, raw: string): void {
   }
 
   if (message.type === "react") {
-    const text = String(message.text ?? "").trim().slice(0, 16);
-    const allowed = new Set(["Nice", "Close", "Wow", "Unlucky"]);
-    if (!allowed.has(text)) return;
+    const text = String(message.text ?? "").trim();
+    if (!REACTIONS.includes(text as (typeof REACTIONS)[number])) return;
+    if (room.phase !== "lobby" && room.phase !== "reveal" && room.phase !== "leaderboard" && room.phase !== "podium") return;
     const player = room.players.find((entry) => entry.id === playerId);
     if (!player) return;
+    if (!allowReaction(room, playerId, now())) return;
     broadcast(room, { type: "reaction", playerId, nickname: player.nickname, text });
+    return;
+  }
+
+  if (message.type === "setSpeaker") {
+    const problem = setSpeaker(room, playerId, message.mode, message.playerId, now());
+    if (problem) send(socket, { type: "error", code: "speaker", message: problem });
+    else broadcastState(room);
+    return;
+  }
+
+  if (message.type === "skipFinale") {
+    const problem = skipFinale(room, playerId, now());
+    if (problem) send(socket, { type: "error", code: "finale", message: problem });
+    else emitPodium(room);
     return;
   }
 
@@ -494,6 +541,8 @@ function handle(socket: WebSocket, raw: string): void {
       send(socket, { type: "error", code: "no-words", message: "There are not enough words for that choice." });
       return;
     }
+    capped.speakerMode = room.settings.speakerMode;
+    capped.speakerId = room.settings.speakerId;
     const problem = updateSettings(room, playerId, capped, now());
     if (problem) send(socket, { type: "error", code: "settings", message: problem });
     else broadcastState(room);
@@ -524,6 +573,7 @@ function leaveCurrent(socket: WebSocket, dropSeat = false): void {
     }
     broadcastState(room);
     if (room.players.length === 0) rooms.delete(room.code);
+    else rebroadcastRounds(room);
   }
   meta.code = null;
   meta.playerId = null;

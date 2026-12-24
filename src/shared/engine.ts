@@ -75,6 +75,9 @@ export interface GameRoom {
   updatedAt: number;
   emptySince: number | null;
   readyWaitStartedAt: number | null;
+  finaleStartsAt: number | null;
+  finaleEndsAt: number | null;
+  lastReactionAt: Record<string, number>;
 }
 
 export interface Timings {
@@ -86,6 +89,7 @@ export interface Timings {
   readyGraceMs: number;
   submitGraceMs: number;
   disconnectGraceMs: number;
+  finaleMs: number;
 }
 
 export const DEFAULT_TIMINGS: Timings = {
@@ -97,6 +101,7 @@ export const DEFAULT_TIMINGS: Timings = {
   readyGraceMs: 45_000,
   submitGraceMs: 350,
   disconnectGraceMs: 20_000,
+  finaleMs: 12_000,
 };
 
 export function makeCode(random: () => number = Math.random): string {
@@ -129,7 +134,7 @@ export function cleanSettings(input: {
   ]);
   if (!category || !allowed.has(category)) return null;
   if (!Number.isInteger(rounds) || rounds < MIN_ROUNDS || rounds > MAX_ROUNDS) return null;
-  return { difficulty, category: category as CategoryId, rounds };
+  return { difficulty, category: category as CategoryId, rounds, speakerMode: "everyone", speakerId: null };
 }
 
 export function createRoom(code: string, host: EnginePlayer, settings: RoomSettings, now: number): GameRoom {
@@ -153,6 +158,9 @@ export function createRoom(code: string, host: EnginePlayer, settings: RoomSetti
     updatedAt: now,
     emptySince: null,
     readyWaitStartedAt: null,
+    finaleStartsAt: null,
+    finaleEndsAt: null,
+    lastReactionAt: {},
   };
 }
 
@@ -218,6 +226,7 @@ export function markDisconnected(room: GameRoom, playerId: string, now: number, 
   room.updatedAt = now;
   if (room.players.every((entry) => !entry.connected)) room.emptySince = now;
   if (room.hostId === playerId) transferHost(room);
+  ensureSpeaker(room);
   maybeAdvanceFromAnswers(room, now, timings);
   maybeStartCountdown(room, now, timings);
 }
@@ -226,6 +235,44 @@ export function transferHost(room: GameRoom): void {
   const next = room.players.find((player) => player.connected && player.id !== room.hostId)
     ?? room.players.find((player) => player.connected);
   if (next) room.hostId = next.id;
+  ensureSpeaker(room);
+}
+
+export function ensureSpeaker(room: GameRoom): void {
+  if (room.settings.speakerMode !== "one") return;
+  const current = room.players.find((player) => player.id === room.settings.speakerId && player.connected);
+  if (current) return;
+  const host = room.players.find((player) => player.id === room.hostId && player.connected);
+  room.settings.speakerId = host?.id ?? room.players.find((player) => player.connected)?.id ?? room.hostId;
+}
+
+export function setSpeaker(room: GameRoom, actorId: string, mode: "everyone" | "one", playerId: string | undefined, now: number): string | null {
+  if (room.hostId !== actorId) return "Only the host can change who reads the word.";
+  if (room.phase !== "lobby" && room.phase !== "podium") return "That can change between games.";
+  if (mode !== "everyone" && mode !== "one") return "That speaker choice is not valid.";
+  room.settings.speakerMode = mode;
+  if (mode === "everyone") {
+    room.settings.speakerId = null;
+  } else {
+    const chosen = room.players.find((player) => player.id === (playerId || room.hostId));
+    if (!chosen) return "Choose someone in the room to read the word.";
+    room.settings.speakerId = chosen.id;
+  }
+  room.updatedAt = now;
+  return null;
+}
+
+export function speakerFor(room: GameRoom): EnginePlayer | null {
+  if (room.settings.speakerMode !== "one") return null;
+  ensureSpeaker(room);
+  return room.players.find((player) => player.id === room.settings.speakerId) ?? null;
+}
+
+export function allowReaction(room: GameRoom, playerId: string, now: number): boolean {
+  const previous = room.lastReactionAt[playerId];
+  if (previous != null && now - previous < 1500) return false;
+  room.lastReactionAt[playerId] = now;
+  return true;
 }
 
 export function setReady(room: GameRoom, playerId: string, ready: boolean, now: number, timings: Timings = DEFAULT_TIMINGS): string | null {
@@ -505,12 +552,22 @@ export function buildAwards(room: GameRoom): Award[] {
   return awards.slice(0, 4);
 }
 
-export function openPodium(room: GameRoom, now: number): void {
+export function openPodium(room: GameRoom, now: number, timings: Timings = DEFAULT_TIMINGS): void {
   finishLeaderboard(room);
   room.phase = "podium";
   room.phaseEndsAt = null;
   room.current = null;
+  room.finaleStartsAt = now;
+  room.finaleEndsAt = now + timings.finaleMs;
   room.updatedAt = now;
+}
+
+export function skipFinale(room: GameRoom, playerId: string, now: number): string | null {
+  if (room.hostId !== playerId) return "Only the host can skip the finale.";
+  if (room.phase !== "podium") return "The finale is not on.";
+  room.finaleEndsAt = now;
+  room.updatedAt = now;
+  return null;
 }
 
 export function resetForReplay(room: GameRoom, now: number): void {
@@ -525,6 +582,8 @@ export function resetForReplay(room: GameRoom, now: number): void {
   room.history = [];
   room.previousRanks = {};
   room.readyWaitStartedAt = null;
+  room.finaleStartsAt = null;
+  room.finaleEndsAt = null;
   room.updatedAt = now;
   for (const player of room.players) {
     player.ready = false;
@@ -597,7 +656,7 @@ export function tickRoom(room: GameRoom, now: number, timings: Timings = DEFAULT
   if (room.phase === "leaderboard" && room.phaseEndsAt != null && now >= room.phaseEndsAt) {
     finishLeaderboard(room);
     if (room.roundIndex >= room.settings.rounds) {
-      openPodium(room, now);
+      openPodium(room, now, timings);
       events.push({ type: "podium" });
     } else {
       events.push({ type: "next-round" });

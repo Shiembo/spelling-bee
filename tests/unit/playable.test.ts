@@ -40,7 +40,7 @@ describe("playable word bank", () => {
       category: "animals",
       difficulty: "easy",
     }];
-    expect(pickWord(bank, { difficulty: "easy", category: "animals", rounds: 3 }, ["w1"])).toBeNull();
+    expect(pickWord(bank, { difficulty: "easy", category: "animals", rounds: 3, speakerMode: "everyone", speakerId: null }, ["w1"])).toBeNull();
   });
 
   it("keeps colour in play so the American spelling can be marked", () => {

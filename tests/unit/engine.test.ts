@@ -1,14 +1,19 @@
 import { describe, expect, it } from "vitest";
+import { MAX_PLAYERS } from "../../src/shared/constants";
 import {
   addPlayer,
+  allowReaction,
   beginRound,
   cleanNickname,
   createRoom,
   makePlayer,
   markDisconnected,
+  openPodium,
   pickWord,
   revealPayload,
   setReady,
+  setSpeaker,
+  skipFinale,
   submitAnswer,
   tickRoom,
   type WordEntry,
@@ -32,12 +37,13 @@ const timings = {
   readyGraceMs: 500,
   submitGraceMs: 20,
   disconnectGraceMs: 50,
+  finaleMs: 400,
 };
 
 function roomWith(names: string[]) {
   const now = 1_000;
   const host = makePlayer("p1", names[0]!, "t1", now);
-  const room = createRoom("ABCDE", host, { difficulty: "easy", category: "animals", rounds: 3 }, now);
+  const room = createRoom("ABCDE", host, { difficulty: "easy", category: "animals", rounds: 3, speakerMode: "everyone", speakerId: null }, now);
   names.slice(1).forEach((name, index) => {
     addPlayer(room, makePlayer(`p${index + 2}`, name, `t${index + 2}`, now), now);
   });
@@ -105,8 +111,8 @@ describe("game state machine", () => {
       word,
       { ...word, id: "w2", word: "otter" },
     ];
-    const first = pickWord(bank, { difficulty: "easy", category: "animals", rounds: 3 }, [], () => 0)!;
-    const second = pickWord(bank, { difficulty: "easy", category: "animals", rounds: 3 }, [first.id], () => 0)!;
+    const first = pickWord(bank, { difficulty: "easy", category: "animals", rounds: 3, speakerMode: "everyone", speakerId: null }, [], () => 0)!;
+    const second = pickWord(bank, { difficulty: "easy", category: "animals", rounds: 3, speakerMode: "everyone", speakerId: null }, [first.id], () => 0)!;
     expect(second.id).not.toBe(first.id);
   });
 
@@ -141,5 +147,42 @@ describe("game state machine", () => {
     expect(addPlayer(room, late, 10)).toBeNull();
     expect(late.waiting).toBe(true);
     expect(submitAnswer(room, "p2", "rabbit", 20, timings)).toMatch(/next word/);
+  });
+
+  it("caps a room at 32 players", () => {
+    const names = Array.from({ length: MAX_PLAYERS }, (_, index) => `P${index + 1}`);
+    const room = roomWith(names);
+    expect(room.players).toHaveLength(32);
+    const problem = addPlayer(room, makePlayer("extra", "Extra", "tx", 2), 2);
+    expect(problem).toMatch(/full/);
+  });
+
+  it("falls back to the host when the chosen speaker disconnects", () => {
+    const room = roomWith(["Ada", "Ben"]);
+    expect(setSpeaker(room, "p1", "one", "p2", 1000)).toBeNull();
+    expect(room.settings.speakerId).toBe("p2");
+    markDisconnected(room, "p2", 1100, timings);
+    expect(room.settings.speakerId).toBe("p1");
+  });
+
+  it("rate-limits reactions and lets the host skip the finale", () => {
+    const room = roomWith(["Ada", "Ben"]);
+    expect(allowReaction(room, "p1", 1000)).toBe(true);
+    expect(allowReaction(room, "p1", 1800)).toBe(false);
+    expect(allowReaction(room, "p1", 2600)).toBe(true);
+    openPodium(room, 3000, timings);
+    expect(room.finaleEndsAt).toBe(3400);
+    expect(skipFinale(room, "p2", 3100)).toMatch(/host/);
+    expect(skipFinale(room, "p1", 3100)).toBeNull();
+    expect(room.finaleEndsAt).toBe(3100);
+  });
+
+  it("doubles the score on the final word", () => {
+    const room = roomWith(["Ada"]);
+    room.settings.rounds = 1;
+    beginRound(room, word, { wordMs: 80, slowMs: 80, sentenceMs: 80 }, 0, timings);
+    tickRoom(room, room.answerOpensAt!, timings);
+    submitAnswer(room, "p1", "rabbit", room.answerOpensAt!, timings);
+    expect(room.players[0]?.score).toBeGreaterThan(1000);
   });
 });

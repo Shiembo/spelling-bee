@@ -1,8 +1,24 @@
 type Clip = { url: string; durationMs: number };
 
+export type Effect =
+  | "join"
+  | "ready"
+  | "countdown"
+  | "tick"
+  | "submit"
+  | "good"
+  | "bad"
+  | "streak"
+  | "rank"
+  | "drum"
+  | "win";
+
 let unlocked = false;
 let effectsMuted = localStorage.getItem("hearthbee.mute") === "1";
 let current: HTMLAudioElement | null = null;
+let speechDepth = 0;
+let pending: Effect | null = null;
+let context: AudioContext | null = null;
 const cache = new Map<string, HTMLAudioElement>();
 
 export function effectsAreMuted(): boolean {
@@ -14,7 +30,22 @@ export function setEffectsMuted(muted: boolean): void {
   localStorage.setItem("hearthbee.mute", muted ? "1" : "0");
 }
 
+function audioContext(): AudioContext | null {
+  const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return null;
+  if (!context) context = new Ctor();
+  return context;
+}
+
 export async function unlockAudio(): Promise<void> {
+  const ctx = audioContext();
+  if (ctx && ctx.state === "suspended") {
+    try {
+      await ctx.resume();
+    } catch {
+      // iOS keeps the context locked until a tap succeeds.
+    }
+  }
   if (unlocked) return;
   const silent = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=");
   silent.volume = 0.01;
@@ -28,6 +59,10 @@ export async function unlockAudio(): Promise<void> {
 
 export function isUnlocked(): boolean {
   return unlocked;
+}
+
+export function speechIsPlaying(): boolean {
+  return speechDepth > 0;
 }
 
 export async function preload(clips: Clip[]): Promise<void> {
@@ -52,6 +87,8 @@ export function stopSpeech(): void {
   current.pause();
   current.currentTime = 0;
   current = null;
+  speechDepth = 0;
+  flushPending();
 }
 
 export async function playClip(url: string): Promise<boolean> {
@@ -61,6 +98,7 @@ export async function playClip(url: string): Promise<boolean> {
   cache.set(url, audio);
   current = audio;
   audio.currentTime = 0;
+  speechDepth = 1;
   try {
     await audio.play();
     unlocked = true;
@@ -71,51 +109,54 @@ export async function playClip(url: string): Promise<boolean> {
     return true;
   } catch {
     return false;
+  } finally {
+    if (current === audio) current = null;
+    speechDepth = 0;
+    flushPending();
   }
 }
 
-export function tone(kind: "tick" | "good" | "bad" | "start" | "win"): void {
-  if (effectsMuted) return;
-  const ctx = new AudioContext();
+function flushPending(): void {
+  const next = pending;
+  pending = null;
+  if (next) tone(next);
+}
+
+function beep(frequency: number, duration: number, type: OscillatorType, gainValue: number, slideTo?: number): void {
+  const ctx = audioContext();
+  if (!ctx) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(frequency, ctx.currentTime);
+  if (slideTo) osc.frequency.linearRampToValueAtTime(slideTo, ctx.currentTime + duration);
+  gain.gain.setValueAtTime(gainValue, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
   osc.connect(gain);
   gain.connect(ctx.destination);
-  const now = ctx.currentTime;
-  if (kind === "tick") {
-    osc.frequency.value = 660;
-    gain.gain.setValueAtTime(0.04, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-    osc.start(now);
-    osc.stop(now + 0.09);
-  } else if (kind === "good") {
-    osc.frequency.value = 520;
-    gain.gain.setValueAtTime(0.05, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-    osc.start(now);
-    osc.stop(now + 0.2);
-  } else if (kind === "bad") {
-    osc.type = "triangle";
-    osc.frequency.value = 180;
-    gain.gain.setValueAtTime(0.05, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-    osc.start(now);
-    osc.stop(now + 0.22);
-  } else if (kind === "start") {
-    osc.frequency.value = 392;
-    gain.gain.setValueAtTime(0.05, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-    osc.start(now);
-    osc.stop(now + 0.26);
-  } else {
-    osc.frequency.value = 523;
-    gain.gain.setValueAtTime(0.06, now);
-    osc.frequency.linearRampToValueAtTime(784, now + 0.28);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-    osc.start(now);
-    osc.stop(now + 0.46);
+  osc.start();
+  osc.stop(ctx.currentTime + duration + 0.02);
+}
+
+export function tone(kind: Effect): void {
+  if (effectsMuted) return;
+  if (speechDepth > 0) {
+    pending = kind;
+    return;
   }
-  osc.addEventListener("ended", () => void ctx.close());
+  if (kind === "join") beep(392, 0.12, "sine", 0.04);
+  else if (kind === "ready") beep(523, 0.1, "triangle", 0.045);
+  else if (kind === "countdown") beep(440, 0.14, "sine", 0.05);
+  else if (kind === "tick") beep(740, 0.07, "square", 0.03);
+  else if (kind === "submit") beep(330, 0.08, "triangle", 0.035);
+  else if (kind === "good") beep(523, 0.16, "sine", 0.05, 659);
+  else if (kind === "bad") beep(196, 0.18, "triangle", 0.045);
+  else if (kind === "streak") {
+    beep(523, 0.1, "sine", 0.045);
+    window.setTimeout(() => beep(659, 0.12, "sine", 0.045), 90);
+  } else if (kind === "rank") beep(587, 0.14, "sine", 0.04, 784);
+  else if (kind === "drum") beep(90, 0.08, "triangle", 0.06);
+  else beep(523, 0.4, "sine", 0.06, 784);
 }
 
 export function haptic(pattern: number | number[]): void {

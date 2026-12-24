@@ -74,7 +74,7 @@ export function mathsRoundHtml(input: {
     </div>
     <div class="listen-stage round-stage">
       ${input.final ? `<p class="note" data-testid="double-points">Last question. Double points.</p>` : ""}
-      ${input.waiting ? `<p class="lede">You joined during a round. You can play from the next one.</p>` : ""}
+      ${input.waiting ? `<p class="lede">You joined during a round. You can play from the next one.</p>` : `<p class="round-cue">${input.submitted ? "Locked in" : "Type the answer"}</p>`}
       <div class="math-question" data-testid="math-question" aria-label="${escapeMath(spokenMathsPrompt(input.prompt))}">${escapeMath(input.prompt)}</div>
       <p class="submitted">${input.submittedNames.length ? `In: ${input.submittedNames.map(escapeMath).join(", ")}` : "Nobody has sent an answer yet."}</p>
       ${input.notice ? `<p class="notice">${escapeMath(input.notice)}</p>` : ""}

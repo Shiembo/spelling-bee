@@ -1,3 +1,4 @@
+import { GAME_NAME } from "../shared/brand";
 import { christmasOn } from "./season";
 
 export type BeeMood = "idle" | "listening" | "cheering" | "wincing" | "crowned";
@@ -62,7 +63,7 @@ export function beeSvg(options: { id?: string; mood?: BeeMood; colour?: string; 
     ? `<path d="M32 28c6-20 30-22 38-4 2 8-8 10-18 8-12-2-20 2-20-4Z" fill="#e23d4a" stroke="#1a1408" stroke-width="2"/><circle cx="72" cy="16" r="5" fill="#fff8ee" stroke="#1a1408" stroke-width="1.5"/><path d="M30 30h42" stroke="#fff8ee" stroke-width="5" stroke-linecap="round"/>`
     : "";
   const wave = options.mascot ? `<path class="wave-arm" d="M78 58c10-2 16-10 14-18" fill="none" stroke="#1a1408" stroke-width="3" stroke-linecap="round"/>` : "";
-  return `<svg class="bee bee-${mood}${options.mascot ? " bee-mascot" : ""}" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${options.title ?? "Bee"}">
+  return `<svg class="bee bee-${mood}${options.mascot ? " bee-mascot" : ""}" viewBox="-18 -16 136 128" width="${size}" height="${size}" role="img" aria-label="${options.title ?? "Bee"}" overflow="visible">
     <ellipse class="wing wing-l" cx="22" cy="48" rx="16" ry="11" fill="${look.wing}" stroke="#1a1408" stroke-width="2.4" transform="rotate(-28 22 48)"/>
     <ellipse class="wing wing-r" cx="78" cy="48" rx="16" ry="11" fill="${look.wing}" stroke="#1a1408" stroke-width="2.4" transform="rotate(28 78 48)"/>
     <ellipse cx="50" cy="62" rx="26" ry="22" fill="${colour}" stroke="#1a1408" stroke-width="3"/>
@@ -85,10 +86,36 @@ export function avatarHtml(id: string, mood: BeeMood = "idle", size = 56): strin
   return `<span class="avatar" aria-hidden="true">${beeSvg({ id, mood, size, title: "" })}</span>`;
 }
 
-export function logoSvg(): string {
-  return `<svg class="logo-art" viewBox="0 0 640 180" role="img" aria-label="Hearthbee">
-    <text x="320" y="128" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="108" font-weight="700" fill="#1a1408" stroke="#1a1408" stroke-width="18" paint-order="stroke">Hearthbee</text>
-    <text x="320" y="128" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="108" font-weight="700" fill="#ffc53d" stroke="#fff4cc" stroke-width="4" paint-order="stroke">Hearthbee</text>
-    <path d="M150 148c40 16 300 16 340 0" fill="none" stroke="#ffb020" stroke-width="10" stroke-linecap="round"/>
+export function logoSvg(name = GAME_NAME): string {
+  const safe = name.replace(/[&<>"']/g, "");
+  const letters = Math.max(8, Math.min(11, safe.length || 8));
+  const size = Math.round(Math.min(104, 560 / (letters * 0.64)));
+  return `<svg class="logo-art" viewBox="0 0 640 180" role="img" aria-label="${safe}">
+    <text class="logo-ink" x="320" y="118" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${size}" font-weight="700" fill="#1a1408" stroke="#1a1408" stroke-width="16" paint-order="stroke">${safe}</text>
+    <text class="logo-face" x="320" y="118" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${size}" font-weight="700" fill="#ffc53d" stroke="#fff4cc" stroke-width="4" paint-order="stroke">${safe}</text>
+    <path class="logo-honey" d="M140 150c46 14 314 14 360 0" fill="none" stroke="#ffb020" stroke-width="10" stroke-linecap="round"/>
   </svg>`;
+}
+
+/** Shrink the wordmark if an 8 to 11 letter name would otherwise clip. */
+export function fitLogo(): void {
+  const svg = document.querySelector<SVGSVGElement>(".logo-art");
+  const face = svg?.querySelector<SVGTextElement>(".logo-face");
+  const ink = svg?.querySelector<SVGTextElement>(".logo-ink");
+  const honey = svg?.querySelector<SVGPathElement>(".logo-honey");
+  if (!svg || !face || !ink) return;
+  let size = Number(face.getAttribute("font-size") || "96");
+  for (let step = 0; step < 8; step += 1) {
+    const width = face.getBBox().width;
+    if (width <= 560) break;
+    size = Math.max(48, Math.floor(size * (560 / width)));
+    face.setAttribute("font-size", String(size));
+    ink.setAttribute("font-size", String(size));
+  }
+  if (!honey) return;
+  const box = face.getBBox();
+  const left = Math.max(36, box.x - 8);
+  const right = Math.min(604, box.x + box.width + 8);
+  const mid = (left + right) / 2;
+  honey.setAttribute("d", `M${left} 150c${(mid - left) * 0.35} 14 ${(right - mid) * 1.65} 14 ${right - left} 0`);
 }

@@ -43,18 +43,18 @@
 .status-bar > i { display: block; height: 100%; width: 100%; background: var(--tv-leaf); transform-origin: left center; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
+@font-face { font-family: "Fredoka"; src: url("/fonts/fredoka.ttf") format("truetype"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("/fonts/nunito.ttf") format("truetype"); font-weight: 400 800; font-display: swap; }
+
 html, body.tv-body {
   margin: 0;
   background: #1d6a78;
   min-height: 100%;
   overflow-x: hidden;
   max-width: 100%;
-  background:
-    radial-gradient(1200px 700px at 10% -10%, #3a2a18 0%, transparent 55%),
-    radial-gradient(900px 600px at 110% 10%, #2a1c14 0%, transparent 50%),
-    var(--tv-bg);
+  background: #1d6a78;
   color: var(--tv-ink);
-  font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
+  font-family: Nunito, "Segoe UI", sans-serif;
 }
 
 body.tv-body {
@@ -64,6 +64,7 @@ body.tv-body {
 #tv { min-height: 100dvh; }
 
 .tv-shell {
+  min-height: 100vh;
   min-height: 100dvh;
   width: 100%;
   max-width: 100%;
@@ -71,6 +72,9 @@ body.tv-body {
   display: grid;
   grid-template-rows: auto 1fr;
 }
+.tv-main { background: #0b3340; border-radius: 28px; padding: 28px; margin-top: 18px; }
+.tv-mark, .tv-main h1, .tv-code { font-family: Fredoka, Nunito, sans-serif; }
+.tv-main h1 { font-size: clamp(3rem, 6vw, 5.5rem); }
 
 .tv-top {
   display: flex;
@@ -81,10 +85,10 @@ body.tv-body {
 }
 
 .tv-mark {
-  font-family: Fraunces, Georgia, serif;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  font-size: 1.15rem;
+  font-family: Fredoka, Nunito, sans-serif;
+  letter-spacing: 0.02em;
+  font-size: 2rem;
+  color: var(--tv-honey);
 }
 
 .tv-top-meta { color: var(--tv-soft); font-size: 1.2rem; }
@@ -100,7 +104,7 @@ body.tv-body {
 }
 
 h1, h2 {
-  font-family: Fraunces, Georgia, serif;
+  font-family: Fredoka, Nunito, sans-serif;
   font-weight: 560;
   margin: 8px 0 0;
   line-height: 0.95;
@@ -117,29 +121,31 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.2rem); }
 
 .tv-error { color: var(--tv-bad); font-size: 1.4rem; }
 
-.tv-gate { max-width: 920px; }
+.tv-gate { max-width: 920px; margin: 8vh auto 0; }
 
 .tv-code-form {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr;
   gap: 16px;
   margin-top: 28px;
-  max-width: 720px;
+  max-width: 640px;
 }
 
 .tv-code-form label { display: grid; gap: 8px; }
 .tv-code-form span { color: var(--tv-soft); }
+.tv-code-form .tv-note { grid-column: 1 / -1; margin: 0; }
 
 .tv-code-form input {
   font: inherit;
-  font-size: 2.4rem;
-  letter-spacing: 0.18em;
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  background: transparent;
+  background: #07242c;
   color: var(--tv-ink);
-  border: 0;
-  border-bottom: 3px solid var(--tv-honey);
-  padding: 8px 0;
+  border: 3px solid var(--tv-honey);
+  border-radius: 18px;
+  padding: 12px 18px;
+  min-height: 88px;
 }
 
 .tv-code-form button, .tv-sound {
@@ -168,7 +174,7 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.2rem); }
 .tv-lobby > .tv-qr { grid-area: qr; }
 
 .tv-code {
-  font-family: Fraunces, Georgia, serif;
+  font-family: Fredoka, Nunito, sans-serif;
   font-size: clamp(4.4rem, 8.4vw, 8.6rem);
   letter-spacing: 0.08em;
   line-height: 0.9;
@@ -205,7 +211,7 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.2rem); }
 
 .tv-player-name {
   display: block;
-  font-family: Fraunces, Georgia, serif;
+  font-family: Fredoka, Nunito, sans-serif;
   font-size: clamp(1.5rem, 2.2vw, 2.1rem);
   color: var(--tv-ink);
 }
@@ -231,7 +237,7 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.2rem); }
 }
 
 .tv-count {
-  font-family: Fraunces, Georgia, serif;
+  font-family: Fredoka, Nunito, sans-serif;
   font-size: clamp(8rem, 22vw, 16rem);
   line-height: 0.85;
   color: var(--tv-honey);
@@ -254,9 +260,10 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.2rem); }
 }
 
 .tv-timer {
-  height: 22px;
-  background: #3a2f26;
-  border: 1px solid var(--tv-line);
+  height: 28px;
+  background: #07242c;
+  border-radius: 99px;
+  overflow: hidden;
 }
 
 .tv-timer > i {
@@ -268,7 +275,7 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.2rem); }
 }
 
 .tv-seconds {
-  font-family: Fraunces, Georgia, serif;
+  font-family: Fredoka, Nunito, sans-serif;
   font-size: clamp(2.4rem, 5vw, 4.2rem);
   min-width: 2ch;
 }
@@ -288,11 +295,13 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.2rem); }
 }
 
 .tv-answer-pips li {
-  border: 1px solid var(--tv-line);
-  padding: 12px 16px;
+  border: 0;
+  border-radius: 18px;
+  padding: 18px 22px;
+  min-width: 160px;
   color: var(--tv-ink);
-  font-size: clamp(1.2rem, 2vw, 1.7rem);
-  background: var(--tv-panel);
+  font-size: clamp(1.5rem, 2.4vw, 2.2rem);
+  background: #0f4c58;
 }
 
 .tv-answer-pips li.in {
@@ -302,7 +311,7 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.2rem); }
 }
 
 .tv-reveal {
-  font-family: Fraunces, Georgia, serif;
+  font-family: Fredoka, Nunito, sans-serif;
   font-size: clamp(4.5rem, 12vw, 9.5rem);
   letter-spacing: 0.04em;
   margin: 10px 0;
@@ -319,9 +328,12 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.2rem); }
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--tv-line);
-  font-size: clamp(1.4rem, 2.4vw, 2.1rem);
+  align-items: center;
+  padding: 16px 18px;
+  margin-top: 10px;
+  border-radius: 18px;
+  background: #0f4c58;
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem);
 }
 
 .tv-reveal-list li.ok { color: var(--tv-leaf); }
@@ -333,7 +345,7 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.2rem); }
   animation-delay: calc(var(--rank) * 40ms);
 }
 
-.tv-rank { color: var(--tv-honey); font-family: Fraunces, Georgia, serif; }
+.tv-rank { color: var(--tv-honey); font-family: Fredoka, Nunito, sans-serif; }
 .tv-delta.up { color: var(--tv-leaf); }
 .tv-delta.down { color: var(--tv-bad); }
 
@@ -402,7 +414,7 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.2rem); }
 .tv-teams { list-style: none; padding: 0; }
 .tv-maths { font-size: 2rem; }
 
-body.tv-finale { background: #120e0b; }
+body.tv-finale { background: #0b3340; }
 
 @keyframes tv-pop {
   from { transform: translateY(12px) scale(0.96); opacity: 0; }

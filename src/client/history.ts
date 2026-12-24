@@ -1,10 +1,12 @@
 import { MATHS_HISTORY_CAP, WORD_HISTORY_CAP, rememberId, type PlayHistory } from "../shared/history";
+import { readStored, writeStored } from "./storage";
 
-const KEY = "hearthbee.history";
+const KEY = "whizzlebee.history";
+const LEGACY = "hearthbee.history";
 
 function read(): PlayHistory {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) || "null") as PlayHistory | null;
+    const raw = JSON.parse(readStored(KEY, LEGACY) || "null") as PlayHistory | null;
     if (!raw || !Array.isArray(raw.words) || !Array.isArray(raw.maths)) return { words: [], maths: [] };
     return {
       words: raw.words.filter((id) => typeof id === "string").slice(-WORD_HISTORY_CAP),
@@ -16,7 +18,7 @@ function read(): PlayHistory {
 }
 
 function write(history: PlayHistory): void {
-  localStorage.setItem(KEY, JSON.stringify(history));
+  writeStored(KEY, JSON.stringify(history));
 }
 
 export function historyPayload(): PlayHistory {

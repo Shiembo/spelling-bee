@@ -34,7 +34,8 @@ import {
   mathsTopicHtml,
 } from "./maths";
 import type { GameId, MathsTopic } from "../shared/maths";
-import { avatarHtml, beeSvg, logoSvg } from "./bee";
+import { avatarHtml, beeSvg, fitLogo, logoSvg } from "./bee";
+import { readStored, removeStored, writeStored } from "./storage";
 import { sceneHtml } from "./scene";
 import { castPanelHtml, castSupportedHere, displayAvailable, reconnectCast, startCast, viewerDevice } from "./cast";
 import {
@@ -47,6 +48,7 @@ import {
   type StatusModel,
 } from "./status";
 import { historyPayload, rememberReveal } from "./history";
+import { GAME_NAME } from "../shared/brand";
 
 type Screen = "home" | "create" | "join" | "room";
 
@@ -69,7 +71,7 @@ interface RoundView {
 const app = document.querySelector<HTMLDivElement>("#app")!;
 const state = {
   screen: "home" as Screen,
-  nickname: localStorage.getItem("hearthbee.nickname") ?? "",
+  nickname: readStored("whizzlebee.nickname", "hearthbee.nickname") ?? "",
   difficulty: "medium" as Difficulty,
   category: "all" as CategoryId,
   game: "spelling" as GameId,
@@ -102,6 +104,7 @@ const state = {
   nextAt: null as number | null,
   lastHostId: "",
   roomClosed: "",
+  leaving: false,
   lastAnnounce: "",
   shownSecond: -1,
   castOpen: false,
@@ -202,7 +205,7 @@ function retryConnect(): void {
 
 function readSeat(): { code: string; token: string; nickname: string } | null {
   try {
-    return JSON.parse(localStorage.getItem("hearthbee.seat") || "null");
+    return JSON.parse(readStored("whizzlebee.seat", "hearthbee.seat") || "null");
   } catch {
     return null;
   }
@@ -210,12 +213,12 @@ function readSeat(): { code: string; token: string; nickname: string } | null {
 
 function saveSeat(): void {
   if (!state.code || !state.seatToken) return;
-  localStorage.setItem("hearthbee.seat", JSON.stringify({ code: state.code, token: state.seatToken, nickname: state.nickname }));
-  localStorage.setItem("hearthbee.nickname", state.nickname);
+  writeStored("whizzlebee.seat", JSON.stringify({ code: state.code, token: state.seatToken, nickname: state.nickname }));
+  writeStored("whizzlebee.nickname", state.nickname);
 }
 
 function clearSeat(): void {
-  localStorage.removeItem("hearthbee.seat");
+  removeStored("whizzlebee.seat", "hearthbee.seat");
 }
 
 function codeFromLocation(): string {
@@ -243,6 +246,10 @@ function onMessage(message: ServerMessage): void {
     return;
   }
   if (message.type === "roomGone") {
+    if (state.leaving || (state.screen === "home" && !state.snapshot)) {
+      state.leaving = false;
+      return;
+    }
     state.roomClosed = message.message || "This room has ended.";
     state.snapshot = null;
     state.round = null;
@@ -428,10 +435,10 @@ function render(): void {
   if (codeField) state.joinCode = codeField.value.toUpperCase();
   const previousAnswer = answerField?.value ?? "";
   app.innerHTML = `
-    ${sceneHtml()}
+    ${sceneHtml(state.screen === "home")}
     <div class="shell">
       <header class="top">
-        <div class="wordmark">${state.screen === "home" ? "" : "Hearthbee"}</div>
+        <div class="wordmark">${state.screen === "home" ? "" : GAME_NAME}</div>
         <div class="top-actions">
           <button class="icon-btn" id="open-cast" type="button" aria-label="Connect to TV"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h8" stroke="currentColor" stroke-width="2"/><path d="M7 14c2-2 8-2 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
           <button class="icon-btn" id="mute" type="button" aria-label="${effectsAreMuted() ? "Effects muted" : "Mute effects"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10H4Z" fill="currentColor"/>${effectsAreMuted() ? `<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2"/>` : `<path d="M16 9c2 1.5 2 4.5 0 6" fill="none" stroke="currentColor" stroke-width="2"/>`}</svg></button>
@@ -444,6 +451,7 @@ function render(): void {
     </div>
   `;
   document.body.classList.toggle("finale-on", Boolean(state.podium && serverNow() < state.podium.finaleEndsAt));
+  document.body.classList.toggle("on-home", state.screen === "home");
   document.body.classList.toggle("in-lobby", snap?.phase === "lobby");
   document.body.classList.toggle("in-round", Boolean(state.round && (snap?.phase === "listen" || snap?.phase === "answer")));
   bind();
@@ -457,6 +465,12 @@ function render(): void {
     }
   }
   if (snap?.phase === "lobby") void drawQr();
+  if (state.screen === "home") {
+    fitLogo();
+    void document.fonts?.ready.then(() => {
+      if (state.screen === "home") fitLogo();
+    });
+  }
   fitDock();
   paintLetters();
   document.querySelector<HTMLInputElement>("#answer")?.addEventListener("input", paintLetters);
@@ -484,7 +498,7 @@ function phaseEnd(): number | null {
 
 function currentStatus(): StatusModel {
   if (state.screen === "home") {
-    return { now: "Hearthbee", next: "Create a room or join with a code.", announce: "Create a room or join with a code.", progress: "", endsAt: null, spanMs: null, count: null };
+    return { now: GAME_NAME, next: "Create a room or join with a code.", announce: "Create a room or join with a code.", progress: "", endsAt: null, spanMs: null, count: null };
   }
   if (state.screen === "create") {
     return { now: "Create a game", next: "Open the room when you are ready.", announce: "Open the room when you are ready.", progress: "", endsAt: null, spanMs: null, count: null };
@@ -607,7 +621,7 @@ function currentStatus(): StatusModel {
     const wait = `Waiting for ${hostName(snap)} to start another game.`;
     return { now: "That's the game", next: wait, announce: wait, progress: "", endsAt: null, spanMs: null, count: null };
   }
-  return { now: "Hearthbee", next: "", announce: "Hearthbee", progress: "", endsAt: null, spanMs: null, count: null };
+  return { now: GAME_NAME, next: "", announce: GAME_NAME, progress: "", endsAt: null, spanMs: null, count: null };
 }
 
 async function openCastPanel(): Promise<void> {
@@ -668,7 +682,7 @@ function homeHtml(): string {
     <section class="home">
       <div class="home-hero">
         ${logoSvg()}
-        <div class="home-bee">${beeSvg({ id: "mascot", mood: "idle", size: 168, title: "Hearthbee bee", mascot: true })}</div>
+        <div class="home-bee">${beeSvg({ id: "mascot", mood: "idle", size: 168, title: `${GAME_NAME} bee`, mascot: true })}</div>
         ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
       </div>
       <div class="home-actions">
@@ -777,7 +791,9 @@ function lobbyHtml(): string {
           ${snap.players.map((player) => `
             <li class="cell ${player.ready ? "is-ready" : ""}">
               ${avatarHtml(player.id, player.ready ? "cheering" : "idle", 56)}
-              <span class="who-chip">${escapeHtml(player.nickname)}${player.host ? " · host" : ""}${player.id === state.playerId ? " · you" : ""}<span class="meta">${snap.settings.teamMode && player.teamId ? `${escapeHtml(snap.teams.find((team) => team.id === player.teamId)?.name ?? "")} · ` : ""}${player.connected ? (player.ready ? "Ready" : "Not ready") : "Away"}</span></span>
+              <span class="who-chip">${escapeHtml(player.nickname)}</span>
+              <span class="meta">${player.host ? "Host · " : ""}${player.id === state.playerId ? "You · " : ""}${player.connected ? (player.ready ? "Ready" : "Not ready") : "Away"}</span>
+              <span class="tick" aria-hidden="true">${player.ready ? "✓" : ""}</span>
             </li>`).join("")}
         </ul>
         <div class="wait-card">${beeSvg({ id: "mascot", mood: "idle", size: 56, title: "Waiting" })}<span>${snap.players.filter((player) => player.ready).length} ready</span></div>
@@ -785,9 +801,10 @@ function lobbyHtml(): string {
         ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
         ${reactionBar()}
       </section>
-      <section class="lobby-tools">
-        <p class="note">${escapeHtml(labelFor(snap))}</p>
-        ${isMathsSettings(snap.settings) ? "" : `<p class="note">British spelling is used. American spellings count too.</p>`}
+      <p class="note">${escapeHtml(labelFor(snap))}</p>
+      ${isMathsSettings(snap.settings) ? "" : `<p class="note">British spelling is used. American spellings count too.</p>`}
+      <details class="lobby-tools" ${me?.host ? "open" : ""}>
+        <summary>Room settings</summary>
         <div class="row-actions">
           <button type="button" id="test-sound">Test sound</button>
         </div>
@@ -797,7 +814,7 @@ function lobbyHtml(): string {
         ${me?.host ? gameSwitchHtml(snap) : ""}
         ${me?.host && !isMathsSettings(snap.settings) ? speakerControls(snap) : ""}
         ${teamLobbyHtml(snap, Boolean(me?.host))}
-      </section>
+      </details>
     </div>
     <div class="dock lobby-dock">
       <button class="primary" id="ready" type="button">${me?.ready ? "Ready" : "Tap when you are ready"}</button>
@@ -889,6 +906,7 @@ function roundHtml(): string {
     <div class="listen-stage round-stage">
       ${round.final ? `<p class="note" data-testid="double-points">Last word. Double points.</p>` : ""}
       ${round.waiting ? `<p class="lede">You joined during a round. You can play from the next one.</p>` : ""}
+      <p class="round-cue">${round.waiting ? "Next word soon" : open ? (me?.submitted ? "Locked in" : "Type the word") : "Listen"}</p>
       ${round.speak ? `<button class="speaker ${state.playing ? "is-playing" : ""}" type="button" data-hear="word" aria-label="Replay word"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l10-8v28L16 30H8Z" fill="#1a1408"/><path d="M32 16c6 4 6 12 0 16" fill="none" stroke="#1a1408" stroke-width="3" stroke-linecap="round"/></svg></button>` : `<p class="listen-state" data-testid="listen-state">Listen to ${escapeHtml(round.speakerName ?? "the reader")}.</p>`}
       ${state.playing && round.speak ? `<p class="listen-state sr-only" data-testid="playing">Playing...</p>` : ""}
       ${state.hearFailed && round.speak ? `<button class="tap-hear" id="tap-hear" type="button">Tap to hear the word</button>` : ""}
@@ -1069,10 +1087,12 @@ function bind(): void {
     render();
   });
   document.querySelector("#leave")?.addEventListener("click", () => {
+    state.leaving = true;
     send({ type: "leave" });
     clearSeat();
     state.snapshot = null;
     state.screen = "home";
+    state.roomClosed = "";
     state.round = null;
     state.reveal = null;
     state.board = null;
@@ -1200,7 +1220,7 @@ function bind(): void {
   });
   document.querySelector("#share")?.addEventListener("click", async () => {
     const url = `${location.origin}/j/${state.code}`;
-    if (navigator.share) await navigator.share({ title: "Hearthbee", text: `Join my spelling game. Code ${state.code}`, url });
+    if (navigator.share) await navigator.share({ title: GAME_NAME, text: `Join my ${GAME_NAME} game. Code ${state.code}`, url });
     else {
       await navigator.clipboard.writeText(url);
       state.notice = "Link copied.";
@@ -1245,7 +1265,9 @@ function paintLetters(): void {
   const input = document.querySelector<HTMLInputElement>("#answer");
   if (!host || !input || input.inputMode === "numeric") return;
   const letters = [...input.value.toUpperCase()];
-  host.innerHTML = letters.map((letter) => `<span class="filled">${escapeHtml(letter)}</span>`).join("");
+  host.innerHTML = letters.length
+    ? letters.map((letter) => `<span class="filled">${escapeHtml(letter)}</span>`).join("")
+    : `<span></span><span></span><span></span><span></span>`;
 }
 
 function fitDock(): void {

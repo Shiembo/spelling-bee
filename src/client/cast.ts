@@ -101,7 +101,7 @@ export async function startCast(code: string): Promise<{ ok: true; connection: C
   const request = new (presentationCtor()!)([tvAddress(code)]);
   try {
     const connection = await request.start();
-    sessionStorage.setItem("hearthbee.cast", connection.id);
+    sessionStorage.setItem("whizzlebee.cast", connection.id);
     return { ok: true, connection };
   } catch (error) {
     const name = error instanceof DOMException ? error.name : "";
@@ -111,7 +111,7 @@ export async function startCast(code: string): Promise<{ ok: true; connection: C
 }
 
 export async function reconnectCast(code: string): Promise<Connection | null> {
-  const id = sessionStorage.getItem("hearthbee.cast");
+  const id = sessionStorage.getItem("whizzlebee.cast") ?? sessionStorage.getItem("hearthbee.cast");
   const ctor = presentationCtor();
   if (!id || !ctor) return null;
   const request = new ctor([tvAddress(code)]);

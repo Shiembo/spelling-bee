@@ -13,6 +13,7 @@ import {
   type TvRound,
 } from "../shared/tv";
 import { paintStatusClock, scoresCountdownLabel, secondsLeft, type StatusModel } from "./status";
+import { GAME_NAME } from "../shared/brand";
 import {
   audioNeedsTap,
   isUnlocked,
@@ -368,7 +369,7 @@ function render(): void {
   root.innerHTML = `
     <div class="tv-shell">
       <header class="tv-top">
-        <div class="tv-mark">Hearthbee</div>
+        <div class="tv-mark">${GAME_NAME}</div>
         <div class="tv-top-meta">${state.snapshot ? `Room ${escapeHtml(state.snapshot.code)}` : "TV screen"}</div>
       </header>
       <main class="tv-main">${screenHtml()}</main>
@@ -430,8 +431,8 @@ function codeHtml(): string {
           <span>Room code</span>
           <input id="tv-code" type="text" maxlength="6" value="${escapeHtml(state.typedCode)}" autocapitalize="characters" autocomplete="off" spellcheck="false" />
         </label>
-        <p class="tv-note">Use the arrow keys to change a letter, then Open the room.</p>
         <button type="submit">Open the room</button>
+        <p class="tv-note">Use the arrow keys to change a letter, then Open the room.</p>
       </form>
       ${state.error ? `<p class="tv-error">${escapeHtml(state.error)}</p>` : ""}
     </section>

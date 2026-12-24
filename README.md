@@ -1,4 +1,4 @@
-# Hearthbee
+# Whizzlebee
 
 A real-time spelling game for everyone in the room. One person opens a room, everyone else joins with a short code or a link, and each round is a word read aloud.
 

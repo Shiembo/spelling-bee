@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { beginRound, createRoom, makePlayer, maybeAdvanceFromAnswers, submitAnswer, tickRoom, type WordEntry } from "../../src/shared/engine";
+import { beginRound, createRoom, makePlayer, maybeAdvanceFromAnswers, revealPayload, revealRound, submitAnswer, tickRoom, type WordEntry } from "../../src/shared/engine";
 import { pauseRoom, removePlayer, restartRoom, resumeRoom, seatWasRemoved } from "../../src/shared/host-controls";
+import { beginKnowledgeRound, knowledgeRevealPayload, revealKnowledgeRound, submitKnowledgeAnswer } from "../../src/shared/knowledge-engine";
+import type { KnowledgeQuestion } from "../../src/shared/knowledge";
+import { beginMathRound, mathsRevealPayload, revealMathRound, submitMathAnswer } from "../../src/shared/maths-engine";
 
 const word: WordEntry = {
   id: "w1",
@@ -122,5 +125,68 @@ describe("host controls", () => {
     expect(room.phaseEndsAt).toBeNull();
     expect(room.pausedAt).toBeNull();
     expect(room.players.every((player) => player.score === 0)).toBe(true);
+  });
+
+  it("keeps speed points and the first-right order after a pause", () => {
+    const spelling = roomWithGuest();
+    beginRound(spelling, word, { wordMs: 10, slowMs: 10, sentenceMs: 10 }, 0, timings);
+    spelling.phase = "answer";
+    spelling.answerOpensAt = 1000;
+    spelling.answerClosesAt = 20_000;
+    expect(submitAnswer(spelling, "host", "rabbit", 1200, timings)).toBeNull();
+    pauseRoom(spelling, "host", 1300);
+    resumeRoom(spelling, "host", 6300);
+    expect(submitAnswer(spelling, "guest", "rabbit", 6400, timings)).toBeNull();
+    revealRound(spelling, 6400, timings);
+    const spellingReveal = revealPayload(spelling)!;
+    const spellingHost = spellingReveal.attempts.find((attempt) => attempt.playerId === "host")!;
+    const spellingGuest = spellingReveal.attempts.find((attempt) => attempt.playerId === "guest")!;
+    const spellingOpens = spelling.answerOpensAt!;
+    expect(Math.max(0, (spelling.players[0]!.submittedAt ?? spellingOpens) - spellingOpens)).toBe(200);
+    expect(Math.max(0, (spelling.players[1]!.submittedAt ?? spellingOpens) - spellingOpens)).toBe(400);
+    expect(spellingHost.points).toBeGreaterThan(spellingGuest.points);
+    expect(spelling.players[0]!.score).toBeGreaterThan(spelling.players[1]!.score);
+
+    const maths = roomWithGuest();
+    maths.settings.game = "maths";
+    maths.settings.topic = "mix";
+    const question = beginMathRound(maths, 1000, timings, () => 0);
+    expect(question).toBeTruthy();
+    expect(submitMathAnswer(maths, "host", String(question!.answer), 1200, timings)).toBeNull();
+    pauseRoom(maths, "host", 1300);
+    resumeRoom(maths, "host", 6300);
+    expect(submitMathAnswer(maths, "guest", String(question!.answer), 6400, timings)).toBeNull();
+    revealMathRound(maths, 6400, timings);
+    const mathsReveal = mathsRevealPayload(maths)!;
+    expect(mathsReveal.fastest[0]?.nickname).toBe("Ada");
+    expect(mathsReveal.attempts.find((attempt) => attempt.playerId === "host")!.elapsedMs).toBe(200);
+    expect(mathsReveal.attempts.find((attempt) => attempt.playerId === "guest")!.elapsedMs).toBe(400);
+    expect(maths.players[0]!.score).toBeGreaterThan(maths.players[1]!.score);
+
+    const knowledge = roomWithGuest();
+    knowledge.settings.game = "knowledge";
+    knowledge.settings.subject = "cameroon";
+    const bank: KnowledgeQuestion[] = [{
+      id: "cameroon-test",
+      subject: "cameroon",
+      level: "easy",
+      question: "What is the capital of Cameroon?",
+      answer: "Yaounde",
+      accept: [],
+      strict: false,
+      fact: "Yaounde is the capital.",
+      source: "https://example.test/cameroon",
+    }];
+    expect(beginKnowledgeRound(knowledge, bank, 1000, timings, () => 0)).toBeTruthy();
+    expect(submitKnowledgeAnswer(knowledge, bank, "host", "Yaounde", 1200, timings)).toBeNull();
+    pauseRoom(knowledge, "host", 1300);
+    resumeRoom(knowledge, "host", 6300);
+    expect(submitKnowledgeAnswer(knowledge, bank, "guest", "Yaounde", 6400, timings)).toBeNull();
+    revealKnowledgeRound(knowledge, bank, 6400, timings);
+    const knowledgeReveal = knowledgeRevealPayload(knowledge, bank)!;
+    expect(knowledgeReveal.fastest[0]?.nickname).toBe("Ada");
+    expect(knowledgeReveal.attempts.find((attempt) => attempt.playerId === "host")!.elapsedMs).toBe(200);
+    expect(knowledgeReveal.attempts.find((attempt) => attempt.playerId === "guest")!.elapsedMs).toBe(400);
+    expect(knowledge.players[0]!.score).toBeGreaterThan(knowledge.players[1]!.score);
   });
 });

@@ -802,7 +802,7 @@ function lobbyHtml(): string {
             </li>`;
           }).join("")}
         </ul>
-        ${teamLobbyHtml(snap, Boolean(me?.host))}
+        ${teamLobbyHtml(snap, Boolean(me?.host), me?.teamId ?? null)}
         <div class="wait-card">${beeSvg({ id: "mascot", mood: "idle", size: 56, title: "Waiting" })}<span>${snap.players.filter((player) => player.ready).length} ready</span></div>
         ${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}
         ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}

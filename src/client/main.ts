@@ -807,6 +807,7 @@ function lobbyHtml(): string {
           }).join("")}
         </ul>
         ${teamLobbyHtml(snap, Boolean(me?.host))}
+        ${doubleItCardHtml(snap, state.playerId)}
         <div class="wait-card">${beeSvg({ id: "mascot", mood: "idle", size: 56, title: "Waiting" })}<span>${snap.players.filter((player) => player.ready).length} ready</span></div>
         ${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}
         ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
@@ -826,7 +827,6 @@ function lobbyHtml(): string {
         ${me?.host && !isMathsSettings(snap.settings) ? speakerControls(snap) : ""}
         ${forfeitLobbyHtml(snap, Boolean(me?.host))}
       </details>
-      ${doubleItCardHtml(snap, state.playerId)}
     </div>
     <div class="dock lobby-dock">
       <button class="primary" id="ready" type="button">${me?.ready ? "Ready" : "Tap when you are ready"}</button>

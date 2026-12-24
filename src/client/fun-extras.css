@@ -6,6 +6,20 @@
   color: #fff8ee;
   text-align: left;
 }
+body.in-lobby #main { padding-bottom: 220px; }
+.forfeit-toggle .segment button, .forfeit-card .secondary {
+  min-height: 48px;
+  border: 0;
+  border-radius: 16px;
+  padding: 0 14px;
+  background: #0b3340;
+  color: #fff8ee;
+  font-weight: 800;
+}
+.forfeit-toggle .segment button[aria-pressed="true"] {
+  background: var(--honey);
+  color: #1a1408;
+}
 .double-card.is-on { background: #c9841a; color: #1a1408; }
 .double-card.is-on .note, .double-card.is-on .kicker { color: #1a1408; }
 .double-card .primary { margin-top: 10px; }

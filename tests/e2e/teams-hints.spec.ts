@@ -124,8 +124,8 @@ test("a hint stays private, scores half, and still halves the doubled final word
   await spell(host, "colour");
   await spell(guest, "colour");
   await expect(host.getByTestId("reveal-word")).toHaveText("colour", { timeout: 20_000 });
-  const hostPoints = Number((await host.getByText(/Correct\. \d+ points\./).innerText()).match(/(\d+) points/)?.[1]);
-  const guestPoints = Number((await guest.getByText(/Correct\. \d+ points\./).innerText()).match(/(\d+) points/)?.[1]);
+  const hostPoints = Number(await host.locator("[data-earn]").getAttribute("data-earn"));
+  const guestPoints = Number(await guest.locator("[data-earn]").getAttribute("data-earn"));
   expect(guestPoints).toBeGreaterThanOrEqual(1000);
   expect(hostPoints).toBeGreaterThan(0);
   expect(hostPoints).toBeLessThanOrEqual(guestPoints);
@@ -190,7 +190,8 @@ test("twenty players finish a team game after one drop", async ({ browser }, tes
   await host.getByRole("button", { name: "Shuffle teams" }).click();
   await expect(host.locator(".players .meta", { hasText: /Foxes|Herons|Badgers|Otters/ }).first()).toBeVisible();
 
-  for (const page of pages) await page.getByRole("button", { name: /ready/i }).click();
+  await host.locator("#ready").click();
+  await host.getByRole("button", { name: "Start without waiting" }).click();
   await expect(host.locator("#answer")).toBeEnabled({ timeout: 20_000 });
 
   await contexts[7]!.close();

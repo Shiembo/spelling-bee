@@ -11,7 +11,8 @@ export type Effect =
   | "streak"
   | "rank"
   | "drum"
-  | "win";
+  | "win"
+  | "double";
 
 let unlocked = false;
 let htmlUnlocked = false;
@@ -370,7 +371,10 @@ export function tone(kind: Effect): void {
     window.setTimeout(() => beep(659, 0.12, "sine", 0.045), 90);
   } else if (kind === "rank") beep(587, 0.14, "sine", 0.04, 784);
   else if (kind === "drum") beep(90, 0.08, "triangle", 0.06);
-  else beep(523, 0.4, "sine", 0.06, 784);
+  else if (kind === "double") {
+    beep(392, 0.1, "sine", 0.05);
+    window.setTimeout(() => beep(784, 0.16, "sine", 0.055), 90);
+  } else beep(523, 0.4, "sine", 0.06, 784);
 }
 
 export function haptic(pattern: number | number[]): void {

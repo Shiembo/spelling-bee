@@ -65,6 +65,7 @@ export function mathsRoundHtml(input: {
   submittedNames: string[];
   notice: string;
   error: string;
+  banner?: string;
 }): string {
   return `
     <div class="round-bar">
@@ -74,6 +75,7 @@ export function mathsRoundHtml(input: {
     </div>
     <div class="listen-stage round-stage">
       ${input.final ? `<p class="note" data-testid="double-points">Last question. Double points.</p>` : ""}
+      ${input.banner ?? ""}
       ${input.waiting ? `<p class="lede">You joined during a round. You can play from the next one.</p>` : `<p class="round-cue">${input.submitted ? "Locked in" : "Type the answer"}</p>`}
       <div class="math-question" data-testid="math-question" aria-label="${escapeMath(spokenMathsPrompt(input.prompt))}">${escapeMath(input.prompt)}</div>
       <p class="submitted">${input.submittedNames.length ? `In: ${input.submittedNames.map(escapeMath).join(", ")}` : "Nobody has sent an answer yet."}</p>
@@ -107,6 +109,7 @@ export function mathsRevealHtml(input: {
   you: RevealAttempt | null;
   attempts: RevealAttempt[];
   reactions: string;
+  extra?: string;
 }): string {
   const first = firstRevealLine(input.fastest);
   const rest = input.fastest.filter((entry, index) => index > 0 && entry.elapsedMs !== input.fastest[0]?.elapsedMs).slice(0, 3);
@@ -124,6 +127,7 @@ export function mathsRevealHtml(input: {
     <ul class="score-chips">
       ${input.attempts.map((attempt) => `<li><span>${escapeMath(attempt.nickname)}</span><strong>${attempt.correct ? `+${attempt.points}` : "0"}</strong></li>`).join("")}
     </ul>
+    ${input.extra ?? ""}
     ${input.reactions}
   `;
 }

@@ -17,6 +17,7 @@ import { hintedPoints, resetHints, usedHintThisRound } from "./hints.js";
 import { assignSmallestTeam } from "./teams.js";
 import { isGameId, isMathsTopic, type MathsQuestion } from "./maths.js";
 import { comparePreference, seenCounts, type PlayHistory } from "./history.js";
+import { applyDoubleItPoints, lockDoubleItForRound, playerDoubledThisRound, resetDoubleIt, shownDoublePoints } from "./double-it.js";
 
 export interface WordEntry {
   id: string;
@@ -56,6 +57,10 @@ export interface EnginePlayer {
   firsts: number;
   recentWords: string[];
   recentMaths: string[];
+  doubleItUsed: boolean;
+  doubleItArmed: boolean;
+  doubleItRound: number | null;
+  doubleItPaid: boolean;
 }
 
 export interface RoundRecord {
@@ -234,6 +239,10 @@ export function makePlayer(id: string, nickname: string, seatToken: string, now:
     firsts: 0,
     recentWords: [],
     recentMaths: [],
+    doubleItUsed: false,
+    doubleItArmed: false,
+    doubleItRound: null,
+    doubleItPaid: false,
   };
 }
 
@@ -452,6 +461,7 @@ export function beginRound(
     accept: word.accept,
     category: word.category,
   });
+  lockDoubleItForRound(room);
 }
 
 export function submitAnswer(
@@ -514,8 +524,14 @@ export function revealRound(room: GameRoom, now: number, timings: Timings = DEFA
         streakAfter: player.streak,
         finalRound,
       });
-      player.score += hintedPoints(scored.total, usedHintThisRound(room, player.id));
+      player.score += applyDoubleItPoints(
+        player,
+        room.roundIndex,
+        hintedPoints(scored.total, usedHintThisRound(room, player.id)),
+        true,
+      );
     } else {
+      applyDoubleItPoints(player, room.roundIndex, 0, false);
       player.streak = 0;
       if (attempt) {
         const distance = editDistance(attempt, word.word);
@@ -540,6 +556,8 @@ export function revealPayload(room: GameRoom): { attempts: RevealAttempt[]; word
     correct: player.submitted && answersMatch(player.attempt, room.current!.word, room.current!.accept),
     points: 0,
     streak: player.streak,
+    doubled: false,
+    doublePaid: false,
   }));
   // Points for this round are score delta; recompute from stored attempt for display.
   const finalRound = room.roundIndex >= room.settings.rounds;
@@ -549,13 +567,26 @@ export function revealPayload(room: GameRoom): { attempts: RevealAttempt[]; word
     const player = room.players.find((entry) => entry.id === attempt.playerId);
     if (!player || !attempt.correct) continue;
     const elapsed = Math.max(0, (player.submittedAt ?? opens) - opens);
-    attempt.points = hintedPoints(scoreAnswer({
-      correct: true,
-      elapsedMs: elapsed,
-      answerMs,
-      streakAfter: player.streak,
-      finalRound,
-    }).total, usedHintThisRound(room, player.id));
+    attempt.points = shownDoublePoints(
+      player,
+      room.roundIndex,
+      hintedPoints(scoreAnswer({
+        correct: true,
+        elapsedMs: elapsed,
+        answerMs,
+        streakAfter: player.streak,
+        finalRound,
+      }).total, usedHintThisRound(room, player.id)),
+      true,
+    );
+    attempt.doubled = playerDoubledThisRound(player, room.roundIndex);
+    attempt.doublePaid = Boolean(attempt.doubled && attempt.correct);
+  }
+  for (const attempt of attempts) {
+    const player = room.players.find((entry) => entry.id === attempt.playerId);
+    if (!player || attempt.correct) continue;
+    attempt.doubled = playerDoubledThisRound(player, room.roundIndex);
+    attempt.doublePaid = false;
   }
   return {
     attempts,
@@ -701,8 +732,13 @@ export function resetForReplay(room: GameRoom, now: number): void {
     player.fastestMs = null;
     player.closestMiss = null;
     player.firsts = 0;
+    player.doubleItUsed = false;
+    player.doubleItArmed = false;
+    player.doubleItRound = null;
+    player.doubleItPaid = false;
   }
   resetHints(room);
+  resetDoubleIt(room);
 }
 
 export function updateSettings(room: GameRoom, playerId: string, settings: RoomSettings, now: number): string | null {
@@ -798,5 +834,7 @@ export function publicPlayers(room: GameRoom) {
     waiting: player.waiting,
     teamId: player.teamId ?? null,
     hintUsed: Boolean(player.hintUsed),
+    doubleItUsed: Boolean(player.doubleItUsed),
+    doubleItArmed: Boolean(player.doubleItArmed),
   }));
 }

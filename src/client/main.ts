@@ -1,4 +1,5 @@
 import "./styles.css";
+import "./fun-extras.css";
 import QRCode from "qrcode";
 import { CATEGORIES, DEFAULT_ROUNDS, DIFFICULTIES, type CategoryId, type Difficulty } from "../shared/constants";
 import { markAttempt, spellingLine } from "../shared/matching";
@@ -49,6 +50,7 @@ import {
 } from "./status";
 import { historyPayload, rememberReveal } from "./history";
 import { GAME_NAME } from "../shared/brand";
+import { doubleItCardHtml, doubleItRevealHtml, doubleItRoundBanner } from "./double-it-view";
 
 type Screen = "home" | "create" | "join" | "room";
 
@@ -346,6 +348,7 @@ function onMessage(message: ServerMessage): void {
       tone("bad");
       haptic([20, 40, 20]);
     }
+    if (message.attempts.some((attempt) => attempt.doubled)) tone("double");
     render();
     return;
   }
@@ -766,6 +769,8 @@ function countdownHtml(): string {
       <p class="kicker">Starting</p>
       <div class="big-count" data-count data-testid="countdown">${left || "Go"}</div>
       <p class="lede">${isMathsSettings(snap.settings) ? "First question next." : "Listen next."}</p>
+      ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
+      ${doubleItCardHtml(snap, state.playerId)}
     </div>
   `;
 }
@@ -816,6 +821,7 @@ function lobbyHtml(): string {
         ${me?.host && !isMathsSettings(snap.settings) ? speakerControls(snap) : ""}
         ${teamLobbyHtml(snap, Boolean(me?.host))}
       </details>
+      ${doubleItCardHtml(snap, state.playerId)}
     </div>
     <div class="dock lobby-dock">
       <button class="primary" id="ready" type="button">${me?.ready ? "Ready" : "Tap when you are ready"}</button>
@@ -892,6 +898,7 @@ function roundHtml(): string {
       submittedNames: state.submittedNames,
       notice: state.notice,
       error: state.error,
+      banner: doubleItRoundBanner(me ?? null),
     });
   }
   const left = Math.max(0, round.answerClosesAt - serverNow());
@@ -906,6 +913,7 @@ function roundHtml(): string {
     </div>
     <div class="listen-stage round-stage">
       ${round.final ? `<p class="note" data-testid="double-points">Last word. Double points.</p>` : ""}
+      ${doubleItRoundBanner(me ?? null)}
       ${round.waiting ? `<p class="lede">You joined during a round. You can play from the next one.</p>` : ""}
       <p class="round-cue">${round.waiting ? "Next word soon" : open ? (me?.submitted ? "Locked in" : "Type the word") : "Listen"}</p>
       ${round.speak ? `<button class="speaker ${state.playing ? "is-playing" : ""}" type="button" data-hear="word" aria-label="Replay word"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l10-8v28L16 30H8Z" fill="#1a1408"/><path d="M32 16c6 4 6 12 0 16" fill="none" stroke="#1a1408" stroke-width="3" stroke-linecap="round"/></svg></button>` : `<p class="listen-state" data-testid="listen-state">Listen to ${escapeHtml(round.speakerName ?? "the reader")}.</p>`}
@@ -946,6 +954,7 @@ function revealHtml(): string {
       you: reveal.you,
       attempts: reveal.attempts,
       reactions: reactionBar(),
+      extra: doubleItRevealHtml(reveal.attempts),
     });
   }
   if (!reveal) return `<p class="lede">${mathsNow() ? "Marking the answers…" : "Marking the spellings…"}</p>`;
@@ -963,6 +972,7 @@ function revealHtml(): string {
       <ul class="score-chips">
         ${reveal.attempts.map((attempt) => `<li>${avatarHtml(attempt.playerId, attempt.correct ? "cheering" : "wincing", 56)}<span>${escapeHtml(attempt.nickname)}</span><strong>${attempt.correct ? `+${attempt.points}` : "0"}</strong></li>`).join("")}
       </ul>
+      ${doubleItRevealHtml(reveal.attempts)}
       ${reactionBar()}
     </section>
   `;
@@ -992,6 +1002,8 @@ function boardHtml(): string {
         </li>`;
       }).join("")}
     </ol>
+    ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
+    ${doubleItCardHtml(state.snapshot, state.playerId)}
     ${reactionBar()}
   `;
 }
@@ -1233,6 +1245,7 @@ function bind(): void {
     button.addEventListener("click", () => send({ type: "pickTeam", teamId: button.dataset.pickTeam }));
   });
   document.querySelector("#hint")?.addEventListener("click", () => send({ type: "hint" }));
+  document.querySelector("#play-double-it")?.addEventListener("click", () => send({ type: "playDoubleIt" }));
   document.querySelector("#start")?.addEventListener("click", () => send({ type: "start" }));
   document.querySelector("#copy")?.addEventListener("click", async () => {
     await navigator.clipboard.writeText(`${location.origin}/j/${state.code}`);

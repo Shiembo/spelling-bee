@@ -22,6 +22,8 @@ export interface PublicPlayer {
   waiting: boolean;
   teamId: string | null;
   hintUsed: boolean;
+  doubleItUsed?: boolean;
+  doubleItArmed?: boolean;
 }
 
 export interface TeamStanding {
@@ -77,6 +79,8 @@ export interface RevealAttempt {
   points: number;
   streak: number;
   elapsedMs?: number | null;
+  doubled?: boolean;
+  doublePaid?: boolean;
 }
 
 export interface LeaderboardRow {
@@ -111,6 +115,7 @@ export type ClientMessage =
   | { type: "pickTeam"; teamId: string }
   | { type: "shuffleTeams" }
   | { type: "hint" }
+  | { type: "playDoubleIt" }
   | { type: "ping"; t: number }
   | { type: "leave" }
   | { type: "watch"; code: string };

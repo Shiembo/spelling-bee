@@ -21,6 +21,7 @@ import {
   type MathsQuestion,
 } from "./maths.js";
 import { comparePreference, seenCounts } from "./history.js";
+import { applyDoubleItPoints, lockDoubleItForRound, playerDoubledThisRound, shownDoublePoints } from "./double-it.js";
 
 export interface MathsRevealAttempt extends RevealAttempt {
   elapsedMs: number | null;
@@ -84,6 +85,7 @@ export function beginMathRound(
   room.timesUpAt = null;
   room.updatedAt = now;
   room.mathHistory.push({ prompt: built.prompt, answer: built.answer, working: built.working });
+  lockDoubleItForRound(room);
   void timings;
   return built;
 }
@@ -136,14 +138,20 @@ export function revealMathRound(room: GameRoom, now: number, timings: Timings = 
       player.correctCount += 1;
       const elapsed = Math.max(0, (player.submittedAt ?? now) - opens);
       if (player.fastestMs == null || elapsed < player.fastestMs) player.fastestMs = elapsed;
-      player.score += scoreMathsAnswer({
-        correct: true,
-        elapsedMs: elapsed,
-        answerMs,
-        streakAfter: player.streak,
-        finalRound,
-      }).total;
+      player.score += applyDoubleItPoints(
+        player,
+        room.roundIndex,
+        scoreMathsAnswer({
+          correct: true,
+          elapsedMs: elapsed,
+          answerMs,
+          streakAfter: player.streak,
+          finalRound,
+        }).total,
+        true,
+      );
     } else {
+      applyDoubleItPoints(player, room.roundIndex, 0, false);
       player.streak = 0;
     }
   }
@@ -176,7 +184,7 @@ export function mathsRevealPayload(room: GameRoom): MathsRevealPayload | null {
     const given = player.submitted ? parseMathsAnswer(player.attempt) : null;
     const correct = given != null && given === room.currentMaths!.answer;
     const elapsedMs = player.submitted ? Math.max(0, (player.submittedAt ?? opens) - opens) : null;
-    const points = correct
+    const raw = correct
       ? scoreMathsAnswer({
           correct: true,
           elapsedMs: elapsedMs ?? 0,
@@ -185,6 +193,8 @@ export function mathsRevealPayload(room: GameRoom): MathsRevealPayload | null {
           finalRound,
         }).total
       : 0;
+    const doubled = playerDoubledThisRound(player, room.roundIndex);
+    const points = shownDoublePoints(player, room.roundIndex, raw, correct);
     return {
       playerId: player.id,
       nickname: player.nickname,
@@ -193,6 +203,8 @@ export function mathsRevealPayload(room: GameRoom): MathsRevealPayload | null {
       points,
       streak: player.streak,
       elapsedMs,
+      doubled,
+      doublePaid: Boolean(doubled && correct),
     };
   });
   const fastest = attempts

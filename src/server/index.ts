@@ -53,6 +53,7 @@ import { MIN_ROUNDS } from "../shared/constants.js";
 import type { Difficulty } from "../shared/constants.js";
 import type { ClientMessage, LobbySnapshot, RoomSettings, ServerMessage } from "../shared/protocol.js";
 import { hintForRejoin, requestHint, resetHints } from "../shared/hints.js";
+import { playDoubleIt } from "../shared/double-it.js";
 import { pickTeam, setTeamMode, shuffleTeams, teamStandings } from "../shared/teams.js";
 import { CATEGORIES } from "../shared/constants.js";
 import { REACTIONS } from "../shared/protocol.js";
@@ -754,6 +755,13 @@ function handle(socket: WebSocket, raw: string): void {
       send(socket, { type: "hint", ...result.hint });
       broadcastState(room);
     }
+    return;
+  }
+
+  if (message.type === "playDoubleIt") {
+    const problem = playDoubleIt(room, playerId, now());
+    if (problem) send(socket, { type: "error", code: "double-it", message: problem });
+    else broadcastState(room);
     return;
   }
 

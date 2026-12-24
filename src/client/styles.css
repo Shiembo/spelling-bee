@@ -195,7 +195,9 @@ input[type="text"], select {
   outline: 3px solid #fff4cc; outline-offset: 1px;
 }
 #shuffle-teams { margin-top: 0; justify-self: start; }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.step { display: grid; justify-items: center; align-content: center; gap: 2px; padding: 10px 6px; text-align: center; }
+.step small { font-size: 0.78rem; font-weight: 700; line-height: 1.2; }
 .chips, .row-actions, .segment { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .tile-mark { width: 22px; height: 18px; background: var(--honey); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
 .create-go { margin-top: 12px; }
@@ -207,6 +209,7 @@ input[type="text"], select {
 .lobby-tv strong { font-size: 0.95rem; }
 .lobby-tv span { font-size: 0.72rem; font-weight: 700; line-height: 1.2; }
 .lobby-tv .tv-launch span { color: #d7efe8; }
+.lobby-tv #lobby-cast { padding: 8px 10px; align-content: center; }
 .lobby-tv #lobby-cast span { color: #ffe4e7; }
 .sign {
   background: #f0b429; color: #1a1408; border-radius: 22px; padding: 6px 10px 8px;

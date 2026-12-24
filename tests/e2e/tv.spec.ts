@@ -82,6 +82,19 @@ test("TV plus four players finish a game without leaking the word", async ({ bro
   await Promise.all(contexts.map((context) => context.close()));
 });
 
+test("the TV code page changes a letter with the arrow keys", async ({ page }) => {
+  await page.goto("/tv");
+  await expect(page.getByRole("heading", { name: "Show a room" })).toBeVisible();
+  await page.locator("#tv-code").press("ArrowUp");
+  await expect(page.locator(".tv-code-slots span").nth(0)).toHaveText("B");
+  await page.locator("#tv-code").press("ArrowRight");
+  await page.locator("#tv-code").press("ArrowUp");
+  await expect(page.locator(".tv-code-slots span").nth(1)).toHaveText("B");
+  await page.locator("#tv-code").press("ArrowLeft");
+  await page.locator("#tv-code").press("ArrowDown");
+  await expect(page.locator(".tv-code-slots span").nth(0)).toHaveText("A");
+});
+
 test("the TV reconnects and a missing room is explained", async ({ browser }) => {
   const hostContext = await browser.newContext();
   const tvContext = await browser.newContext();

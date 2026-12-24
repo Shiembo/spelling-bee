@@ -72,6 +72,9 @@ export interface LobbySnapshot {
   phaseEndsAt?: number | null;
   roundIndex?: number;
   roundTotal?: number;
+  paused?: boolean;
+  pausedBy?: string;
+  pausedAt?: number | null;
 }
 
 export interface RevealAttempt {
@@ -123,7 +126,12 @@ export type ClientMessage =
   | { type: "nextForfeit" }
   | { type: "ping"; t: number }
   | { type: "leave" }
-  | { type: "watch"; code: string };
+  | { type: "watch"; code: string }
+  | { type: "pause" }
+  | { type: "resume" }
+  | { type: "removePlayer"; playerId: string }
+  | { type: "restartGame" }
+  | { type: "endGame" };
 
 export type ServerMessage =
   | { type: "error"; code: string; message: string }
@@ -188,4 +196,5 @@ export type ServerMessage =
   | { type: "pong"; t: number; serverNow: number }
   | { type: "notice"; message: string }
   | { type: "watching"; code: string }
-  | { type: "roomGone"; message: string };
+  | { type: "roomGone"; message: string }
+  | { type: "removed"; message: string };

@@ -44,6 +44,9 @@ export function snapshotForTv(room: GameRoom, now: number, watching: boolean): L
     phaseEndsAt: room.phaseEndsAt,
     roundIndex: room.roundIndex,
     roundTotal: room.settings.rounds,
+    paused: room.pausedAt != null,
+    pausedBy: room.pausedBy,
+    pausedAt: room.pausedAt,
   };
 }
 

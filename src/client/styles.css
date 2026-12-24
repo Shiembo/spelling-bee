@@ -105,7 +105,16 @@ body:not(.on-home) .note, body:not(.on-home) .lede, body:not(.on-home) .listen-s
   width: 48px; height: 48px; margin-left: 8px; border: 0; border-radius: 16px;
   background: #0f4c58; color: var(--ink); box-shadow: 0 4px 0 #0a3038;
 }
-.top-actions #leave { width: auto; min-width: 72px; padding: 0 12px; }
+.top-actions #leave, .top-actions #host-controls { width: auto; min-width: 72px; padding: 0 12px; }
+.paused-banner { margin: 0 0 8px; padding: 10px 12px; border-radius: 14px; background: #0f4c58; color: #fff8ee; font-weight: 800; }
+.host-panel {
+  position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 6;
+  max-height: calc(100vh - 24px); overflow: auto;
+  background: #0f4c58; color: #fff8ee; border-radius: 20px; padding: 16px;
+  box-shadow: 0 8px 0 #0a3038;
+}
+.host-panel h2, .host-panel p, .host-panel .note, .host-panel .kicker { color: #fff8ee; }
+.host-panel button { width: 100%; margin-top: 8px; min-height: 48px; }
 #test-sound, #copy, #share, #lobby-cast { border: 0; }
 .icon-btn svg, .top-actions svg { width: 22px; height: 22px; display: block; margin: 0 auto; }
 

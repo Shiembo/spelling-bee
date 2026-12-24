@@ -35,6 +35,9 @@ export function resumeRoom(room: GameRoom, actorId: string, now: number): string
   room.finaleEndsAt = shift(room.finaleEndsAt, delta);
   room.timesUpAt = shift(room.timesUpAt, delta);
   room.readyWaitStartedAt = shift(room.readyWaitStartedAt, delta);
+  for (const player of room.players) {
+    player.submittedAt = shift(player.submittedAt, delta);
+  }
   room.pausedAt = null;
   room.pausedBy = "";
   room.updatedAt = now;

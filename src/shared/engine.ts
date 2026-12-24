@@ -16,6 +16,7 @@ import { answerWindowMs, scoreAnswer } from "./scoring.js";
 import { hintedPoints, resetHints, usedHintThisRound } from "./hints.js";
 import { assignSmallestTeam } from "./teams.js";
 import { isGameId, isMathsTopic, type MathsQuestion } from "./maths.js";
+import { comparePreference, seenCounts, type PlayHistory } from "./history.js";
 
 export interface WordEntry {
   id: string;
@@ -53,6 +54,8 @@ export interface EnginePlayer {
   hintUsed: boolean;
   hintedRound: number | null;
   firsts: number;
+  recentWords: string[];
+  recentMaths: string[];
 }
 
 export interface RoundRecord {
@@ -69,6 +72,8 @@ export interface GameRoom {
   settings: RoomSettings;
   players: EnginePlayer[];
   usedWordIds: string[];
+  gameWordIds: string[];
+  gameMathIds: string[];
   roundIndex: number;
   current: (WordEntry & { clips: ClipTiming }) | null;
   currentMaths: MathsQuestion | null;
@@ -141,7 +146,8 @@ export function cleanSettings(input: {
   const category = input.category;
   const rounds = Number(input.rounds ?? DEFAULT_ROUNDS);
   const game = input.game == null || input.game === "" ? "spelling" : input.game;
-  const topic = input.topic == null || input.topic === "" ? "bodmas" : input.topic;
+  const rawTopic = input.topic == null || input.topic === "" ? "mix" : input.topic;
+  const topic = rawTopic === "mixed" ? "mix" : rawTopic;
   if (difficulty !== "easy" && difficulty !== "medium" && difficulty !== "hard") return null;
   if (!isGameId(game) || !isMathsTopic(topic)) return null;
   const allowed = new Set([
@@ -175,6 +181,8 @@ export function createRoom(code: string, host: EnginePlayer, settings: RoomSetti
     settings,
     players: [host],
     usedWordIds: [],
+    gameWordIds: [],
+    gameMathIds: [],
     roundIndex: 0,
     current: null,
     currentMaths: null,
@@ -220,7 +228,14 @@ export function makePlayer(id: string, nickname: string, seatToken: string, now:
     hintUsed: false,
     hintedRound: null,
     firsts: 0,
+    recentWords: [],
+    recentMaths: [],
   };
+}
+
+export function attachHistory(player: EnginePlayer, history: PlayHistory): void {
+  player.recentWords = history.words.slice();
+  player.recentMaths = history.maths.slice();
 }
 
 function activePlayers(room: GameRoom): EnginePlayer[] {
@@ -349,20 +364,44 @@ function beginCountdown(room: GameRoom, now: number, timings: Timings): void {
   room.updatedAt = now;
 }
 
+export function wordsFor(bank: WordEntry[], settings: RoomSettings): WordEntry[] {
+  return bank.filter((entry) => {
+    if (entry.difficulty !== settings.difficulty) return false;
+    if (settings.category !== "all" && entry.category !== settings.category) return false;
+    return true;
+  });
+}
+
 export function pickWord(
   bank: WordEntry[],
   settings: RoomSettings,
   used: string[],
   random: () => number = Math.random,
 ): WordEntry | null {
-  const pool = bank.filter((entry) => {
-    if (entry.difficulty !== settings.difficulty) return false;
-    if (settings.category !== "all" && entry.category !== settings.category) return false;
-    return true;
-  });
-  const unused = pool.filter((entry) => !used.includes(entry.id));
-  if (unused.length === 0) return null;
-  return unused[Math.floor(random() * unused.length)] ?? null;
+  return chooseWord(bank, settings, used, used, [], random);
+}
+
+export function chooseWord(
+  bank: WordEntry[],
+  settings: RoomSettings,
+  roomUsed: string[],
+  gameUsed: string[],
+  histories: string[][],
+  random: () => number = Math.random,
+): WordEntry | null {
+  const pool = wordsFor(bank, settings).filter((entry) => !gameUsed.includes(entry.id));
+  if (pool.length === 0) return null;
+  const seen = seenCounts(histories);
+  const ranked = [...pool].sort((a, b) => comparePreference(a.id, b.id, seen, roomUsed));
+  const best = ranked[0]!;
+  const tied = ranked.filter((entry) => comparePreference(entry.id, best.id, seen, roomUsed) === 0);
+  return tied[Math.floor(random() * tied.length)] ?? best;
+}
+
+export function rememberRoomWord(room: GameRoom, id: string): void {
+  room.usedWordIds = room.usedWordIds.filter((item) => item !== id);
+  room.usedWordIds.push(id);
+  if (!room.gameWordIds.includes(id)) room.gameWordIds.push(id);
 }
 
 export function beginRound(
@@ -380,7 +419,7 @@ export function beginRound(
     player.ready = false;
   }
   room.current = { ...word, clips };
-  room.usedWordIds.push(word.id);
+  rememberRoomWord(room, word.id);
   room.roundIndex += 1;
   room.phase = "listen";
   room.playAt = now + timings.preloadMs;
@@ -616,7 +655,8 @@ export function resetForReplay(room: GameRoom, now: number): void {
   room.roundIndex = 0;
   room.current = null;
   room.currentMaths = null;
-  room.usedMathIds = [];
+  room.gameWordIds = [];
+  room.gameMathIds = [];
   room.mathHistory = [];
   room.lastMathShape = null;
   room.phaseEndsAt = null;

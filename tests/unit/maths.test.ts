@@ -4,7 +4,7 @@ import { beginMathRound, mathsRevealPayload, revealMathRound, submitMathAnswer }
 import { addPlayer, createRoom, makePlayer, tickRoom } from "../../src/shared/engine";
 import { evaluatePrompt, workingEndsWith } from "./bodmas-eval";
 
-const topics: MathsTopic[] = ["bodmas", "mixed", "addsub", "tables", "division"];
+const topics: MathsTopic[] = ["mix", "bodmas", "addsub", "tables", "division"];
 const difficulties = ["easy", "medium", "hard"] as const;
 
 function seeded(seed: number): () => number {
@@ -36,7 +36,7 @@ describe("maths generator", () => {
           shapes.add(question!.shape);
           if (used.length > 12) used.shift();
         }
-        if (topic === "bodmas" || topic === "mixed") expect(shapes.size).toBeGreaterThan(1);
+        if (topic === "bodmas" || topic === "mix") expect(shapes.size).toBeGreaterThan(1);
       }
     }
   });

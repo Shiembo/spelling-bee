@@ -86,7 +86,7 @@ test("switching games keeps teams and gives spelling hints back", async ({ brows
   await host.getByRole("button", { name: /Foxes/ }).click();
   await guest.getByRole("button", { name: /Herons/ }).click();
   await host.getByRole("button", { name: "Quick Maths" }).click();
-  await expect(guest.getByText(/BODMAS/)).toBeVisible();
+  await expect(guest.getByText(/Mix it up/)).toBeVisible();
   await expect(host.locator(".players .meta", { hasText: "Foxes" })).toBeVisible();
   await expect(guest.locator(".players .meta", { hasText: "Herons" })).toBeVisible();
   await expect(host.getByRole("button", { name: "Teams on" })).toHaveAttribute("aria-pressed", "true");

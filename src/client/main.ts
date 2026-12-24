@@ -110,6 +110,7 @@ const state = {
   seenPlayers: 0,
   lastTickSecond: -1,
   finaleBeat: -1,
+  finaleStage: -1,
   lastPhase: "",
   optionsOpen: false,
   upcomingFinal: false,
@@ -380,6 +381,7 @@ function onMessage(message: ServerMessage): void {
     state.board = null;
     state.round = null;
     state.finaleBeat = -1;
+    state.finaleStage = -1;
     render();
     return;
   }
@@ -793,11 +795,13 @@ function lobbyHtml(): string {
       <section class="lobby-code sign">
         <div class="code-tiles" data-testid="room-code" aria-label="${escapeHtml(snap.code)}">${escapeHtml(snap.code)}</div>
         <p class="lede join-link">${escapeHtml(link)}</p>
-        <div class="row-actions">
+        <div class="lobby-share">
           <button type="button" id="share">Share</button>
           <button type="button" id="copy">Copy link</button>
-          ${me?.host ? `<a class="tv-launch" id="open-tv" href="/tv/${escapeHtml(snap.code)}" target="_blank" rel="noreferrer">Open TV screen</a>` : ""}
-          <button type="button" id="lobby-cast">Connect to TV</button>
+        </div>
+        <div class="lobby-tv">
+          ${me?.host ? `<a class="tv-launch" id="open-tv" href="/tv/${escapeHtml(snap.code)}" target="_blank" rel="noreferrer"><strong>Open TV screen</strong><span>Show the TV page on this device</span></a>` : ""}
+          <button type="button" id="lobby-cast"><strong>Connect to TV</strong><span>Find a TV on this Wi-Fi</span></button>
         </div>
         <canvas class="qr" id="qr" width="148" height="148" aria-label="QR code for the join link"></canvas>
       </section>
@@ -814,7 +818,7 @@ function lobbyHtml(): string {
             </li>`;
           }).join("")}
         </ul>
-        ${teamLobbyHtml(snap, Boolean(me?.host))}
+        ${teamLobbyHtml(snap, Boolean(me?.host), me?.teamId ?? null)}
         <div class="wait-card">${beeSvg({ id: "mascot", mood: "idle", size: 56, title: "Waiting" })}<span>${snap.players.filter((player) => player.ready).length} ready</span></div>
         ${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}
         ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
@@ -1029,9 +1033,10 @@ function boardHtml(): string {
         const top = rows[0]?.score ?? 0;
         const width = top > 0 ? Math.round((row.score / top) * 100) : 0;
         const move = row.rank < row.previousRank ? "up" : row.rank > row.previousRank ? "down" : "";
-        return `<li class="${row.rank === 1 ? "is-leader" : ""}">
+        const leader = top > 0 && row.rank === 1;
+        return `<li class="${leader ? "is-leader" : ""}">
           <span class="rank">${row.rank}</span>
-          ${avatarHtml(row.playerId, row.rank === 1 ? "crowned" : "idle", 56)}
+          ${avatarHtml(row.playerId, leader ? "crowned" : "idle", 56)}
           <div>
             <div class="who">${escapeHtml(row.nickname)}${move ? `<span class="move ${move}">${move === "up" ? "Up" : "Down"}</span>` : ""}</div>
             <div class="lane"><b style="transform:scaleX(${width / 100})"></b></div>
@@ -1055,20 +1060,34 @@ function winnerLabel(rows: LeaderboardRow[], teams: TeamStanding[] = []): string
   return resultHeadline(rows);
 }
 
+function noWinner(rows: LeaderboardRow[], teams: TeamStanding[] = []): boolean {
+  if (teams.length) return teams.every((team) => team.score === 0);
+  return rows.length === 0 || rows.every((row) => row.score === 0);
+}
+
+function rowsAt(rows: LeaderboardRow[], rank: number): LeaderboardRow[] {
+  return rows.filter((row) => row.rank === rank);
+}
+
+const FINALE_STEPS = [0.18, 0.4, 0.45, 0.58, 0.74];
+
 function finaleHtml(podium: NonNullable<typeof state.podium>): string {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const elapsed = Math.max(0, serverNow() - podium.finaleStartsAt);
   const span = Math.max(1, podium.finaleEndsAt - podium.finaleStartsAt);
   const step = reduced ? 1 : elapsed / span;
   const rows = podium.rows;
-  const third = rows[2];
-  const second = rows[1];
-  const winners = winnersOf(rows);
+  const teams = podium.teams ?? [];
   const me = you();
-  const showThird = rows.length >= 3 && step >= 0.18;
-  const showSecond = rows.length >= 2 && step >= 0.4;
-  const showFirst = step >= 0.74;
-  const cue = showFirst ? ((podium.teams?.length ? podium.teams.filter((team) => team.score === podium.teams[0]?.score).length > 1 : winners.length > 1) ? "Joint winners" : "Winner")
+  const blank = noWinner(rows, teams);
+  const winners = winnersOf(rows);
+  const tiedTeams = teams.filter((team) => team.score === teams[0]?.score).length > 1;
+  const showThird = !blank && rowsAt(rows, 3).length > 0 && step >= 0.18;
+  const showSecond = !blank && rowsAt(rows, 2).length > 0 && step >= 0.4;
+  const showFirst = blank ? step >= 0.45 : step >= 0.74;
+  const cue = blank
+    ? (showFirst ? "Nobody cracked it this time." : "Drumroll")
+    : showFirst ? ((teams.length ? tiedTeams : winners.length > 1) ? "Joint winners" : "Winner")
     : step >= 0.58 ? "And the winner"
     : showSecond ? "Second"
     : showThird ? "Third"
@@ -1076,23 +1095,24 @@ function finaleHtml(podium: NonNullable<typeof state.podium>): string {
   return `
     <div class="finale" data-testid="finale">
       <div class="spotlight" aria-hidden="true"></div>
-      <div class="finale-bee">${beeSvg({ id: "mascot", mood: showFirst ? "crowned" : "cheering", size: 120, title: GAME_NAME, mascot: true })}</div>
+      <div class="finale-bee">${beeSvg({ id: "mascot", mood: showFirst && !blank ? "crowned" : "cheering", size: 120, title: GAME_NAME, mascot: true })}</div>
       <p class="finale-cue">${cue}</p>
+      ${blank ? "" : `
       <div class="podium finale-podium">
-        ${showSecond ? finalePlace(second, "Second") : `<div class="place"></div>`}
-        ${showFirst ? finalePlace(rows[0], "First", true) : `<div class="place first"><div class="note">First</div><div class="who">…</div></div>`}
-        ${showThird ? finalePlace(third, "Third") : `<div class="place"></div>`}
-      </div>
-      ${showFirst ? `<h1 class="winner-name">${escapeHtml(winnerLabel(rows, podium.teams ?? []))}</h1>` : ""}
-      ${showFirst && !reduced ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 17) % 100}%;animation-delay:${(i % 6) * 80}ms;background:${["#ffc53d", "#e23d4a", "#3ddea8", "#fff8ee"][i % 4]}"></i>`).join("")}</div>` : ""}
+        ${showSecond ? finaleGroup(rowsAt(rows, 2), "Second") : `<div class="place"></div>`}
+        ${showFirst ? finaleGroup(rowsAt(rows, 1), "First", true) : `<div class="place first"><div class="note">First</div><div class="who">…</div></div>`}
+        ${showThird ? finaleGroup(rowsAt(rows, 3), "Third") : `<div class="place"></div>`}
+      </div>`}
+      ${showFirst && !blank ? `<h1 class="winner-name">${escapeHtml(winnerLabel(rows, teams))}</h1>` : ""}
+      ${showFirst && !blank && !reduced ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 17) % 100}%;animation-delay:${(i % 6) * 80}ms;background:${["#ffc53d", "#e23d4a", "#3ddea8", "#fff8ee"][i % 4]}"></i>`).join("")}</div>` : ""}
       ${me?.host ? `<button class="quiet" id="skip-finale" type="button">Skip</button>` : ""}
     </div>
   `;
 }
 
-function finalePlace(row: LeaderboardRow | undefined, label: string, first = false): string {
-  if (!row) return `<div class="place"><div class="note">${label}</div></div>`;
-  return `<div class="place ${first ? "first" : ""}">${avatarHtml(row.playerId, first ? "crowned" : "cheering", first ? 88 : 64)}<div class="note">${label}</div><div class="who">${escapeHtml(row.nickname)}</div><div class="pts">${row.score}</div></div>`;
+function finaleGroup(rows: LeaderboardRow[], label: string, first = false): string {
+  if (!rows.length) return `<div class="place"><div class="note">${label}</div></div>`;
+  return `<div class="place ${first ? "first" : ""}"><div class="note">${label}</div>${rows.map((row) => `<div class="place-person">${avatarHtml(row.playerId, first ? "crowned" : "cheering", first ? 88 : 64)}<div class="who">${escapeHtml(row.nickname)}</div><div class="pts">${row.score}</div></div>`).join("")}</div>`;
 }
 
 function podiumHtml(): string {
@@ -1100,19 +1120,17 @@ function podiumHtml(): string {
   const snap = state.snapshot;
   if (!podium) return `<p class="lede">Counting the scores…</p>`;
   if (serverNow() < podium.finaleEndsAt) return finaleHtml(podium);
-  const first = podium.rows[0];
-  const second = podium.rows[1];
-  const third = podium.rows[2];
   const me = you();
+  const blank = noWinner(podium.rows, podium.teams ?? []);
   return `
     <p class="note">The night is over</p>
     <h1 class="results-title">${escapeHtml(winnerLabel(podium.rows, podium.teams ?? []))}</h1>
     ${teamStandingsHtml(podium.teams)}
-    <div class="podium">
-      ${placeHtml(second, "Second")}
-      ${placeHtml(first, "First", true)}
-      ${placeHtml(third, "Third")}
-    </div>
+    ${blank ? `<ul class="score-chips">${podium.rows.map((row) => `<li>${avatarHtml(row.playerId, "idle", 56)}<span>${escapeHtml(row.nickname)}</span><strong>${row.score}</strong></li>`).join("")}</ul>` : `<div class="podium">
+      ${placeGroup(rowsAt(podium.rows, 2), "Second")}
+      ${placeGroup(rowsAt(podium.rows, 1), "First", true)}
+      ${placeGroup(rowsAt(podium.rows, 3), "Third")}
+    </div>`}
     <section class="awards">
       <h2>Awards</h2>
       ${podium.awards.length ? podium.awards.map((award) => `<article><strong>${escapeHtml(award.title)}</strong><div>${escapeHtml(award.nickname)} · ${escapeHtml(award.detail)}</div></article>`).join("") : `<p class="note">No extra awards this time.</p>`}
@@ -1139,9 +1157,9 @@ function podiumHtml(): string {
   `;
 }
 
-function placeHtml(row: LeaderboardRow | undefined, label: string, first = false): string {
-  if (!row) return `<div class="place"><div class="note">${label}</div><div class="who">—</div></div>`;
-  return `<div class="place ${first ? "first" : ""}">${avatarHtml(row.playerId, first ? "crowned" : "cheering", first ? 88 : 64)}<div class="note">${label}</div><div class="who">${escapeHtml(row.nickname)}</div><div class="pts">${row.score} points</div></div>`;
+function placeGroup(rows: LeaderboardRow[], label: string, first = false): string {
+  if (!rows.length) return `<div class="place"><div class="note">${label}</div><div class="who">—</div></div>`;
+  return `<div class="place ${first ? "first" : ""}"><div class="note">${label}</div>${rows.map((row) => `<div class="place-person">${avatarHtml(row.playerId, first ? "crowned" : "cheering", first ? 88 : 64)}<div class="who">${escapeHtml(row.nickname)}</div><div class="pts">${row.score} points</div></div>`).join("")}</div>`;
 }
 
 async function drawQr(): Promise<void> {
@@ -1537,7 +1555,12 @@ window.setInterval(() => {
       const step = (serverNow() - state.podium.finaleStartsAt) / span;
       if (step < 0.18) tone("drum");
       if (step >= 0.74 && beat % 4 === 0) tone("win");
-      render();
+      // Redraw only when a place is revealed, so Skip stays put under a finger and the confetti can fall.
+      const stage = FINALE_STEPS.filter((mark) => step >= mark).length;
+      if (stage !== state.finaleStage || !document.querySelector("[data-testid=finale]")) {
+        state.finaleStage = stage;
+        render();
+      }
     }
   } else if (state.podium && document.querySelector("[data-testid=finale]")) {
     render();

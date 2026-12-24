@@ -124,8 +124,8 @@ test("a hint stays private, scores half, and still halves the doubled final word
   await spell(host, "colour");
   await spell(guest, "colour");
   await expect(host.getByTestId("reveal-word")).toHaveText("colour", { timeout: 20_000 });
-  const hostPoints = Number((await host.locator(".score-chips li").filter({ hasText: "Ada" }).locator("strong").innerText()).replace("+", ""));
-  const guestPoints = Number((await guest.locator(".score-chips li").filter({ hasText: "Ben" }).locator("strong").innerText()).replace("+", ""));
+  const hostPoints = Number(await host.locator("[data-earn]").getAttribute("data-earn"));
+  const guestPoints = Number(await guest.locator("[data-earn]").getAttribute("data-earn"));
   expect(guestPoints).toBeGreaterThanOrEqual(1000);
   expect(hostPoints).toBeGreaterThan(0);
   expect(hostPoints).toBeLessThanOrEqual(guestPoints);

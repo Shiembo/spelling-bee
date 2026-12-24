@@ -4,7 +4,7 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
 }
 
-export function teamLobbyHtml(snap: LobbySnapshot, host: boolean): string {
+export function teamLobbyHtml(snap: LobbySnapshot, host: boolean, myTeamId: string | null = null): string {
   if (!snap.settings.teamMode && !host) return "";
   const teams = snap.teams ?? [];
   return `
@@ -23,7 +23,7 @@ export function teamLobbyHtml(snap: LobbySnapshot, host: boolean): string {
       ` : `<p class="note">Teams are on.</p>`}
       ${snap.settings.teamMode ? `
         <div class="team-picks">
-          ${teams.map((team) => `<button type="button" data-pick-team="${escapeHtml(team.id)}" style="border-color:${escapeHtml(team.colour)}">${escapeHtml(team.name)} · ${team.memberCount}</button>`).join("")}
+          ${teams.map((team) => `<button type="button" data-pick-team="${escapeHtml(team.id)}" aria-pressed="${team.id === myTeamId}" style="--team:${escapeHtml(team.colour)}">${escapeHtml(team.name)} · ${team.memberCount}</button>`).join("")}
         </div>
       ` : ""}
     </section>

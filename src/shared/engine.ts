@@ -591,7 +591,7 @@ export function rankedPlayers(room: GameRoom): EnginePlayer[] {
 export function leaderboardRows(room: GameRoom): LeaderboardRow[] {
   const ranked = rankedPlayers(room);
   return ranked.map((player, index) => {
-    const rank = index + 1;
+    const rank = ranked.findIndex((entry) => entry.score === player.score) + 1;
     const previousRank = room.previousRanks[player.id] ?? rank;
     return {
       playerId: player.id,

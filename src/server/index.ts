@@ -34,6 +34,7 @@ import {
   transferHost,
   updateSettings,
   isMathsRoom,
+  maybeAdvanceFromAnswers,
   type ClipTiming,
   type GameRoom,
   type Timings,
@@ -60,6 +61,7 @@ import {
   submitKnowledgeAnswer,
 } from "../shared/knowledge-engine.js";
 import { loadKnowledgeBank } from "./knowledge-load.js";
+import { pauseRoom, removePlayer, restartRoom, resumeRoom, seatWasRemoved } from "../shared/host-controls.js";
 import type { Difficulty } from "../shared/constants.js";
 import type { ClientMessage, LobbySnapshot, RoomSettings, ServerMessage } from "../shared/protocol.js";
 import { hintForRejoin, requestHint, resetHints } from "../shared/hints.js";
@@ -188,6 +190,9 @@ function snapshot(room: GameRoom, youId: string): LobbySnapshot {
     roundIndex: room.roundIndex,
     roundTotal: room.settings.rounds,
     knowledgeSubjects: availableSubjects(knowledgeBank),
+    paused: room.pausedAt != null,
+    pausedBy: room.pausedBy,
+    pausedAt: room.pausedAt,
   };
 }
 
@@ -678,6 +683,10 @@ function handle(socket: WebSocket, raw: string): void {
       return;
     }
     if (message.seatToken) {
+      if (seatWasRemoved(room, String(message.seatToken))) {
+        send(socket, { type: "error", code: "removed", message: "The host removed you from this room. Join again with the code to play as a new player." });
+        return;
+      }
       const existing = rejoinPlayer(room, String(message.seatToken), now());
       if (existing) {
         leaveCurrent(socket, false);
@@ -804,6 +813,10 @@ function handle(socket: WebSocket, raw: string): void {
   }
 
   if (message.type === "submit") {
+    if (room.pausedAt != null) {
+      send(socket, { type: "error", code: "paused", message: "The game is paused." });
+      return;
+    }
     const before = room.phase;
     const problem = isKnowledgeRoom(room)
       ? submitKnowledgeAnswer(room, knowledgeBank, playerId, String(message.text ?? ""), now(), timings)
@@ -861,6 +874,10 @@ function handle(socket: WebSocket, raw: string): void {
   }
 
   if (message.type === "hint") {
+    if (room.pausedAt != null) {
+      send(socket, { type: "error", code: "paused", message: "The game is paused." });
+      return;
+    }
     const result = requestHint(room, playerId, now());
     if ("error" in result) send(socket, { type: "error", code: "hint", message: result.error });
     else {
@@ -937,6 +954,52 @@ function handle(socket: WebSocket, raw: string): void {
     else {
       if ((capped.game ?? "spelling") !== previousGame) resetHints(room);
       broadcastState(room);
+    }
+    return;
+  }
+
+  if (message.type === "endGame") {
+    if (room.hostId !== playerId) {
+      send(socket, { type: "error", code: "host", message: "Only the host can do that." });
+      return;
+    }
+    rooms.delete(room.code);
+    notifyRoomGone(sockets, room.code, send, "The host ended the game");
+    return;
+  }
+
+  if (message.type === "pause" || message.type === "resume" || message.type === "removePlayer" || message.type === "restartGame") {
+    const problem = message.type === "pause"
+      ? pauseRoom(room, playerId, now())
+      : message.type === "resume"
+        ? resumeRoom(room, playerId, now())
+        : message.type === "restartGame"
+          ? restartRoom(room, playerId, now())
+          : removePlayer(room, playerId, String(message.playerId ?? ""), now());
+    if (problem) {
+      send(socket, { type: "error", code: "host", message: problem });
+      return;
+    }
+    if (message.type === "removePlayer") {
+      const targetId = String(message.playerId ?? "");
+      for (const [other, otherMeta] of sockets) {
+        if (otherMeta.code === room.code && otherMeta.playerId === targetId) {
+          send(other, { type: "removed", message: "The host removed you from the room." });
+          otherMeta.code = null;
+          otherMeta.playerId = null;
+        }
+      }
+      const beforeRemove = room.phase;
+      settleMaths(room);
+      if (room.phase === "answer" && !isMathsRoom(room) && !isKnowledgeRoom(room)) maybeAdvanceFromAnswers(room, now(), timings);
+      if (beforeRemove !== "reveal" && room.phase === "reveal") emitReveal(room);
+    }
+    broadcastState(room);
+    if (message.type === "resume" && (room.phase === "listen" || room.phase === "answer")) rebroadcastRounds(room);
+    if (message.type === "restartGame") {
+      for (const [other, otherMeta] of sockets) {
+        if (otherMeta.code === room.code && otherMeta.playerId) send(other, { type: "state", snapshot: snapshot(room, otherMeta.playerId) });
+      }
     }
     return;
   }

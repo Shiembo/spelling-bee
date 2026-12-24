@@ -64,6 +64,7 @@ const state = {
   hearFailed: false,
   playing: false,
   lastPhase: "",
+  lastPaused: false,
   finaleBeat: -1,
   finaleStage: -1,
   seenPlayers: 0,
@@ -81,6 +82,7 @@ let playToken = 0;
 let watchingCode = "";
 
 function serverNow(): number {
+  if (state.snapshot?.paused && state.snapshot.pausedAt != null) return state.snapshot.pausedAt;
   return Date.now() + state.clockOffset;
 }
 
@@ -173,6 +175,12 @@ function onMessage(raw: unknown): void {
     state.board = null;
     state.podium = null;
     state.error = readString(message.message, "This room has ended.");
+    if (state.error === "The host ended the game") {
+      state.gate = "code";
+      state.typedCode = "";
+      watchingCode = "";
+      history.replaceState(null, "", "/tv");
+    }
     render();
     return;
   }
@@ -202,7 +210,10 @@ function onMessage(raw: unknown): void {
     const count = readPlayers(snapshot).length;
     if (count > state.seenPlayers && state.seenPlayers > 0 && state.soundOn) tone("join");
     state.seenPlayers = count;
-    if (snapshot.phase === "countdown" && state.lastPhase !== "countdown" && state.soundOn) tone("countdown");
+    if (snapshot.paused) stopSpeech();
+    if (state.lastPaused && !snapshot.paused && snapshot.phase === "listen" && state.round?.speak) void beginRoundAudio(state.round);
+    state.lastPaused = Boolean(snapshot.paused);
+    if (snapshot.phase === "countdown" && state.lastPhase !== "countdown" && state.soundOn && !snapshot.paused) tone("countdown");
     state.lastPhase = snapshot.phase;
     render();
     return;
@@ -497,7 +508,7 @@ function render(): void {
         <div class="tv-top-meta">${state.snapshot ? `Room ${escapeHtml(state.snapshot.code)}` : "TV screen"}</div>
         ${state.gate === "watch" ? soundGateHtml() : ""}
       </header>
-      <main class="tv-main"><div class="tv-panel">${screenHtml()}</div></main>
+      <main class="tv-main"><div class="tv-panel">${state.snapshot?.paused ? `<p class="tv-paused" data-testid="tv-paused">Paused by ${escapeHtml(state.snapshot.pausedBy || "the host")}</p>` : ""}${screenHtml()}</div></main>
       <div class="tv-floaters">${state.reactions.map((item) => `<div>${escapeHtml(item)}</div>`).join("")}</div>
     </div>
   `;

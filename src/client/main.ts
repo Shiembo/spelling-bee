@@ -120,6 +120,10 @@ const state = {
   nextAt: null as number | null,
   lastHostId: "",
   roomClosed: "",
+  pendingSubmit: null as null | { code: string; round: number; answerOpensAt: number; text: string },
+  hostPanel: false,
+  hostConfirm: "" as "" | "restart" | string,
+  lastPaused: false,
   leaving: false,
   lastAnnounce: "",
   shownSecond: -1,
@@ -133,9 +137,15 @@ const state = {
 let socket: WebSocket | null = null;
 let reconnectTimer = 0;
 let connectWatch = 0;
+let pingTimer = 0;
+let submitRetry = 0;
 let playToken = 0;
+let seatReady = false;
+let holdRejoin = false;
+let heldJoin: object | null = null;
 
 function serverNow(): number {
+  if (state.snapshot?.paused && state.snapshot.pausedAt != null) return state.snapshot.pausedAt;
   return Date.now() + state.clockOffset;
 }
 
@@ -153,17 +163,21 @@ function connect(): void {
     if (queued) {
       send(queued);
     } else if (saved && (!linkCode || linkCode === saved.code)) {
-      send({ type: "join", code: saved.code, nickname: saved.nickname, seatToken: saved.token, history: historyPayload() });
+      const join = { type: "join", code: saved.code, nickname: saved.nickname, seatToken: saved.token, history: historyPayload() };
+      if (holdRejoin) heldJoin = join;
+      else send(join);
     } else if (linkCode && state.screen === "home") {
       state.joinCode = linkCode;
       state.screen = "join";
     }
     render();
-    ping();
+    startPing();
   });
   socket.addEventListener("message", (event) => onMessage(JSON.parse(String(event.data)) as ServerMessage));
   socket.addEventListener("close", () => {
     socket = null;
+    seatReady = false;
+    window.clearTimeout(pingTimer);
     window.clearTimeout(reconnectTimer);
     reconnectTimer = window.setTimeout(connect, 700);
     if (state.snapshot) {
@@ -173,9 +187,47 @@ function connect(): void {
   });
 }
 
+function startPing(): void {
+  window.clearTimeout(pingTimer);
+  pingTimer = window.setTimeout(ping, 4000);
+}
+
 function ping(): void {
   if (socket?.readyState === 1) send({ type: "ping", t: Date.now() });
-  window.setTimeout(ping, 4000);
+  startPing();
+}
+
+function pendingMatchesRound(): boolean {
+  const pending = state.pendingSubmit;
+  return Boolean(
+    pending
+    && state.code === pending.code
+    && state.snapshot?.phase === "answer"
+    && state.round
+    && state.round.round === pending.round
+    && state.round.answerOpensAt === pending.answerOpensAt,
+  );
+}
+
+function clearPendingIfStale(): void {
+  if (state.pendingSubmit && !pendingMatchesRound()) state.pendingSubmit = null;
+  if (!state.pendingSubmit) window.clearTimeout(submitRetry);
+}
+
+function flushPendingSubmit(): void {
+  clearPendingIfStale();
+  const pending = state.pendingSubmit;
+  if (!pending || !seatReady || socket?.readyState !== 1) return;
+  if (you()?.submitted) {
+    state.pendingSubmit = null;
+    window.clearTimeout(submitRetry);
+    return;
+  }
+  socket.send(JSON.stringify({ type: "submit", text: pending.text }));
+  window.clearTimeout(submitRetry);
+  submitRetry = window.setTimeout(() => {
+    flushPendingSubmit();
+  }, 700);
 }
 
 function send(message: object): void {
@@ -261,19 +313,45 @@ function onMessage(message: ServerMessage): void {
     render();
     return;
   }
-  if (message.type === "roomGone") {
-    if (state.leaving || (state.screen === "home" && !state.snapshot)) {
-      state.leaving = false;
-      return;
-    }
-    state.roomClosed = message.message || "This room has ended.";
+  if (message.type === "removed") {
+    stopSpeech();
+    clearSeat();
     state.snapshot = null;
     state.round = null;
     state.reveal = null;
     state.board = null;
     state.podium = null;
-    state.screen = "room";
+    state.pendingSubmit = null;
+    state.screen = "home";
+    state.error = message.message || "The host removed you from the room.";
+    history.replaceState(null, "", "/");
+    render();
+    return;
+  }
+  if (message.type === "roomGone") {
+    if (state.leaving || (state.screen === "home" && !state.snapshot)) {
+      state.leaving = false;
+      return;
+    }
+    const ended = message.message || "This room has ended.";
+    state.snapshot = null;
+    state.round = null;
+    state.reveal = null;
+    state.board = null;
+    state.podium = null;
+    state.pendingSubmit = null;
+    state.hostPanel = false;
     clearSeat();
+    stopSpeech();
+    if (ended === "The host ended the game") {
+      state.screen = "home";
+      state.roomClosed = "";
+      state.error = ended;
+      history.replaceState(null, "", "/");
+    } else {
+      state.roomClosed = ended;
+      state.screen = "room";
+    }
     render();
     return;
   }
@@ -285,8 +363,10 @@ function onMessage(message: ServerMessage): void {
     state.error = "";
     state.connecting = false;
     state.pendingAction = null;
+    seatReady = true;
     saveSeat();
     history.replaceState(null, "", `/j/${message.code}`);
+    flushPendingSubmit();
     render();
     return;
   }
@@ -318,8 +398,16 @@ function onMessage(message: ServerMessage): void {
     }
     if (message.snapshot.players.length > state.seenPlayers && state.seenPlayers > 0) tone("join");
     state.seenPlayers = message.snapshot.players.length;
-    if (message.snapshot.phase === "countdown" && state.lastPhase !== "countdown") tone("countdown");
+    if (message.snapshot.paused) stopSpeech();
+    if (state.lastPaused && !message.snapshot.paused && message.snapshot.phase === "listen" && state.round && state.round.game !== "maths" && state.round.game !== "knowledge") {
+      void beginRoundAudio(state.round);
+    }
+    state.lastPaused = Boolean(message.snapshot.paused);
+    if (message.snapshot.phase === "countdown" && state.lastPhase !== "countdown" && !message.snapshot.paused) tone("countdown");
     state.lastPhase = message.snapshot.phase;
+    if (you()?.submitted) state.pendingSubmit = null;
+    else flushPendingSubmit();
+    clearPendingIfStale();
     render();
     return;
   }
@@ -340,6 +428,7 @@ function onMessage(message: ServerMessage): void {
       state.hearFailed = false;
       state.lastTickSecond = -1;
       state.hint = null;
+      state.pendingSubmit = null;
     }
     state.notice = message.waiting ? "You will play from the next word." : "";
     render();
@@ -462,10 +551,12 @@ function render(): void {
         <div class="top-actions">
           <button class="icon-btn" id="open-cast" type="button" aria-label="Connect to TV"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h8" stroke="currentColor" stroke-width="2"/><path d="M7 14c2-2 8-2 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
           <button class="icon-btn" id="mute" type="button" aria-label="${effectsAreMuted() ? "Effects muted" : "Mute effects"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10H4Z" fill="currentColor"/>${effectsAreMuted() ? `<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2"/>` : `<path d="M16 9c2 1.5 2 4.5 0 6" fill="none" stroke="currentColor" stroke-width="2"/>`}</svg></button>
+          ${snap && you()?.host ? `<button class="quiet" id="host-controls" type="button">Host controls</button>` : ""}
           ${snap ? `<button class="quiet" id="leave" type="button">Leave</button>` : ""}
         </div>
       </header>
-      <main id="main">${state.screen === "home" || state.screen === "create" || state.screen === "join" ? "" : `<p class="sr-only" aria-live="polite" data-status-live>${escapeHtml(currentStatus().announce)}</p>`}${screenHtml()}</main>
+      <main id="main">${state.screen === "home" || state.screen === "create" || state.screen === "join" ? "" : `<p class="sr-only" aria-live="polite" data-status-live>${escapeHtml(currentStatus().announce)}</p>`}${snap?.paused ? `<p class="paused-banner" data-testid="paused-banner">Paused by ${escapeHtml(snap.pausedBy || "the host")}</p>` : ""}${screenHtml()}</main>
+      ${hostPanelHtml()}
       <div class="floaters">${state.reactions.map((item) => `<div>${escapeHtml(item)}</div>`).join("")}</div>
       ${state.castOpen ? castPanelHtml({ code: state.snapshot?.code ?? "", device: viewerDevice(), canCast: state.castReady, status: state.castStatus }) : ""}
     </div>
@@ -476,7 +567,7 @@ function render(): void {
   document.body.classList.toggle("in-round", Boolean(state.round && (snap?.phase === "listen" || snap?.phase === "answer")));
   bind();
   const answer = document.querySelector<HTMLInputElement>("#answer");
-  if (answer && previousAnswer) answer.value = previousAnswer;
+  if (answer && (state.pendingSubmit?.text || previousAnswer)) answer.value = state.pendingSubmit?.text || previousAnswer;
   if (focusId) {
     const focused = document.querySelector<HTMLElement>(`#${CSS.escape(focusId)}`);
     focused?.focus();
@@ -762,6 +853,38 @@ function joinHtml(): string {
   `;
 }
 
+function hostPanelHtml(): string {
+  const snap = state.snapshot;
+  if (!state.hostPanel || !snap || !you()?.host) return "";
+  const others = snap.players.filter((player) => player.id !== snap.hostId);
+  const confirmRemove = state.hostConfirm && state.hostConfirm !== "restart" && state.hostConfirm !== "end"
+    ? snap.players.find((player) => player.id === state.hostConfirm)
+    : undefined;
+  return `
+    <div class="host-panel" data-testid="host-panel" role="dialog" aria-label="Host controls">
+      <h2>Host controls</h2>
+      <p class="note">Pause the game, remove a player, restart into the lobby, or end the game for everyone.</p>
+      ${snap.phase === "lobby" ? "" : `<button class="primary" id="host-pause" type="button">${snap.paused ? "Resume" : "Pause"}</button>`}
+      ${state.hostConfirm === "restart" ? `
+        <p>Restart keeps this room. Scores go back to zero and everyone returns to the lobby.</p>
+        <button class="primary" id="host-restart-yes" type="button">Yes, restart into the lobby</button>
+      ` : `<button class="secondary" id="host-restart" type="button">Restart into the lobby</button>`}
+      ${state.hostConfirm === "end" ? `
+        <p>End the game for everyone? The room closes and this code stops working.</p>
+        <button class="primary" id="host-end-yes" type="button">Yes, end the game</button>
+      ` : `<button class="secondary" id="host-end" type="button">End game for everyone</button>`}
+      ${confirmRemove ? `
+        <p>Remove ${escapeHtml(confirmRemove.nickname)}?</p>
+        <button class="primary" id="host-remove-yes" type="button">Yes, remove</button>
+      ` : `
+        <p class="kicker">Remove a player</p>
+        ${others.length ? others.map((player) => `<button class="secondary" type="button" data-remove="${escapeHtml(player.id)}">${escapeHtml(player.nickname)}</button>`).join("") : `<p class="note">Nobody else is in the room.</p>`}
+      `}
+      <button class="quiet" id="host-close" type="button">Close</button>
+    </div>
+  `;
+}
+
 function roomHtml(): string {
   if (state.roomClosed) {
     return `<h2>Room closed</h2><p class="lede">${escapeHtml(state.roomClosed)}</p><button class="primary" id="back-home" type="button">Back home</button>`;
@@ -917,6 +1040,7 @@ function roundHtml(): string {
       waiting: round.waiting,
       open,
       submitted: Boolean(me?.submitted),
+      sending: Boolean(state.pendingSubmit) && !me?.submitted,
       submittedNames: state.submittedNames,
       notice: state.notice,
       error: state.error,
@@ -938,6 +1062,7 @@ function roundHtml(): string {
       waiting: round.waiting,
       open,
       submitted: Boolean(me?.submitted),
+      sending: Boolean(state.pendingSubmit) && !me?.submitted,
       width,
       submittedNames: state.submittedNames,
       notice: state.notice,
@@ -959,7 +1084,7 @@ function roundHtml(): string {
       ${round.final ? `<p class="note" data-testid="double-points">Last word. Double points.</p>` : ""}
       ${doubleItRoundBanner(me ?? null)}
       ${round.waiting ? `<p class="lede">You joined during a round. You can play from the next one.</p>` : ""}
-      <p class="round-cue">${round.waiting ? "Next word soon" : open ? (me?.submitted ? "Locked in" : "Type the word") : "Listen"}</p>
+      <p class="round-cue">${round.waiting ? "Next word soon" : open ? (me?.submitted ? "Locked in" : state.pendingSubmit ? "Sending…" : "Type the word") : "Listen"}</p>
       ${round.speak ? `<button class="speaker ${state.playing ? "is-playing" : ""}" type="button" data-hear="word" aria-label="Replay word"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l10-8v28L16 30H8Z" fill="#1a1408"/><path d="M32 16c6 4 6 12 0 16" fill="none" stroke="#1a1408" stroke-width="3" stroke-linecap="round"/></svg></button>` : `<p class="listen-state" data-testid="listen-state">Listen to ${escapeHtml(round.speakerName ?? "the reader")}.</p>`}
       ${state.playing && round.speak ? `<p class="listen-state sr-only" data-testid="playing">Playing...</p>` : ""}
       ${state.hearFailed && round.speak ? `<button class="tap-hear" id="tap-hear" type="button">Tap to hear the word</button>` : ""}
@@ -981,7 +1106,7 @@ function roundHtml(): string {
             <span>Your spelling</span>
             <input id="answer" type="text" name="spelling" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${me?.submitted || !open ? "disabled" : ""} />
           </label>
-          <button type="submit" ${me?.submitted || !open ? "disabled" : ""}>${me?.submitted ? "Sent" : "Submit"}</button>
+          <button type="submit" ${me?.submitted || state.pendingSubmit || !open ? "disabled" : ""}>${me?.submitted ? "Sent" : state.pendingSubmit ? "Sending…" : "Submit"}</button>
         </form>
       </div>`}
   `;
@@ -1190,6 +1315,50 @@ function bind(): void {
     setEffectsMuted(!effectsAreMuted());
     render();
   });
+  document.querySelector("#host-controls")?.addEventListener("click", () => {
+    state.hostPanel = true;
+    state.hostConfirm = "";
+    render();
+  });
+  document.querySelector("#host-close")?.addEventListener("click", () => {
+    state.hostPanel = false;
+    state.hostConfirm = "";
+    render();
+  });
+  document.querySelector("#host-pause")?.addEventListener("click", () => {
+    send({ type: state.snapshot?.paused ? "resume" : "pause" });
+  });
+  document.querySelector("#host-restart")?.addEventListener("click", () => {
+    state.hostConfirm = "restart";
+    render();
+  });
+  document.querySelector("#host-end")?.addEventListener("click", () => {
+    state.hostConfirm = "end";
+    render();
+  });
+  document.querySelector("#host-end-yes")?.addEventListener("click", () => {
+    state.hostPanel = false;
+    state.hostConfirm = "";
+    send({ type: "endGame" });
+  });
+  document.querySelector("#host-restart-yes")?.addEventListener("click", () => {
+    state.hostPanel = false;
+    state.hostConfirm = "";
+    state.pendingSubmit = null;
+    send({ type: "restartGame" });
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-remove]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.hostConfirm = button.dataset.remove ?? "";
+      render();
+    });
+  });
+  document.querySelector("#host-remove-yes")?.addEventListener("click", () => {
+    const playerId = state.hostConfirm;
+    state.hostConfirm = "";
+    if (playerId && playerId !== "restart" && playerId !== "end") send({ type: "removePlayer", playerId });
+    render();
+  });
   document.querySelector("#leave")?.addEventListener("click", () => {
     state.leaving = true;
     send({ type: "leave" });
@@ -1358,10 +1527,19 @@ function bind(): void {
 
 function submitCurrentAnswer(): void {
   const input = document.querySelector<HTMLInputElement>("#answer");
-  if (!input) return;
-  send({ type: "submit", text: input.value });
+  if (!input || !state.round || state.snapshot?.phase !== "answer" || you()?.submitted || state.pendingSubmit) return;
+  const text = input.value;
+  if (!text.trim()) return;
+  state.pendingSubmit = {
+    code: state.code,
+    round: state.round.round,
+    answerOpensAt: state.round.answerOpensAt,
+    text,
+  };
+  flushPendingSubmit();
   tone("submit");
   haptic(12);
+  render();
 }
 
 function sendSettings(): void {
@@ -1602,3 +1780,20 @@ void fetch("/knowledge").then((response) => response.json()).then((body: { subje
 render();
 connect();
 void isUnlocked;
+
+(window as unknown as { __whizzlebee?: unknown }).__whizzlebee = {
+  closeSocket() {
+    socket?.close();
+  },
+  holdRejoin(hold: boolean) {
+    holdRejoin = hold;
+    if (!hold && heldJoin) {
+      const message = heldJoin;
+      heldJoin = null;
+      send(message);
+    }
+  },
+  seatReady() {
+    return seatReady;
+  },
+};

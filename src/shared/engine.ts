@@ -111,6 +111,9 @@ export interface GameRoom {
   lastReactionAt: Record<string, number>;
   timesUpAt: number | null;
   forfeit: RoomForfeit | null;
+  pausedAt: number | null;
+  pausedBy: string;
+  removedTokens: string[];
 }
 
 export interface Timings {
@@ -236,6 +239,9 @@ export function createRoom(code: string, host: EnginePlayer, settings: RoomSetti
     lastReactionAt: {},
     timesUpAt: null,
     forfeit: null,
+    pausedAt: null,
+    pausedBy: "",
+    removedTokens: [],
   };
 }
 
@@ -521,7 +527,7 @@ export function submitAnswer(
   return null;
 }
 
-function maybeAdvanceFromAnswers(room: GameRoom, now: number, timings: Timings = DEFAULT_TIMINGS): void {
+export function maybeAdvanceFromAnswers(room: GameRoom, now: number, timings: Timings = DEFAULT_TIMINGS): void {
   if (room.phase !== "answer") return;
   if (isMathsRoom(room) || isKnowledgeRoom(room)) return;
   const contenders = activePlayers(room).filter((player) => player.connected || now - player.lastSeen < timings.disconnectGraceMs);
@@ -706,6 +712,8 @@ export function resetForReplay(room: GameRoom, now: number): void {
   room.finaleStartsAt = null;
   room.finaleEndsAt = null;
   room.forfeit = null;
+  room.pausedAt = null;
+  room.pausedBy = "";
   room.updatedAt = now;
   for (const player of room.players) {
     player.ready = false;
@@ -754,6 +762,7 @@ export type TickEvent =
 export function tickRoom(room: GameRoom, now: number, timings: Timings = DEFAULT_TIMINGS): TickEvent[] {
   const events: TickEvent[] = [];
   room.updatedAt = Math.max(room.updatedAt, now);
+  if (room.pausedAt != null) return events;
 
   if (room.phase === "lobby" && room.readyWaitStartedAt != null) {
     const connected = room.players.filter((player) => player.connected);

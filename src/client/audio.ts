@@ -15,11 +15,12 @@ export type Effect =
 
 let unlocked = false;
 let effectsMuted = localStorage.getItem("hearthbee.mute") === "1";
-let current: HTMLAudioElement | null = null;
 let speechDepth = 0;
 let pending: Effect | null = null;
 let context: AudioContext | null = null;
-const cache = new Map<string, HTMLAudioElement>();
+let source: AudioBufferSourceNode | null = null;
+let playGeneration = 0;
+const buffers = new Map<string, Promise<AudioBuffer | null>>();
 
 export function effectsAreMuted(): boolean {
   return effectsMuted;
@@ -37,56 +38,76 @@ function audioContext(): AudioContext | null {
   return context;
 }
 
+function decode(ctx: AudioContext, data: ArrayBuffer): Promise<AudioBuffer> {
+  return new Promise((resolve, reject) => {
+    const copy = data.slice(0);
+    const maybe = ctx.decodeAudioData(copy, resolve, reject);
+    if (maybe) maybe.then(resolve, reject);
+  });
+}
+
+export function audioNeedsTap(): boolean {
+  const ctx = context;
+  return !unlocked || !ctx || ctx.state !== "running";
+}
+
 export async function unlockAudio(): Promise<void> {
   const ctx = audioContext();
-  if (ctx && ctx.state === "suspended") {
-    try {
-      await ctx.resume();
-    } catch {
-      // iOS keeps the context locked until a tap succeeds.
-    }
-  }
-  if (unlocked) return;
-  const silent = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=");
-  silent.volume = 0.01;
+  if (!ctx) return;
   try {
-    await silent.play();
-    unlocked = true;
+    if (ctx.state !== "running") await ctx.resume();
+    const silent = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
+    const node = ctx.createBufferSource();
+    node.buffer = silent;
+    node.connect(ctx.destination);
+    node.start();
+    unlocked = ctx.state === "running";
   } catch {
     unlocked = false;
   }
 }
 
 export function isUnlocked(): boolean {
-  return unlocked;
+  return unlocked && context?.state === "running";
 }
 
 export function speechIsPlaying(): boolean {
   return speechDepth > 0;
 }
 
+function loadBuffer(url: string): Promise<AudioBuffer | null> {
+  const cached = buffers.get(url);
+  if (cached) return cached;
+  const pendingLoad = (async () => {
+    const ctx = audioContext();
+    if (!ctx || !url) return null;
+    try {
+      const response = await fetch(url);
+      if (!response.ok) return null;
+      return await decode(ctx, await response.arrayBuffer());
+    } catch {
+      buffers.delete(url);
+      return null;
+    }
+  })();
+  buffers.set(url, pendingLoad);
+  return pendingLoad;
+}
+
 export async function preload(clips: Clip[]): Promise<void> {
-  await Promise.all(clips.map(async (clip) => {
-    if (!clip.url || cache.has(clip.url)) return;
-    const audio = new Audio();
-    audio.preload = "auto";
-    audio.src = clip.url;
-    cache.set(clip.url, audio);
-    await new Promise<void>((resolve) => {
-      const done = () => resolve();
-      audio.addEventListener("canplaythrough", done, { once: true });
-      audio.addEventListener("error", done, { once: true });
-      audio.load();
-      setTimeout(done, 2500);
-    });
-  }));
+  await Promise.all(clips.map((clip) => (clip.url ? loadBuffer(clip.url) : Promise.resolve(null))));
 }
 
 export function stopSpeech(): void {
-  if (!current) return;
-  current.pause();
-  current.currentTime = 0;
-  current = null;
+  playGeneration += 1;
+  if (source) {
+    try {
+      source.stop();
+    } catch {
+      // already stopped
+    }
+    source = null;
+  }
   speechDepth = 0;
   flushPending();
 }
@@ -94,26 +115,35 @@ export function stopSpeech(): void {
 export async function playClip(url: string): Promise<boolean> {
   if (!url) return false;
   stopSpeech();
-  const audio = cache.get(url) ?? new Audio(url);
-  cache.set(url, audio);
-  current = audio;
-  audio.currentTime = 0;
+  const generation = playGeneration;
+  const ctx = audioContext();
+  if (!ctx || ctx.state !== "running") return false;
+  const buffer = await loadBuffer(url);
+  if (!buffer || generation !== playGeneration || ctx.state !== "running") return false;
   speechDepth = 1;
-  try {
-    await audio.play();
-    unlocked = true;
-    await new Promise<void>((resolve) => {
-      audio.addEventListener("ended", () => resolve(), { once: true });
-      audio.addEventListener("error", () => resolve(), { once: true });
-    });
-    return true;
-  } catch {
-    return false;
-  } finally {
-    if (current === audio) current = null;
-    speechDepth = 0;
-    flushPending();
-  }
+  return await new Promise((resolve) => {
+    const node = ctx.createBufferSource();
+    node.buffer = buffer;
+    node.connect(ctx.destination);
+    source = node;
+    let settled = false;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      if (source === node) source = null;
+      if (generation === playGeneration) {
+        speechDepth = 0;
+        flushPending();
+      }
+      resolve(ok);
+    };
+    node.onended = () => finish(generation === playGeneration);
+    try {
+      node.start();
+    } catch {
+      finish(false);
+    }
+  });
 }
 
 function flushPending(): void {
@@ -124,7 +154,7 @@ function flushPending(): void {
 
 function beep(frequency: number, duration: number, type: OscillatorType, gainValue: number, slideTo?: number): void {
   const ctx = audioContext();
-  if (!ctx) return;
+  if (!ctx || ctx.state !== "running") return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = type;

@@ -671,7 +671,7 @@ setInterval(() => {
   }
 }, TEST ? 50 : 100);
 
-server.listen(PORT, "0.0.0.0", () => {
+server.listen({ port: PORT, host: "::", ipv6Only: false }, () => {
   console.log(`hearthbee listening on ${PORT}`);
 });
 

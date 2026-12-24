@@ -224,6 +224,117 @@ test("the host can skip the winner finale", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Play again" })).toBeVisible();
 });
 
+async function delaySockets(page: Page, ms: number) {
+  await page.addInitScript((delay) => {
+    const Real = window.WebSocket;
+    class DelayedSocket {
+      static CONNECTING = 0;
+      static OPEN = 1;
+      static CLOSING = 2;
+      static CLOSED = 3;
+      readyState = 0;
+      listeners = new Map();
+      real = null;
+      constructor(url, protocols) {
+        window.setTimeout(() => {
+          const real = protocols ? new Real(url, protocols) : new Real(String(url));
+          this.real = real;
+          real.addEventListener("open", () => {
+            this.readyState = real.readyState;
+            this.emit("open", new Event("open"));
+          });
+          real.addEventListener("message", (event) => {
+            this.emit("message", new MessageEvent("message", { data: event.data }));
+          });
+          real.addEventListener("close", () => {
+            this.readyState = real.readyState;
+            this.emit("close", new Event("close"));
+          });
+          real.addEventListener("error", () => this.emit("error", new Event("error")));
+        }, delay);
+      }
+      addEventListener(type, listener) {
+        const set = this.listeners.get(type) ?? new Set();
+        set.add(listener);
+        this.listeners.set(type, set);
+      }
+      send(data) {
+        this.real?.send(data);
+      }
+      close() {
+        this.real?.close();
+      }
+      emit(type, event) {
+        for (const listener of this.listeners.get(type) ?? []) listener(event);
+      }
+    }
+    window.WebSocket = DelayedSocket;
+  }, ms);
+}
+
+test("a delayed connection still creates a room and keeps the typed nickname", async ({ page }) => {
+  await delaySockets(page, 3500);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Create a game" }).click();
+  await page.locator("#nickname").fill("Mira");
+  await page.locator("#nickname").focus();
+  await page.waitForTimeout(3800);
+  await expect(page.locator("#nickname")).toHaveValue("Mira");
+  await expect(page.locator("#nickname")).toBeFocused();
+  await page.getByRole("button", { name: "Open the room" }).click();
+  await expect(page.getByTestId("room-code")).toBeVisible({ timeout: 10_000 });
+});
+
+test("creating while the socket is still connecting opens the room", async ({ page }) => {
+  await delaySockets(page, 3500);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Create a game" }).click();
+  await page.locator("#nickname").fill("Ada");
+  await page.getByRole("button", { name: "Open the room" }).click();
+  await expect(page.getByRole("button", { name: "Connecting" })).toBeVisible();
+  await expect(page.getByTestId("room-code")).toBeVisible({ timeout: 10_000 });
+});
+
+test("a delayed connection still joins from a link", async ({ browser }) => {
+  const hostContext = await browser.newContext();
+  const guestContext = await browser.newContext();
+  const host = await hostContext.newPage();
+  const guest = await guestContext.newPage();
+  const code = await createGame(host, "Hosta", 3);
+  await delaySockets(guest, 3500);
+  await guest.goto(`/j/${code}`);
+  await guest.locator("#nickname").fill("Linka");
+  await guest.getByRole("button", { name: "Join", exact: true }).click();
+  await expect(guest.getByRole("button", { name: "Connecting" })).toBeVisible();
+  await expect(guest.getByTestId("room-code")).toHaveText(code, { timeout: 10_000 });
+  await expect(guest.getByText("Linka")).toBeVisible();
+  await hostContext.close();
+  await guestContext.close();
+});
+
+test("a connection that never opens shows a retry", async ({ page }) => {
+  await page.addInitScript(() => {
+    class DeadSocket {
+      readyState = 0;
+      addEventListener() {}
+      send() {}
+      close() {}
+    }
+    DeadSocket.CONNECTING = 0;
+    DeadSocket.OPEN = 1;
+    DeadSocket.CLOSING = 2;
+    DeadSocket.CLOSED = 3;
+    window.WebSocket = DeadSocket;
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Create a game" }).click();
+  await page.locator("#nickname").fill("Noor");
+  await page.getByRole("button", { name: "Open the room" }).click();
+  await expect(page.getByText("Could not connect. Check the connection and try again.")).toBeVisible({ timeout: 12_000 });
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expect(page.locator("#nickname")).toHaveValue("Noor");
+});
+
 test("invalid code and duplicate nickname show a clear message", async ({ browser }) => {
   const first = await browser.newContext();
   const second = await browser.newContext();

@@ -21,5 +21,5 @@ RUN addgroup -S hearthbee && adduser -S hearthbee -G hearthbee
 USER hearthbee
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD node -e "const p=process.env.PORT||3000; Promise.any(['http://127.0.0.1:'+p+'/healthz','http://[::1]:'+p+'/healthz'].map(u=>fetch(u).then(r=>{if(!r.ok) throw new Error('bad')}))).then(()=>process.exit(0)).catch(()=>process.exit(1))"
 CMD ["node", "dist/server/index.js"]

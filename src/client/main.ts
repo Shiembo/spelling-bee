@@ -4,6 +4,7 @@ import { CATEGORIES, DEFAULT_ROUNDS, DIFFICULTIES, type CategoryId, type Difficu
 import { markAttempt, spellingLine } from "../shared/matching";
 import { REACTIONS, type Award, type LeaderboardRow, type LobbySnapshot, type RevealAttempt, type ServerMessage } from "../shared/protocol";
 import {
+  audioNeedsTap,
   effectsAreMuted,
   haptic,
   isUnlocked,
@@ -61,10 +62,13 @@ const state = {
   lastPhase: "",
   optionsOpen: false,
   upcomingFinal: false,
+  connecting: false,
+  pendingAction: null as null | { type: "create"; nickname: string; difficulty: Difficulty; category: CategoryId; rounds: number } | { type: "join"; code: string; nickname: string },
 };
 
 let socket: WebSocket | null = null;
 let reconnectTimer = 0;
+let connectWatch = 0;
 let playToken = 0;
 
 function serverNow(): number {
@@ -75,10 +79,16 @@ function connect(): void {
   const proto = location.protocol === "https:" ? "wss" : "ws";
   socket = new WebSocket(`${proto}://${location.host}/ws`);
   socket.addEventListener("open", () => {
-    state.error = "";
+    window.clearTimeout(connectWatch);
+    if (state.error.startsWith("Could not connect")) state.error = "";
+    const queued = state.pendingAction;
+    state.connecting = false;
+    state.pendingAction = null;
     const saved = readSeat();
     const linkCode = codeFromLocation();
-    if (saved && (!linkCode || linkCode === saved.code)) {
+    if (queued) {
+      send(queued);
+    } else if (saved && (!linkCode || linkCode === saved.code)) {
       send({ type: "join", code: saved.code, nickname: saved.nickname, seatToken: saved.token });
     } else if (linkCode && state.screen === "home") {
       state.joinCode = linkCode;
@@ -100,12 +110,49 @@ function connect(): void {
 }
 
 function ping(): void {
-  if (socket?.readyState === WebSocket.OPEN) send({ type: "ping", t: Date.now() });
+  if (socket?.readyState === 1) send({ type: "ping", t: Date.now() });
   window.setTimeout(ping, 4000);
 }
 
 function send(message: object): void {
-  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
+  if (socket?.readyState === 1) {
+    socket.send(JSON.stringify(message));
+    return;
+  }
+  const type = (message as { type?: string }).type;
+  if (type !== "create" && type !== "join") return;
+  if ((message as { seatToken?: string }).seatToken) return;
+  state.pendingAction = message as NonNullable<typeof state.pendingAction>;
+  state.connecting = true;
+  state.error = "";
+  render();
+  watchConnect();
+  if (!socket || socket.readyState === 3) connect();
+}
+
+function watchConnect(): void {
+  window.clearTimeout(connectWatch);
+  connectWatch = window.setTimeout(() => {
+    if (socket?.readyState === 1) return;
+    state.connecting = false;
+    state.error = "Could not connect. Check the connection and try again.";
+    render();
+  }, 8000);
+}
+
+function retryConnect(): void {
+  const queued = state.pendingAction;
+  state.error = "";
+  state.connecting = true;
+  render();
+  if (!socket || socket.readyState === 3) connect();
+  if (queued && socket?.readyState === 1) {
+    state.pendingAction = null;
+    state.connecting = false;
+    send(queued);
+    return;
+  }
+  watchConnect();
 }
 
 function readSeat(): { code: string; token: string; nickname: string } | null {
@@ -141,6 +188,7 @@ function onMessage(message: ServerMessage): void {
   }
   if (message.type === "error") {
     state.error = message.message;
+    state.connecting = false;
     render();
     return;
   }
@@ -155,6 +203,8 @@ function onMessage(message: ServerMessage): void {
     state.code = message.code;
     state.screen = "room";
     state.error = "";
+    state.connecting = false;
+    state.pendingAction = null;
     saveSeat();
     history.replaceState(null, "", `/j/${message.code}`);
     render();
@@ -285,8 +335,16 @@ function escapeHtml(value: string): string {
 
 function render(): void {
   const snap = state.snapshot;
-  const previous = document.querySelector<HTMLInputElement>("#answer")?.value ?? "";
-  const hadFocus = document.activeElement?.id === "answer";
+  const active = document.activeElement;
+  const focusId = active instanceof HTMLElement ? active.id : "";
+  const selectionStart = active instanceof HTMLInputElement ? active.selectionStart : null;
+  const selectionEnd = active instanceof HTMLInputElement ? active.selectionEnd : null;
+  const nicknameField = document.querySelector<HTMLInputElement>("#nickname");
+  const codeField = document.querySelector<HTMLInputElement>("#code");
+  const answerField = document.querySelector<HTMLInputElement>("#answer");
+  if (nicknameField) state.nickname = nicknameField.value;
+  if (codeField) state.joinCode = codeField.value.toUpperCase();
+  const previousAnswer = answerField?.value ?? "";
   app.innerHTML = `
     <div class="shell">
       <header class="top">
@@ -303,8 +361,14 @@ function render(): void {
   document.body.classList.toggle("finale-on", Boolean(state.podium && serverNow() < state.podium.finaleEndsAt));
   bind();
   const answer = document.querySelector<HTMLInputElement>("#answer");
-  if (answer && previous) answer.value = previous;
-  if (answer && hadFocus) answer.focus();
+  if (answer && previousAnswer) answer.value = previousAnswer;
+  if (focusId) {
+    const focused = document.querySelector<HTMLElement>(`#${CSS.escape(focusId)}`);
+    focused?.focus();
+    if (focused instanceof HTMLInputElement && selectionStart != null && selectionEnd != null) {
+      focused.setSelectionRange(selectionStart, selectionEnd);
+    }
+  }
   if (snap?.phase === "lobby") void drawQr();
   fitDock();
 }
@@ -346,7 +410,8 @@ function createHtml(): string {
     </div>
     ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
     <div class="stack">
-      <button class="primary" id="create" type="button">Open the room</button>
+      <button class="primary" id="create" type="button" ${state.connecting ? "disabled" : ""}>${state.connecting ? "Connecting…" : "Open the room"}</button>
+      ${state.pendingAction && !state.connecting ? `<button class="secondary" id="retry-connect" type="button">Try again</button>` : ""}
       <button class="quiet" id="back" type="button">Back</button>
     </div>
   `;
@@ -359,7 +424,8 @@ function joinHtml(): string {
     <label class="field"><span>Your nickname</span><input id="nickname" type="text" maxlength="16" value="${escapeHtml(state.nickname)}" autocomplete="nickname" /></label>
     ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
     <div class="stack">
-      <button class="primary" id="join" type="button">Join</button>
+      <button class="primary" id="join" type="button" ${state.connecting ? "disabled" : ""}>${state.connecting ? "Connecting…" : "Join"}</button>
+      ${state.pendingAction && !state.connecting ? `<button class="secondary" id="retry-connect" type="button">Try again</button>` : ""}
       <button class="quiet" id="back" type="button">Back</button>
     </div>
   `;
@@ -638,14 +704,14 @@ function bind(): void {
     history.replaceState(null, "", "/");
     render();
   });
-  document.querySelector("#go-create")?.addEventListener("click", async () => {
-    await unlockAudio();
+  document.querySelector("#go-create")?.addEventListener("click", () => {
+    void unlockAudio();
     state.screen = "create";
     state.error = "";
     render();
   });
-  document.querySelector("#go-join")?.addEventListener("click", async () => {
-    await unlockAudio();
+  document.querySelector("#go-join")?.addEventListener("click", () => {
+    void unlockAudio();
     state.screen = "join";
     state.error = "";
     render();
@@ -682,16 +748,17 @@ function bind(): void {
       render();
     });
   });
-  document.querySelector("#create")?.addEventListener("click", async () => {
-    await unlockAudio();
+  document.querySelector("#create")?.addEventListener("click", () => {
+    void unlockAudio();
     send({ type: "create", nickname: state.nickname, difficulty: state.difficulty, category: state.category, rounds: state.rounds });
   });
-  document.querySelector("#join")?.addEventListener("click", async () => {
-    await unlockAudio();
+  document.querySelector("#join")?.addEventListener("click", () => {
+    void unlockAudio();
     send({ type: "join", code: state.joinCode, nickname: state.nickname });
   });
-  document.querySelector("#ready")?.addEventListener("click", async () => {
-    await unlockAudio();
+  document.querySelector("#retry-connect")?.addEventListener("click", () => retryConnect());
+  document.querySelector("#ready")?.addEventListener("click", () => {
+    void unlockAudio();
     const me = you();
     send({ type: "ready", ready: !me?.ready });
     tone("ready");
@@ -767,6 +834,18 @@ function fitDock(): void {
 
 window.visualViewport?.addEventListener("resize", fitDock);
 window.visualViewport?.addEventListener("scroll", fitDock);
+
+function noteAudioLock(): void {
+  if (document.visibilityState !== "visible") return;
+  if (!state.round?.speak || state.round.waiting) return;
+  if (!audioNeedsTap()) return;
+  state.hearFailed = true;
+  render();
+}
+
+document.addEventListener("visibilitychange", noteAudioLock);
+window.addEventListener("pageshow", noteAudioLock);
+window.addEventListener("focus", noteAudioLock);
 
 window.setInterval(() => {
   if (state.snapshot?.phase === "answer" || state.snapshot?.phase === "listen") {

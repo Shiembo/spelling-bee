@@ -108,9 +108,7 @@
     "level": "easy",
     "question": "What is the global network that connects computers worldwide called?",
     "answer": "internet",
-    "accept": [
-      "net"
-    ],
+    "accept": [],
     "strict": false,
     "fact": "The internet grew out of the earlier ARPANET research network.",
     "source": "https://en.wikipedia.org/wiki/Internet"
@@ -122,8 +120,7 @@
     "question": "What is electronic mail commonly called?",
     "answer": "email",
     "accept": [
-      "e-mail",
-      "electronic mail"
+      "e-mail"
     ],
     "strict": false,
     "fact": "The at sign @ is used in email addresses to separate the user name from the domain.",
@@ -484,9 +481,10 @@
     "question": "What does HTTPS add to HTTP?",
     "answer": "encryption",
     "accept": [
-      "security",
       "TLS",
-      "SSL"
+      "SSL",
+      "security",
+      "secure"
     ],
     "strict": false,
     "fact": "HTTPS uses TLS to encrypt data between a browser and a website.",

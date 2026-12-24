@@ -482,7 +482,9 @@
     "answer": "encryption",
     "accept": [
       "TLS",
-      "SSL"
+      "SSL",
+      "security",
+      "secure"
     ],
     "strict": false,
     "fact": "HTTPS uses TLS to encrypt data between a browser and a website.",

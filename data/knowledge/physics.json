@@ -374,7 +374,9 @@
     "answer": "vacuum",
     "accept": [
       "a vacuum",
-      "empty space"
+      "empty space",
+      "space",
+      "outer space"
     ],
     "strict": false,
     "fact": "Sound needs a material medium, so it cannot travel through empty space.",
@@ -473,7 +475,9 @@
     "question": "What type of wave is light?",
     "answer": "transverse",
     "accept": [
-      "transverse wave"
+      "transverse wave",
+      "electromagnetic",
+      "electromagnetic wave"
     ],
     "strict": false,
     "fact": "In a transverse wave, the oscillation is perpendicular to the direction of travel.",

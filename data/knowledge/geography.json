@@ -528,7 +528,9 @@
     "level": "medium",
     "question": "What is the capital city of India?",
     "answer": "New Delhi",
-    "accept": [],
+    "accept": [
+      "Delhi"
+    ],
     "strict": false,
     "fact": "New Delhi was designed as a planned capital in the early twentieth century.",
     "source": "https://en.wikipedia.org/wiki/New_Delhi"

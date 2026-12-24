@@ -302,7 +302,10 @@
     "level": "easy",
     "question": "What reddish-brown coating forms when iron reacts with oxygen and water?",
     "answer": "rust",
-    "accept": [],
+    "accept": [
+      "iron oxide",
+      "hydrated iron oxide"
+    ],
     "strict": false,
     "fact": "Rust is mainly hydrated iron(III) oxide.",
     "source": "https://en.wikipedia.org/wiki/Rust"

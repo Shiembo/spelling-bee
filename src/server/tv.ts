@@ -3,7 +3,7 @@ import { TV_SPEAKER_ID, buildAwards, isMathsRoom, leaderboardRows, publicPlayers
 import { buildMathAwards, mathsRevealPayload } from "../shared/maths-engine.js";
 import { topicLabel } from "../shared/maths.js";
 import { teamStandings } from "../shared/teams.js";
-import type { LobbySnapshot, ServerMessage } from "../shared/protocol.js";
+import type { LobbySnapshot, RevealAttempt, ServerMessage } from "../shared/protocol.js";
 import { CATEGORIES } from "../shared/constants.js";
 
 export interface SocketMeta {
@@ -47,6 +47,28 @@ export function snapshotForTv(room: GameRoom, now: number, watching: boolean): L
 
 function categoryLabel(id: string): string {
   return CATEGORIES.find((entry) => entry.id === id)?.label ?? id;
+}
+
+export function spellingRevealForTv(room: GameRoom): {
+  attempts: RevealAttempt[];
+  word: string;
+  sentence: string;
+  accepted: string[];
+  fastest: { nickname: string; elapsedMs: number }[];
+} | null {
+  const payload = revealPayload(room);
+  if (!payload) return null;
+  const opens = room.answerOpensAt ?? 0;
+  const attempts = payload.attempts.map((attempt) => {
+    const player = room.players.find((entry) => entry.id === attempt.playerId);
+    const elapsedMs = player?.submitted ? Math.max(0, (player.submittedAt ?? opens) - opens) : null;
+    return { ...attempt, elapsedMs };
+  });
+  const fastest = attempts
+    .filter((attempt) => attempt.correct && attempt.elapsedMs != null)
+    .sort((a, b) => (a.elapsedMs ?? 0) - (b.elapsedMs ?? 0) || a.nickname.localeCompare(b.nickname))
+    .map((attempt) => ({ nickname: attempt.nickname, elapsedMs: attempt.elapsedMs ?? 0 }));
+  return { ...payload, attempts, fastest };
 }
 
 function silentClips() {
@@ -147,7 +169,7 @@ export function sendTvCatchup(
         });
       }
     } else {
-      const payload = revealPayload(room);
+      const payload = spellingRevealForTv(room);
       if (payload) {
         send(socket, {
           type: "reveal",
@@ -155,6 +177,7 @@ export function sendTvCatchup(
           sentence: payload.sentence,
           accepted: payload.accepted,
           attempts: payload.attempts,
+          fastest: payload.fastest,
           you: null,
           serverNow: now,
           nextAt: room.phaseEndsAt ?? now,

@@ -63,6 +63,9 @@ const state = {
   seenPlayers: 0,
   upcomingFinal: false,
   nextAt: null as number | null,
+  codeSlot: 0,
+  submittedOrder: [] as string[],
+  sawTimeUp: false,
 };
 
 let socket: WebSocket | null = null;
@@ -225,6 +228,8 @@ function onMessage(raw: unknown): void {
     state.upcomingFinal = false;
     if (!sameRound) {
       state.submittedNames = [];
+      state.submittedOrder = [];
+      state.sawTimeUp = false;
       state.notice = "";
     }
     render();
@@ -233,7 +238,10 @@ function onMessage(raw: unknown): void {
   }
   if (type === "submitted") {
     const nickname = readString(message.nickname);
-    if (nickname && !state.submittedNames.includes(nickname)) state.submittedNames.push(nickname);
+    if (nickname && !state.submittedNames.includes(nickname)) {
+      state.submittedNames.push(nickname);
+      state.submittedOrder.push(nickname);
+    }
     render();
     return;
   }
@@ -421,7 +429,9 @@ function render(): void {
   document.querySelectorAll(".fairy").forEach((node) => node.setAttribute("preserveAspectRatio", "none"));
   bind();
   if (state.gate === "code" || state.gate === "missing" || state.gate === "ended") {
-    document.querySelector<HTMLInputElement>("#tv-code")?.focus();
+    const input = document.querySelector<HTMLInputElement>("#tv-code");
+    input?.focus();
+    input?.setSelectionRange(state.codeSlot, state.codeSlot);
   }
   if (state.snapshot?.phase === "lobby") void drawQr();
 }
@@ -464,18 +474,25 @@ function screenHtml(): string {
   return lobbyHtml();
 }
 
+function codeChars(code: string): string[] {
+  return code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5).padEnd(5, " ").split("");
+}
+
 function codeSlotsHtml(code: string): string {
-  const chars = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5).padEnd(5, " ").split("");
-  return `<div class="tv-code-slots" aria-hidden="true">${chars.map((char, index) => `<span data-slot="${index}">${char.trim() ? escapeHtml(char) : "·"}</span>`).join("")}</div>`;
+  return `<div class="tv-code-slots" aria-hidden="true">${codeChars(code).map((char, index) => {
+    const filled = Boolean(char.trim());
+    return `<span data-slot="${index}" class="${filled ? "on" : ""}${index === state.codeSlot ? " active" : ""}">${filled ? escapeHtml(char) : ""}</span>`;
+  }).join("")}</div>`;
 }
 
 function paintCodeSlots(code: string): void {
   const slots = document.querySelectorAll<HTMLElement>(".tv-code-slots [data-slot]");
-  const chars = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5).padEnd(5, " ").split("");
+  const chars = codeChars(code);
   slots.forEach((slot, index) => {
     const char = chars[index] ?? " ";
-    slot.textContent = char.trim() ? char : "·";
+    slot.textContent = char.trim() ? char : "";
     slot.classList.toggle("on", Boolean(char.trim()));
+    slot.classList.toggle("active", index === state.codeSlot);
   });
 }
 
@@ -556,11 +573,17 @@ function countdownHtml(): string {
   const ends = state.snapshot?.countdownEndsAt ?? serverNow();
   const left = Math.max(0, Math.ceil((ends - serverNow()) / 1000));
   const maths = state.snapshot?.settings.game === "maths";
+  const live = players().filter((player) => !player.waiting);
   return `
-    <section class="tv-stage tv-finale-stage">
-      <p class="tv-kicker">Get ready</p>
-      <div class="tv-count" data-testid="tv-countdown">${left || "Go"}</div>
-      <p class="tv-do">${maths ? "The first question is next. Answer on your phone." : "Listen for the word. Spell it on your phone."}</p>
+    <section class="tv-stage">
+      <div class="tv-ready">
+        <p class="tv-kicker">Get ready</p>
+        <div class="tv-count" data-testid="tv-countdown">${left || "Go"}</div>
+        <p class="tv-do">${maths ? "The first question is next. Answer on your phone." : "Listen for the word. Spell it on your phone."}</p>
+      </div>
+      <ul class="tv-answer-pips${denseClass(live.length)}" style="grid-template-columns: repeat(${Math.min(live.length > 12 ? 5 : 6, Math.max(live.length, 1))}, minmax(0, 1fr))">
+        ${live.map((player) => `<li>${avatarHtml(player.id, "listening", 64)}<span>${escapeHtml(player.nickname)}</span></li>`).join("")}
+      </ul>
     </section>
   `;
 }
@@ -613,7 +636,7 @@ function roundHtml(): string {
         <ul class="tv-answer-pips${denseClass(live.length)}" style="grid-template-columns: repeat(${Math.min(live.length > 12 ? 5 : 6, Math.max(live.length, 1))}, minmax(0, 1fr))">
           ${live.map((player) => {
             const answered = player.submitted || state.submittedNames.includes(player.nickname);
-            return `<li class="${answered ? "in" : ""}">${avatarHtml(player.id, answered ? "cheering" : "listening", 64)}<span>${escapeHtml(player.nickname)}</span></li>`;
+            return `<li class="${answered ? "in" : "wait"}">${avatarHtml(player.id, answered ? "cheering" : "listening", 64)}<span>${escapeHtml(player.nickname)}</span></li>`;
           }).join("")}
         </ul>
         ${state.notice ? `<p class="tv-note">${escapeHtml(state.notice)}</p>` : ""}
@@ -622,23 +645,30 @@ function roundHtml(): string {
   `;
 }
 
-function fastestHtml(reveal: NonNullable<typeof state.reveal>): string {
+function fastestNames(reveal: NonNullable<typeof state.reveal>): string[] {
   if (reveal.fastest.length) {
     const best = reveal.fastest[0]!;
-    const names = reveal.fastest.filter((entry) => entry.elapsedMs === best.elapsedMs).map((entry) => entry.nickname);
-    return `<p class="tv-do">Fastest: ${escapeHtml(names.join(" and "))}</p>`;
+    return reveal.fastest.filter((entry) => entry.elapsedMs === best.elapsedMs).map((entry) => entry.nickname);
   }
   const ranked = reveal.attempts
     .filter((attempt) => attempt.correct && attempt.elapsedMs != null)
     .sort((a, b) => (a.elapsedMs ?? 0) - (b.elapsedMs ?? 0));
-  if (!reveal.attempts.some((attempt) => attempt.correct)) return `<p class="tv-do">Nobody got it this time.</p>`;
-  if (!ranked.length) {
-    const names = reveal.attempts.filter((attempt) => attempt.correct).map((attempt) => attempt.nickname);
-    return `<p class="tv-do">Got it: ${escapeHtml(names.join(", "))}</p>`;
+  if (ranked.length) {
+    const best = ranked[0]!.elapsedMs;
+    return ranked.filter((attempt) => attempt.elapsedMs === best).map((attempt) => attempt.nickname);
   }
-  const best = ranked[0]!.elapsedMs;
-  const names = ranked.filter((attempt) => attempt.elapsedMs === best).map((attempt) => attempt.nickname);
-  return `<p class="tv-do">Fastest: ${escapeHtml(names.join(" and "))}</p>`;
+  const first = state.submittedOrder.find((name) => reveal.attempts.some((attempt) => attempt.correct && attempt.nickname === name));
+  return first ? [first] : [];
+}
+
+function fastestHtml(reveal: NonNullable<typeof state.reveal>): string {
+  const got = reveal.attempts.filter((attempt) => attempt.correct).map((attempt) => attempt.nickname);
+  if (!got.length) return `<p class="tv-do">Nobody got it this time.</p>`;
+  const fastest = fastestNames(reveal);
+  return `
+    <p class="tv-do">Got it: ${escapeHtml(got.join(", "))}</p>
+    ${fastest.length ? `<p class="tv-do">Fastest: ${escapeHtml(fastest.join(" and "))}</p>` : ""}
+  `;
 }
 
 function revealHtml(): string {
@@ -777,23 +807,25 @@ function bind(): void {
     event.preventDefault();
     const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     const chars = (input.value.toUpperCase() + "AAAAA").slice(0, 5).split("");
-    const index = Math.max(0, Math.min(4, input.selectionStart ?? 0));
-    if (key === "ArrowLeft") input.setSelectionRange(Math.max(0, index - 1), Math.max(0, index - 1));
-    if (key === "ArrowRight") input.setSelectionRange(Math.min(4, index + 1), Math.min(4, index + 1));
+    const index = Math.max(0, Math.min(4, input.selectionStart ?? state.codeSlot));
+    state.codeSlot = index;
+    if (key === "ArrowLeft") state.codeSlot = Math.max(0, index - 1);
+    if (key === "ArrowRight") state.codeSlot = Math.min(4, index + 1);
     if (key === "ArrowUp" || key === "ArrowDown") {
       const at = Math.max(0, letters.indexOf(chars[index] ?? "A"));
       const next = letters[(at + (key === "ArrowUp" ? 1 : letters.length - 1)) % letters.length]!;
       chars[index] = next;
       input.value = chars.join("");
       state.typedCode = input.value;
-      input.setSelectionRange(index, index);
     }
+    input.setSelectionRange(state.codeSlot, state.codeSlot);
     paintCodeSlots(input.value);
   });
   document.querySelector("#tv-code")?.addEventListener("input", (event) => {
     const input = event.currentTarget as HTMLInputElement;
     input.value = input.value.toUpperCase();
     state.typedCode = input.value;
+    state.codeSlot = Math.max(0, Math.min(4, input.value.length));
     paintCodeSlots(input.value);
   });
   document.querySelector("#tv-code-form")?.addEventListener("submit", (event) => {
@@ -837,6 +869,10 @@ window.setInterval(() => {
     const total = Math.max(1, state.round.answerClosesAt - state.round.answerOpensAt);
     if (timer) timer.style.transform = `scaleX(${left / total})`;
     if (seconds) seconds.textContent = String(Math.ceil(left / 1000));
+    if (left <= 0 && !state.sawTimeUp) {
+      state.sawTimeUp = true;
+      render();
+    }
   }
   if (state.podium && serverNow() < state.podium.finaleEndsAt) {
     const beat = Math.floor((serverNow() - state.podium.finaleStartsAt) / 280);

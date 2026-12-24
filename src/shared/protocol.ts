@@ -97,8 +97,8 @@ export interface Award {
 }
 
 export type ClientMessage =
-  | { type: "create"; nickname: string; difficulty: Difficulty; category: CategoryId; rounds: number; game?: GameId; topic?: MathsTopic }
-  | { type: "join"; code: string; nickname: string; seatToken?: string }
+  | { type: "create"; nickname: string; difficulty: Difficulty; category: CategoryId; rounds: number; game?: GameId; topic?: MathsTopic; history?: unknown }
+  | { type: "join"; code: string; nickname: string; seatToken?: string; history?: unknown }
   | { type: "ready"; ready: boolean }
   | { type: "start" }
   | { type: "submit"; text: string }
@@ -151,6 +151,8 @@ export type ServerMessage =
       working?: string;
       fastest?: { nickname: string; elapsedMs: number }[];
       game?: GameId;
+      wordId?: string;
+      mathId?: string;
     }
   | { type: "leaderboard"; rows: LeaderboardRow[]; teams: TeamStanding[]; serverNow: number; nextAt: number; upcomingFinal: boolean }
   | {

@@ -5,6 +5,7 @@ import {
   MATHS_TOPICS,
   formatSeconds,
   topicLabel,
+  spokenMathsPrompt,
   type GameId,
   type MathsTopic,
 } from "../shared/maths";
@@ -41,7 +42,7 @@ export function mathsDifficultyHint(difficulty: Difficulty): string {
 }
 
 export function mathsLobbyNote(snap: LobbySnapshot): string {
-  const topic = topicLabel(snap.settings.topic ?? "bodmas");
+  const topic = topicLabel(snap.settings.topic ?? "mix");
   return `${snap.settings.difficulty} · ${topic} · ${snap.settings.rounds} rounds`;
 }
 
@@ -74,7 +75,7 @@ export function mathsRoundHtml(input: {
     <div class="listen-stage round-stage">
       ${input.final ? `<p class="note" data-testid="double-points">Last question. Double points.</p>` : ""}
       ${input.waiting ? `<p class="lede">You joined during a round. You can play from the next one.</p>` : ""}
-      <div class="math-question" data-testid="math-question">${escapeMath(input.prompt)}</div>
+      <div class="math-question" data-testid="math-question" aria-label="${escapeMath(spokenMathsPrompt(input.prompt))}">${escapeMath(input.prompt)}</div>
       <p class="submitted">${input.submittedNames.length ? `In: ${input.submittedNames.map(escapeMath).join(", ")}` : "Nobody has sent an answer yet."}</p>
       ${input.notice ? `<p class="notice">${escapeMath(input.notice)}</p>` : ""}
       ${input.error ? `<p class="error">${escapeMath(input.error)}</p>` : ""}
@@ -111,7 +112,7 @@ export function mathsRevealHtml(input: {
   const rest = input.fastest.filter((entry, index) => index > 0 && entry.elapsedMs !== input.fastest[0]?.elapsedMs).slice(0, 3);
   return `
     <p class="note">The question</p>
-    <div class="math-question" data-testid="math-question">${escapeMath(input.prompt)}</div>
+    <div class="math-question" data-testid="math-question" aria-label="${escapeMath(spokenMathsPrompt(input.prompt))}">${escapeMath(input.prompt)}</div>
     <p class="note">The answer</p>
     <div class="reveal-word" data-testid="reveal-answer">${input.answer}</div>
     <p class="math-working" data-testid="math-working">${escapeMath(input.working)}</p>

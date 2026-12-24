@@ -46,6 +46,7 @@ import {
   waitingLine,
   type StatusModel,
 } from "./status";
+import { historyPayload, rememberReveal } from "./history";
 
 type Screen = "home" | "create" | "join" | "room";
 
@@ -72,7 +73,7 @@ const state = {
   difficulty: "medium" as Difficulty,
   category: "all" as CategoryId,
   game: "spelling" as GameId,
-  topic: "bodmas" as MathsTopic,
+  topic: "mix" as MathsTopic,
   rounds: DEFAULT_ROUNDS,
   joinCode: "",
   error: "",
@@ -133,7 +134,7 @@ function connect(): void {
     if (queued) {
       send(queued);
     } else if (saved && (!linkCode || linkCode === saved.code)) {
-      send({ type: "join", code: saved.code, nickname: saved.nickname, seatToken: saved.token });
+      send({ type: "join", code: saved.code, nickname: saved.nickname, seatToken: saved.token, history: historyPayload() });
     } else if (linkCode && state.screen === "home") {
       state.joinCode = linkCode;
       state.screen = "join";
@@ -278,7 +279,7 @@ function onMessage(message: ServerMessage): void {
     state.teams = message.snapshot.teams ?? [];
     state.clockOffset = message.snapshot.serverNow - Date.now();
     state.game = message.snapshot.settings.game ?? "spelling";
-    state.topic = message.snapshot.settings.topic ?? "bodmas";
+    state.topic = message.snapshot.settings.topic ?? "mix";
     state.difficulty = message.snapshot.settings.difficulty;
     state.category = message.snapshot.settings.category;
     if (message.snapshot.phase === "lobby" || message.snapshot.phase === "countdown") {
@@ -326,6 +327,7 @@ function onMessage(message: ServerMessage): void {
     return;
   }
   if (message.type === "reveal") {
+    rememberReveal(message);
     stopSpeech();
     state.reveal = message;
     state.nextAt = message.nextAt;
@@ -842,7 +844,7 @@ function labelFor(snap: LobbySnapshot): string {
 }
 
 function gameSwitchHtml(snap: LobbySnapshot): string {
-  return `<div class="game-switch">${gamePickerHtml(snap.settings.game ?? "spelling", "game-lobby")}${isMathsSettings(snap.settings) ? mathsTopicHtml(snap.settings.topic ?? "bodmas") : ""}</div>`;
+  return `<div class="game-switch">${gamePickerHtml(snap.settings.game ?? "spelling", "game-lobby")}${isMathsSettings(snap.settings) ? mathsTopicHtml(snap.settings.topic ?? "mix") : ""}</div>`;
 }
 
 function mathsNow(): boolean {
@@ -1152,11 +1154,11 @@ function bind(): void {
   });
   document.querySelector("#create")?.addEventListener("click", () => {
     void unlockAudio();
-    send({ type: "create", nickname: state.nickname, difficulty: state.difficulty, category: state.category, rounds: state.rounds, game: state.game, topic: state.topic });
+    send({ type: "create", nickname: state.nickname, difficulty: state.difficulty, category: state.category, rounds: state.rounds, game: state.game, topic: state.topic, history: historyPayload() });
   });
   document.querySelector("#join")?.addEventListener("click", () => {
     void unlockAudio();
-    send({ type: "join", code: state.joinCode, nickname: state.nickname });
+    send({ type: "join", code: state.joinCode, nickname: state.nickname, history: historyPayload() });
   });
   document.querySelector("#retry-connect")?.addEventListener("click", () => retryConnect());
   document.querySelector("#ready")?.addEventListener("click", () => {

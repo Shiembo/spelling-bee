@@ -95,7 +95,7 @@ test("the host can switch spelling and maths in the same room", async ({ browser
   await expect(host.getByText("British spelling is used. American spellings count too.")).toBeVisible();
 
   await host.getByRole("button", { name: "Quick Maths" }).click();
-  await expect(guest.getByText(/BODMAS/)).toBeVisible();
+  await expect(guest.getByText(/Mix it up/)).toBeVisible();
   await expect(guest.getByText("British spelling is used. American spellings count too.")).toHaveCount(0);
   await host.getByRole("button", { name: /ready/i }).click();
   await guest.getByRole("button", { name: /ready/i }).click();

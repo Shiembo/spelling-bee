@@ -20,6 +20,7 @@ import {
   scoreMathsAnswer,
   type MathsQuestion,
 } from "./maths.js";
+import { comparePreference, seenCounts } from "./history.js";
 
 export interface MathsRevealAttempt extends RevealAttempt {
   elapsedMs: number | null;
@@ -43,8 +44,22 @@ export function beginMathRound(
   timings: Timings = FALLBACK_TIMINGS,
   random: () => number = Math.random,
 ): MathsQuestion | null {
-  const topic = room.settings.topic ?? "bodmas";
-  const built = generateMathsQuestion(room.settings.difficulty, topic, room.usedMathIds, room.lastMathShape, random);
+  const topic = room.settings.topic ?? "mix";
+  const seen = seenCounts(room.players.map((player) => player.recentMaths));
+  const built = generateMathsQuestion(
+    room.settings.difficulty,
+    topic,
+    room.gameMathIds,
+    room.lastMathShape,
+    random,
+    (id) => {
+      const rank = comparePreference(id, id, seen, room.usedMathIds);
+      void rank;
+      const seenCount = seen.get(id) ?? 0;
+      const age = room.usedMathIds.lastIndexOf(id);
+      return seenCount * 10_000 + (age + 1);
+    },
+  );
   if (!built) return null;
   for (const player of room.players) {
     player.waiting = false;
@@ -55,7 +70,9 @@ export function beginMathRound(
   }
   room.current = null;
   room.currentMaths = built;
+  room.usedMathIds = room.usedMathIds.filter((id) => id !== built.id);
   room.usedMathIds.push(built.id);
+  if (!room.gameMathIds.includes(built.id)) room.gameMathIds.push(built.id);
   room.lastMathShape = built.shape;
   room.roundIndex += 1;
   room.phase = "answer";

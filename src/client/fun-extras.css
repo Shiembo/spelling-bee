@@ -1,0 +1,42 @@
+.double-card {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: #0f4c58;
+  color: #fff8ee;
+  text-align: left;
+}
+body.in-lobby #main { padding-bottom: 220px; }
+.forfeit-toggle .segment button, .forfeit-card .secondary {
+  min-height: 48px;
+  border: 0;
+  border-radius: 16px;
+  padding: 0 14px;
+  background: #0b3340;
+  color: #fff8ee;
+  font-weight: 800;
+}
+.forfeit-toggle .segment button[aria-pressed="true"] {
+  background: var(--honey);
+  color: #1a1408;
+}
+.double-card.is-on { background: #c9841a; color: #1a1408; }
+.double-card.is-on .note, .double-card.is-on .kicker { color: #1a1408; }
+.double-card .primary { margin-top: 10px; }
+.double-on { margin: 8px 0; font-weight: 800; color: #ffc53d; }
+.double-card.is-on .double-on { color: #1a1408; }
+.double-reveal { list-style: none; padding: 0; margin: 8px 0 0; width: 100%; }
+.double-reveal li { background: #0f4c58; border-radius: 14px; padding: 8px 10px; margin-top: 6px; }
+.awards { margin-top: 16px; display: grid; gap: 8px; }
+.awards article { background: #0f4c58; border-radius: 14px; padding: 10px 12px; }
+.forfeit-card {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #0f4c58;
+}
+.forfeit-card h2 { margin-bottom: 6px; }
+.forfeit-toggle { margin-top: 10px; }
+@media (max-width: 700px) {
+  .double-card, .forfeit-card, .awards article { padding: 10px; }
+}

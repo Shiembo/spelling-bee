@@ -251,6 +251,7 @@ export function sendTvCatchup(
       questions: isMathsRoom(room) ? room.mathHistory : undefined,
       knowledge: isKnowledgeRoom(room) ? room.knowledgeHistory : undefined,
       game: isKnowledgeRoom(room) ? "knowledge" : isMathsRoom(room) ? "maths" : "spelling",
+      forfeit: room.forfeit,
     });
   }
 }

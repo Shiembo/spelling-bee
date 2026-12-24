@@ -18,6 +18,9 @@ import { assignSmallestTeam } from "./teams.js";
 import { isGameId, isMathsTopic, type MathsQuestion } from "./maths.js";
 import { isKnowledgePick, type KnowledgeQuestion } from "./knowledge.js";
 import { comparePreference, seenCounts, type PlayHistory } from "./history.js";
+import { applyDoubleItPoints, lockDoubleItForRound, playerDoubledThisRound, resetDoubleIt, shownDoublePoints } from "./double-it.js";
+import { buildFunAwards, noteRoundRanks, noteWrongAttempt, resetAwardStats } from "./awards.js";
+import { assignForfeit, type RoomForfeit } from "./forfeit-room.js";
 
 export interface WordEntry {
   id: string;
@@ -58,6 +61,12 @@ export interface EnginePlayer {
   recentWords: string[];
   recentMaths: string[];
   recentKnowledge: string[];
+  doubleItUsed: boolean;
+  doubleItArmed: boolean;
+  doubleItRound: number | null;
+  doubleItPaid: boolean;
+  worstRank: number | null;
+  furthestMiss: { prompt: string; attempt: string; distance: number } | null;
 }
 
 export interface RoundRecord {
@@ -101,6 +110,7 @@ export interface GameRoom {
   finaleEndsAt: number | null;
   lastReactionAt: Record<string, number>;
   timesUpAt: number | null;
+  forfeit: RoomForfeit | null;
 }
 
 export interface Timings {
@@ -178,6 +188,7 @@ export function cleanSettings(input: {
     game,
     topic,
     subject,
+    forfeitsEnabled: true,
   };
 }
 
@@ -224,6 +235,7 @@ export function createRoom(code: string, host: EnginePlayer, settings: RoomSetti
     finaleEndsAt: null,
     lastReactionAt: {},
     timesUpAt: null,
+    forfeit: null,
   };
 }
 
@@ -252,6 +264,12 @@ export function makePlayer(id: string, nickname: string, seatToken: string, now:
     recentWords: [],
     recentMaths: [],
     recentKnowledge: [],
+    doubleItUsed: false,
+    doubleItArmed: false,
+    doubleItRound: null,
+    doubleItPaid: false,
+    worstRank: null,
+    furthestMiss: null,
   };
 }
 
@@ -471,6 +489,7 @@ export function beginRound(
     accept: word.accept,
     category: word.category,
   });
+  lockDoubleItForRound(room);
 }
 
 export function submitAnswer(
@@ -533,14 +552,21 @@ export function revealRound(room: GameRoom, now: number, timings: Timings = DEFA
         streakAfter: player.streak,
         finalRound,
       });
-      player.score += hintedPoints(scored.total, usedHintThisRound(room, player.id));
+      player.score += applyDoubleItPoints(
+        player,
+        room.roundIndex,
+        hintedPoints(scored.total, usedHintThisRound(room, player.id)),
+        true,
+      );
     } else {
+      applyDoubleItPoints(player, room.roundIndex, 0, false);
       player.streak = 0;
       if (attempt) {
         const distance = editDistance(attempt, word.word);
         if (!player.closestMiss || distance < player.closestMiss.distance) {
           player.closestMiss = { word: word.word, attempt, distance };
         }
+        noteWrongAttempt(player, word.word, attempt, distance);
       }
     }
   }
@@ -559,6 +585,8 @@ export function revealPayload(room: GameRoom): { attempts: RevealAttempt[]; word
     correct: player.submitted && answersMatch(player.attempt, room.current!.word, room.current!.accept),
     points: 0,
     streak: player.streak,
+    doubled: false,
+    doublePaid: false,
   }));
   // Points for this round are score delta; recompute from stored attempt for display.
   const finalRound = room.roundIndex >= room.settings.rounds;
@@ -568,13 +596,26 @@ export function revealPayload(room: GameRoom): { attempts: RevealAttempt[]; word
     const player = room.players.find((entry) => entry.id === attempt.playerId);
     if (!player || !attempt.correct) continue;
     const elapsed = Math.max(0, (player.submittedAt ?? opens) - opens);
-    attempt.points = hintedPoints(scoreAnswer({
-      correct: true,
-      elapsedMs: elapsed,
-      answerMs,
-      streakAfter: player.streak,
-      finalRound,
-    }).total, usedHintThisRound(room, player.id));
+    attempt.points = shownDoublePoints(
+      player,
+      room.roundIndex,
+      hintedPoints(scoreAnswer({
+        correct: true,
+        elapsedMs: elapsed,
+        answerMs,
+        streakAfter: player.streak,
+        finalRound,
+      }).total, usedHintThisRound(room, player.id)),
+      true,
+    );
+    attempt.doubled = playerDoubledThisRound(player, room.roundIndex);
+    attempt.doublePaid = Boolean(attempt.doubled && attempt.correct);
+  }
+  for (const attempt of attempts) {
+    const player = room.players.find((entry) => entry.id === attempt.playerId);
+    if (!player || attempt.correct) continue;
+    attempt.doubled = playerDoubledThisRound(player, room.roundIndex);
+    attempt.doublePaid = false;
   }
   return {
     attempts,
@@ -606,6 +647,7 @@ export function leaderboardRows(room: GameRoom): LeaderboardRow[] {
 
 export function openLeaderboard(room: GameRoom, now: number, timings: Timings = DEFAULT_TIMINGS): LeaderboardRow[] {
   const rows = leaderboardRows(room);
+  noteRoundRanks(room);
   room.phase = "leaderboard";
   room.phaseEndsAt = now + timings.leaderboardMs;
   room.updatedAt = now;
@@ -618,54 +660,7 @@ export function finishLeaderboard(room: GameRoom): void {
 }
 
 export function buildAwards(room: GameRoom): Award[] {
-  const awards: Award[] = [];
-  const players = room.players.filter((player) => player.correctCount > 0 || player.closestMiss);
-  const fastest = [...room.players]
-    .filter((player) => player.fastestMs != null)
-    .sort((a, b) => (a.fastestMs ?? 0) - (b.fastestMs ?? 0))[0];
-  if (fastest && fastest.fastestMs != null) {
-    awards.push({
-      id: "fastest",
-      title: "Fastest spelling",
-      detail: `${(fastest.fastestMs / 1000).toFixed(1)} seconds on a correct word`,
-      playerId: fastest.id,
-      nickname: fastest.nickname,
-    });
-  }
-  const streaker = [...room.players].sort((a, b) => b.bestStreak - a.bestStreak)[0];
-  if (streaker && streaker.bestStreak >= 2) {
-    awards.push({
-      id: "streak",
-      title: "Best streak",
-      detail: `${streaker.bestStreak} correct in a row`,
-      playerId: streaker.id,
-      nickname: streaker.nickname,
-    });
-  }
-  const close = [...room.players]
-    .filter((player) => player.closestMiss && player.closestMiss.distance > 0 && player.closestMiss.distance <= 2)
-    .sort((a, b) => (a.closestMiss?.distance ?? 9) - (b.closestMiss?.distance ?? 9))[0];
-  if (close?.closestMiss) {
-    awards.push({
-      id: "close",
-      title: "Closest miss",
-      detail: `${close.closestMiss.attempt} for ${close.closestMiss.word}`,
-      playerId: close.id,
-      nickname: close.nickname,
-    });
-  }
-  const perfect = room.players.find((player) => player.correctCount === room.settings.rounds && room.settings.rounds > 0);
-  if (perfect) {
-    awards.push({
-      id: "perfect",
-      title: "Clean sheet",
-      detail: "Every word spelled correctly",
-      playerId: perfect.id,
-      nickname: perfect.nickname,
-    });
-  }
-  void players;
-  return awards.slice(0, 4);
+  return buildFunAwards(room);
 }
 
 export function openPodium(room: GameRoom, now: number, timings: Timings = DEFAULT_TIMINGS): void {
@@ -675,6 +670,7 @@ export function openPodium(room: GameRoom, now: number, timings: Timings = DEFAU
   room.current = null;
   room.finaleStartsAt = now;
   room.finaleEndsAt = now + timings.finaleMs;
+  assignForfeit(room);
   room.updatedAt = now;
 }
 
@@ -709,6 +705,7 @@ export function resetForReplay(room: GameRoom, now: number): void {
   room.readyWaitStartedAt = null;
   room.finaleStartsAt = null;
   room.finaleEndsAt = null;
+  room.forfeit = null;
   room.updatedAt = now;
   for (const player of room.players) {
     player.ready = false;
@@ -723,8 +720,16 @@ export function resetForReplay(room: GameRoom, now: number): void {
     player.fastestMs = null;
     player.closestMiss = null;
     player.firsts = 0;
+    player.doubleItUsed = false;
+    player.doubleItArmed = false;
+    player.doubleItRound = null;
+    player.doubleItPaid = false;
+    player.worstRank = null;
+    player.furthestMiss = null;
   }
   resetHints(room);
+  resetDoubleIt(room);
+  resetAwardStats(room);
 }
 
 export function updateSettings(room: GameRoom, playerId: string, settings: RoomSettings, now: number): string | null {
@@ -820,5 +825,7 @@ export function publicPlayers(room: GameRoom) {
     waiting: player.waiting,
     teamId: player.teamId ?? null,
     hintUsed: Boolean(player.hintUsed),
+    doubleItUsed: Boolean(player.doubleItUsed),
+    doubleItArmed: Boolean(player.doubleItArmed),
   }));
 }

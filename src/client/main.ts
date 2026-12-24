@@ -1,4 +1,5 @@
 import "./styles.css";
+import "./fun-extras.css";
 import QRCode from "qrcode";
 import { CATEGORIES, DEFAULT_ROUNDS, DIFFICULTIES, type CategoryId, type Difficulty } from "../shared/constants";
 import { markAttempt, spellingLine } from "../shared/matching";
@@ -58,6 +59,8 @@ import {
 } from "./knowledge";
 import type { KnowledgePick } from "../shared/knowledge";
 import { GAME_NAME } from "../shared/brand";
+import { doubleItCardHtml, doubleItRevealHtml, doubleItRoundBanner } from "./double-it-view";
+import { forfeitCardHtml, forfeitLobbyHtml, type ForfeitView } from "./forfeit-view";
 
 type Screen = "home" | "create" | "join" | "room";
 
@@ -99,7 +102,7 @@ const state = {
   round: null as RoundView | null,
   reveal: null as null | { word: string; sentence: string; accepted: string[]; attempts: RevealAttempt[]; you: RevealAttempt | null; nextAt: number; prompt?: string; answer?: number; working?: string; fastest?: { nickname: string; elapsedMs: number }[]; game?: GameId; knowledgeAnswer?: string; fact?: string },
   board: null as LeaderboardRow[] | null,
-  podium: null as null | { rows: LeaderboardRow[]; teams: TeamStanding[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[]; finaleStartsAt: number; finaleEndsAt: number; questions?: { prompt: string; answer: number; working: string }[]; knowledge?: { question: string; answer: string; fact: string }[]; game?: GameId },
+  podium: null as null | { rows: LeaderboardRow[]; teams: TeamStanding[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[]; finaleStartsAt: number; finaleEndsAt: number; questions?: { prompt: string; answer: number; working: string }[]; knowledge?: { question: string; answer: string; fact: string }[]; game?: GameId; forfeit?: ForfeitView | null },
   teams: [] as TeamStanding[],
   hint: null as null | { firstLetter: string; length: number; round: number },
   submittedNames: [] as string[],
@@ -361,6 +364,7 @@ function onMessage(message: ServerMessage): void {
       tone("bad");
       haptic([20, 40, 20]);
     }
+    if (message.attempts.some((attempt) => attempt.doubled)) tone("double");
     render();
     return;
   }
@@ -782,6 +786,8 @@ function countdownHtml(): string {
       <p class="kicker">Starting</p>
       <div class="big-count" data-count data-testid="countdown">${left || "Go"}</div>
       <p class="lede">${isMathsSettings(snap.settings) || isKnowledgeSettings(snap.settings) ? "First question next." : "Listen next."}</p>
+      ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
+      ${doubleItCardHtml(snap, state.playerId)}
     </div>
   `;
 }
@@ -819,6 +825,7 @@ function lobbyHtml(): string {
           }).join("")}
         </ul>
         ${teamLobbyHtml(snap, Boolean(me?.host), me?.teamId ?? null)}
+        ${doubleItCardHtml(snap, state.playerId)}
         <div class="wait-card">${beeSvg({ id: "mascot", mood: "idle", size: 56, title: "Waiting" })}<span>${snap.players.filter((player) => player.ready).length} ready</span></div>
         ${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}
         ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
@@ -836,6 +843,7 @@ function lobbyHtml(): string {
         ${isMathsSettings(snap.settings) || isKnowledgeSettings(snap.settings) ? "" : speakerNote(snap)}
         ${me?.host ? gameSwitchHtml(snap) : ""}
         ${me?.host && !isMathsSettings(snap.settings) && !isKnowledgeSettings(snap.settings) ? speakerControls(snap) : ""}
+        ${forfeitLobbyHtml(snap, Boolean(me?.host))}
       </details>
     </div>
     <div class="dock lobby-dock">
@@ -913,6 +921,7 @@ function roundHtml(): string {
       notice: state.notice,
       error: state.error,
       hintHtml: hintHtml({ available: Boolean(round.hintAvailable) && !me?.hintUsed && !me?.submitted, hint: state.hint, waiting: round.waiting }),
+      banner: doubleItRoundBanner(me ?? null),
     });
   }
   if (round.game === "maths" || isMathsSettings(snap.settings)) {
@@ -933,6 +942,7 @@ function roundHtml(): string {
       submittedNames: state.submittedNames,
       notice: state.notice,
       error: state.error,
+      banner: doubleItRoundBanner(me ?? null),
     });
   }
   const left = Math.max(0, round.answerClosesAt - serverNow());
@@ -947,6 +957,7 @@ function roundHtml(): string {
     </div>
     <div class="listen-stage round-stage">
       ${round.final ? `<p class="note" data-testid="double-points">Last word. Double points.</p>` : ""}
+      ${doubleItRoundBanner(me ?? null)}
       ${round.waiting ? `<p class="lede">You joined during a round. You can play from the next one.</p>` : ""}
       <p class="round-cue">${round.waiting ? "Next word soon" : open ? (me?.submitted ? "Locked in" : "Type the word") : "Listen"}</p>
       ${round.speak ? `<button class="speaker ${state.playing ? "is-playing" : ""}" type="button" data-hear="word" aria-label="Replay word"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l10-8v28L16 30H8Z" fill="#1a1408"/><path d="M32 16c6 4 6 12 0 16" fill="none" stroke="#1a1408" stroke-width="3" stroke-linecap="round"/></svg></button>` : `<p class="listen-state" data-testid="listen-state">Listen to ${escapeHtml(round.speakerName ?? "the reader")}.</p>`}
@@ -987,6 +998,7 @@ function revealHtml(): string {
       you: reveal.you,
       attempts: reveal.attempts,
       reactions: reactionBar(),
+      extra: doubleItRevealHtml(reveal.attempts),
     });
   }
   if (reveal && (reveal.game === "maths" || reveal.answer != null)) {
@@ -998,6 +1010,7 @@ function revealHtml(): string {
       you: reveal.you,
       attempts: reveal.attempts,
       reactions: reactionBar(),
+      extra: doubleItRevealHtml(reveal.attempts),
     });
   }
   if (!reveal) return `<p class="lede">${mathsNow() || knowledgeNow() ? "Marking the answers…" : "Marking the spellings…"}</p>`;
@@ -1015,6 +1028,7 @@ function revealHtml(): string {
       <ul class="score-chips">
         ${reveal.attempts.map((attempt) => `<li>${avatarHtml(attempt.playerId, attempt.correct ? "cheering" : "wincing", 56)}<span>${escapeHtml(attempt.nickname)}</span><strong>${attempt.correct ? `+${attempt.points}` : "0"}</strong></li>`).join("")}
       </ul>
+      ${doubleItRevealHtml(reveal.attempts)}
       ${reactionBar()}
     </section>
   `;
@@ -1045,6 +1059,8 @@ function boardHtml(): string {
         </li>`;
       }).join("")}
     </ol>
+    ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
+    ${doubleItCardHtml(state.snapshot, state.playerId)}
     ${reactionBar()}
   `;
 }
@@ -1133,8 +1149,9 @@ function podiumHtml(): string {
     </div>`}
     <section class="awards">
       <h2>Awards</h2>
-      ${podium.awards.length ? podium.awards.map((award) => `<article><strong>${escapeHtml(award.title)}</strong><div>${escapeHtml(award.nickname)} · ${escapeHtml(award.detail)}</div></article>`).join("") : `<p class="note">No extra awards this time.</p>`}
+      ${podium.awards.filter((award) => award.detail.trim() && award.nickname.trim()).length ? podium.awards.filter((award) => award.detail.trim() && award.nickname.trim()).map((award) => `<article data-testid="award"><strong>${escapeHtml(award.title)}</strong><div>${escapeHtml(award.nickname)} · ${escapeHtml(award.detail)}</div></article>`).join("") : `<p class="note">No extra awards this time.</p>`}
     </section>
+    ${forfeitCardHtml(podium.forfeit, state.playerId, Boolean(me?.host))}
     ${podium.game === "knowledge" ? knowledgePodiumRecap(podium.knowledge ?? []) : podium.game === "maths" ? mathsPodiumRecap(podium.questions ?? []) : `<section class="recap">
       <h2>The words</h2>
       <ul class="players recap-words">${podium.words.map((item) => `<li><strong>${escapeHtml(spellingLine(item.word, item.accepted ?? []))}</strong><span class="meta">${escapeHtml(item.sentence)}</span></li>`).join("")}</ul>
@@ -1306,6 +1323,11 @@ function bind(): void {
     button.addEventListener("click", () => send({ type: "pickTeam", teamId: button.dataset.pickTeam }));
   });
   document.querySelector("#hint")?.addEventListener("click", () => send({ type: "hint" }));
+  document.querySelector("#play-double-it")?.addEventListener("click", () => send({ type: "playDoubleIt" }));
+  document.querySelector("#next-forfeit")?.addEventListener("click", () => send({ type: "nextForfeit" }));
+  document.querySelectorAll<HTMLButtonElement>("[data-forfeits]").forEach((button) => {
+    button.addEventListener("click", () => send({ type: "setForfeits", enabled: button.dataset.forfeits === "on" }));
+  });
   document.querySelector("#start")?.addEventListener("click", () => send({ type: "start" }));
   document.querySelector("#copy")?.addEventListener("click", async () => {
     await navigator.clipboard.writeText(`${location.origin}/j/${state.code}`);

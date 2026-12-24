@@ -21,6 +21,8 @@ import {
   type MathsQuestion,
 } from "./maths.js";
 import { comparePreference, seenCounts } from "./history.js";
+import { applyDoubleItPoints, lockDoubleItForRound, playerDoubledThisRound, shownDoublePoints } from "./double-it.js";
+import { buildFunAwards, noteWrongAttempt } from "./awards.js";
 
 export interface MathsRevealAttempt extends RevealAttempt {
   elapsedMs: number | null;
@@ -84,6 +86,7 @@ export function beginMathRound(
   room.timesUpAt = null;
   room.updatedAt = now;
   room.mathHistory.push({ prompt: built.prompt, answer: built.answer, working: built.working });
+  lockDoubleItForRound(room);
   void timings;
   return built;
 }
@@ -136,15 +139,22 @@ export function revealMathRound(room: GameRoom, now: number, timings: Timings = 
       player.correctCount += 1;
       const elapsed = Math.max(0, (player.submittedAt ?? now) - opens);
       if (player.fastestMs == null || elapsed < player.fastestMs) player.fastestMs = elapsed;
-      player.score += scoreMathsAnswer({
-        correct: true,
-        elapsedMs: elapsed,
-        answerMs,
-        streakAfter: player.streak,
-        finalRound,
-      }).total;
+      player.score += applyDoubleItPoints(
+        player,
+        room.roundIndex,
+        scoreMathsAnswer({
+          correct: true,
+          elapsedMs: elapsed,
+          answerMs,
+          streakAfter: player.streak,
+          finalRound,
+        }).total,
+        true,
+      );
     } else {
+      applyDoubleItPoints(player, room.roundIndex, 0, false);
       player.streak = 0;
+      if (given != null) noteWrongAttempt(player, String(question.answer), String(given), Math.abs(given - question.answer));
     }
   }
 
@@ -176,7 +186,7 @@ export function mathsRevealPayload(room: GameRoom): MathsRevealPayload | null {
     const given = player.submitted ? parseMathsAnswer(player.attempt) : null;
     const correct = given != null && given === room.currentMaths!.answer;
     const elapsedMs = player.submitted ? Math.max(0, (player.submittedAt ?? opens) - opens) : null;
-    const points = correct
+    const raw = correct
       ? scoreMathsAnswer({
           correct: true,
           elapsedMs: elapsedMs ?? 0,
@@ -185,6 +195,8 @@ export function mathsRevealPayload(room: GameRoom): MathsRevealPayload | null {
           finalRound,
         }).total
       : 0;
+    const doubled = playerDoubledThisRound(player, room.roundIndex);
+    const points = shownDoublePoints(player, room.roundIndex, raw, correct);
     return {
       playerId: player.id,
       nickname: player.nickname,
@@ -193,6 +205,8 @@ export function mathsRevealPayload(room: GameRoom): MathsRevealPayload | null {
       points,
       streak: player.streak,
       elapsedMs,
+      doubled,
+      doublePaid: Boolean(doubled && correct),
     };
   });
   const fastest = attempts
@@ -219,51 +233,7 @@ export function firstLine(fastest: { nickname: string; elapsedMs: number }[]): s
 }
 
 export function buildMathAwards(room: GameRoom): Award[] {
-  const awards: Award[] = [];
-  const ranked = [...room.players].sort((a, b) => b.firsts - a.firsts || (a.fastestMs ?? 1e9) - (b.fastestMs ?? 1e9) || a.nickname.localeCompare(b.nickname));
-  const fastest = ranked[0];
-  if (fastest && fastest.firsts > 0) {
-    awards.push({
-      id: "fastest",
-      title: "Fastest player",
-      detail: fastest.firsts === 1 ? "First on 1 question" : `First on ${fastest.firsts} questions`,
-      playerId: fastest.id,
-      nickname: fastest.nickname,
-    });
-  }
-  const quick = [...room.players]
-    .filter((player) => player.fastestMs != null)
-    .sort((a, b) => (a.fastestMs ?? 0) - (b.fastestMs ?? 0) || a.nickname.localeCompare(b.nickname))[0];
-  if (quick && quick.fastestMs != null) {
-    awards.push({
-      id: "quick",
-      title: "Quickest correct answer",
-      detail: `${formatSeconds(quick.fastestMs)} seconds`,
-      playerId: quick.id,
-      nickname: quick.nickname,
-    });
-  }
-  const streaker = [...room.players].sort((a, b) => b.bestStreak - a.bestStreak)[0];
-  if (streaker && streaker.bestStreak >= 2) {
-    awards.push({
-      id: "streak",
-      title: "Best streak",
-      detail: `${streaker.bestStreak} correct in a row`,
-      playerId: streaker.id,
-      nickname: streaker.nickname,
-    });
-  }
-  const perfect = room.players.find((player) => player.correctCount === room.settings.rounds && room.settings.rounds > 0);
-  if (perfect) {
-    awards.push({
-      id: "perfect",
-      title: "Clean sheet",
-      detail: "Every question answered correctly",
-      playerId: perfect.id,
-      nickname: perfect.nickname,
-    });
-  }
-  return awards.slice(0, 4);
+  return buildFunAwards(room);
 }
 
 export function mathsLeaderboardRows(room: GameRoom): LeaderboardRow[] {

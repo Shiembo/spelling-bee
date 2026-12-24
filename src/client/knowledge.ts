@@ -41,6 +41,7 @@ export function knowledgeRoundHtml(input: {
   notice: string;
   error: string;
   hintHtml: string;
+  banner?: string;
 }): string {
   return `
     <div class="round-bar">
@@ -49,6 +50,7 @@ export function knowledgeRoundHtml(input: {
     </div>
     <div class="listen-stage round-stage">
       ${input.final ? `<p class="note" data-testid="double-points">Last question. Double points.</p>` : ""}
+      ${input.banner ?? ""}
       <p class="round-cue">${input.waiting ? "Next question soon" : input.submitted ? "Locked in" : "Type the answer"}</p>
       <p class="lede">${input.waiting ? "You joined during a round. You can play from the next one." : "Read the question, then type what you know."}</p>
       <div class="math-question" data-testid="knowledge-question">${escapeKnowledge(input.prompt)}</div>
@@ -78,6 +80,7 @@ export function knowledgeRevealHtml(input: {
   you: RevealAttempt | null;
   attempts: RevealAttempt[];
   reactions: string;
+  extra?: string;
 }): string {
   const first = input.fastest[0];
   const leaders = first ? input.fastest.filter((entry) => entry.elapsedMs === first.elapsedMs).map((entry) => entry.nickname) : [];
@@ -93,6 +96,7 @@ export function knowledgeRevealHtml(input: {
     <ul class="players">
       ${input.attempts.map((attempt) => `<li><span>${escapeKnowledge(attempt.nickname)} · ${escapeKnowledge(attempt.attempt || "No answer")}</span><span class="meta">${attempt.correct ? `+${attempt.points}` : "0"}</span></li>`).join("")}
     </ul>
+    ${input.extra ?? ""}
     ${input.reactions}
   `;
 }

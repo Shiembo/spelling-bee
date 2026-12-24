@@ -3,8 +3,11 @@ import type { GameRoom, Timings } from "./engine.js";
 import { choosePreference } from "./knowledge-pick.js";
 import { knowledgeMatches } from "./knowledge-match.js";
 import { hintFits, knowledgeWindowMs, type KnowledgeQuestion } from "./knowledge.js";
-import { scoreMathsAnswer, formatSeconds } from "./maths.js";
+import { scoreMathsAnswer } from "./maths.js";
 import { hintedPoints } from "./hints.js";
+import { applyDoubleItPoints, lockDoubleItForRound, playerDoubledThisRound, shownDoublePoints } from "./double-it.js";
+import { buildFunAwards, noteWrongAttempt } from "./awards.js";
+import { editDistance } from "./matching.js";
 
 const FALLBACK: Timings = {
   countdownMs: 4000,
@@ -70,6 +73,7 @@ export function beginKnowledgeRound(
   room.timesUpAt = null;
   room.updatedAt = now;
   room.knowledgeHistory.push({ question: question.question, answer: question.answer, fact: question.fact });
+  lockDoubleItForRound(room);
   void timings;
   return question;
 }
@@ -123,9 +127,13 @@ export function revealKnowledgeRound(room: GameRoom, bank: KnowledgeQuestion[], 
       if (player.fastestMs == null || elapsed < player.fastestMs) player.fastestMs = elapsed;
       const scored = scoreMathsAnswer({ correct: true, elapsedMs: elapsed, answerMs, streakAfter: player.streak, finalRound });
       const hinted = player.hintUsed && player.hintedRound === room.roundIndex;
-      player.score += hintedPoints(scored.total, hinted);
+      player.score += applyDoubleItPoints(player, room.roundIndex, hintedPoints(scored.total, hinted), true);
     } else {
+      applyDoubleItPoints(player, room.roundIndex, 0, false);
       player.streak = 0;
+      if (player.attempt.trim()) {
+        noteWrongAttempt(player, question.answer, player.attempt, editDistance(player.attempt, question.answer));
+      }
     }
   }
   const winners = fastestKnowledge(room, bank);
@@ -155,10 +163,12 @@ export function knowledgeRevealPayload(room: GameRoom, bank: KnowledgeQuestion[]
     const correct = player.submitted && knowledgeMatches(player.attempt, question, bank);
     const elapsedMs = player.submitted ? Math.max(0, (player.submittedAt ?? opens) - opens) : null;
     const hinted = player.hintUsed && player.hintedRound === room.roundIndex;
-    const points = correct
+    const raw = correct
       ? hintedPoints(scoreMathsAnswer({ correct: true, elapsedMs: elapsedMs ?? 0, answerMs, streakAfter: player.streak, finalRound }).total, hinted)
       : 0;
-    return { playerId: player.id, nickname: player.nickname, attempt: player.attempt, correct, points, streak: player.streak, elapsedMs };
+    const doubled = playerDoubledThisRound(player, room.roundIndex);
+    const points = shownDoublePoints(player, room.roundIndex, raw, correct);
+    return { playerId: player.id, nickname: player.nickname, attempt: player.attempt, correct, points, streak: player.streak, elapsedMs, doubled, doublePaid: Boolean(doubled && correct) };
   });
   const fastest = attempts
     .filter((attempt) => attempt.correct && attempt.elapsedMs != null)
@@ -169,22 +179,7 @@ export function knowledgeRevealPayload(room: GameRoom, bank: KnowledgeQuestion[]
 }
 
 export function buildKnowledgeAwards(room: GameRoom): Award[] {
-  const awards: Award[] = [];
-  const fastest = [...room.players].sort((a, b) => b.firsts - a.firsts || (a.fastestMs ?? 1e9) - (b.fastestMs ?? 1e9) || a.nickname.localeCompare(b.nickname))[0];
-  if (fastest && fastest.firsts > 0) {
-    awards.push({
-      id: "fastest",
-      title: "Fastest player",
-      detail: fastest.firsts === 1 ? "First on 1 question" : `First on ${fastest.firsts} questions`,
-      playerId: fastest.id,
-      nickname: fastest.nickname,
-    });
-  }
-  const quick = [...room.players].filter((player) => player.fastestMs != null).sort((a, b) => (a.fastestMs ?? 0) - (b.fastestMs ?? 0))[0];
-  if (quick?.fastestMs != null) {
-    awards.push({ id: "quick", title: "Quickest correct answer", detail: `${formatSeconds(quick.fastestMs)} seconds`, playerId: quick.id, nickname: quick.nickname });
-  }
-  return awards;
+  return buildFunAwards(room);
 }
 
 export function knowledgeCount(bank: KnowledgeQuestion[], difficulty: string, subject: string): number {

@@ -75,7 +75,7 @@ test("quick maths shows one question, hides the answer, and names the fastest pl
 
   await expect(host.getByTestId("finale")).toBeVisible({ timeout: 15_000 });
   await host.getByRole("button", { name: "Skip" }).click();
-  await expect(host.getByText("Fastest player")).toBeVisible();
+  await expect(host.getByText("Fastest fingers")).toBeVisible();
   await hostContext.close();
   await guestContext.close();
 });

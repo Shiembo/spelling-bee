@@ -22,6 +22,8 @@ export interface PublicPlayer {
   waiting: boolean;
   teamId: string | null;
   hintUsed: boolean;
+  doubleItUsed?: boolean;
+  doubleItArmed?: boolean;
 }
 
 export interface TeamStanding {
@@ -49,6 +51,7 @@ export interface RoomSettings {
   game?: GameId;
   topic?: MathsTopic;
   subject?: string;
+  forfeitsEnabled?: boolean;
 }
 
 export const REACTIONS = ["👏", "🎉", "😮", "💛"] as const;
@@ -79,6 +82,8 @@ export interface RevealAttempt {
   points: number;
   streak: number;
   elapsedMs?: number | null;
+  doubled?: boolean;
+  doublePaid?: boolean;
 }
 
 export interface LeaderboardRow {
@@ -113,6 +118,9 @@ export type ClientMessage =
   | { type: "pickTeam"; teamId: string }
   | { type: "shuffleTeams" }
   | { type: "hint" }
+  | { type: "playDoubleIt" }
+  | { type: "setForfeits"; enabled: boolean }
+  | { type: "nextForfeit" }
   | { type: "ping"; t: number }
   | { type: "leave" }
   | { type: "watch"; code: string };
@@ -173,6 +181,7 @@ export type ServerMessage =
       questions?: { prompt: string; answer: number; working: string }[];
       knowledge?: { question: string; answer: string; fact: string }[];
       game?: GameId;
+      forfeit?: { text: string; names: string[]; playerIds: string[]; teamName?: string } | null;
     }
   | { type: "hint"; firstLetter: string; length: number; round: number }
   | { type: "reaction"; playerId: string; nickname: string; text: string }

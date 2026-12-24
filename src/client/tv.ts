@@ -55,7 +55,7 @@ const state = {
   },
   mathPrompt: "",
   board: null as LeaderboardRow[] | null,
-  podium: null as null | { rows: LeaderboardRow[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[]; finaleStartsAt: number; finaleEndsAt: number; game?: string; questions?: { prompt: string; answer: number; working: string }[]; knowledge?: { question: string; answer: string; fact: string }[] },
+  podium: null as null | { rows: LeaderboardRow[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[]; finaleStartsAt: number; finaleEndsAt: number; game?: string; questions?: { prompt: string; answer: number; working: string }[]; knowledge?: { question: string; answer: string; fact: string }[]; forfeit?: { text: string; names: string[]; playerIds: string[]; teamName?: string } | null },
   extras: {} as TvExtras,
   submittedNames: [] as string[],
   reactions: [] as string[],
@@ -301,6 +301,7 @@ function onMessage(raw: unknown): void {
       game: readString(message.game) || undefined,
       questions: Array.isArray(message.questions) ? message.questions as { prompt: string; answer: number; working: string }[] : undefined,
       knowledge: Array.isArray(message.knowledge) ? message.knowledge as { question: string; answer: string; fact: string }[] : undefined,
+      forfeit: message.forfeit && typeof message.forfeit === "object" ? message.forfeit as { text: string; names: string[]; playerIds: string[]; teamName?: string } : null,
     };
     state.board = null;
     state.round = null;
@@ -658,6 +659,7 @@ function lobbyHtml(): string {
         <p class="tv-note">${escapeHtml(labelFor(snap))}</p>
         <p class="tv-do">${waiting ? "Get ready on your phone." : "Everyone here is ready."}</p>
         <p class="tv-note">${ready} of ${here} ready</p>
+        ${tvDoubleItHtml()}
         ${state.notice ? `<p class="tv-note">${escapeHtml(state.notice)}</p>` : ""}
         <div class="tv-qr-slot"><canvas class="tv-qr" id="tv-qr" width="420" height="420" aria-label="QR code for the join link"></canvas></div>
       </div>
@@ -680,6 +682,7 @@ function countdownHtml(): string {
         <p class="tv-kicker">Get ready</p>
         <div class="tv-count" data-testid="tv-countdown">${left || "Go"}</div>
         <p class="tv-do">${maths || knowledgeGame() ? "The first question is next. Answer on your phone." : "Listen for the word. Spell it on your phone."}</p>
+        ${tvDoubleItHtml()}
       </div>
       <ul class="tv-answer-pips${denseClass(live.length)}" style="grid-template-columns: repeat(${Math.min(live.length > 12 ? 5 : 6, Math.max(live.length, 1))}, minmax(0, 1fr))">
         ${live.map((player) => `<li>${avatarHtml(player.id, "listening", 64)}<span>${escapeHtml(player.nickname)}</span></li>`).join("")}
@@ -720,6 +723,7 @@ function roundHtml(): string {
         <span>${escapeHtml(round.categoryLabel)}</span>
       </div>
       ${round.final ? `<p class="tv-kicker" data-testid="tv-double-points">${maths ? "Last question. Double points." : "Last word. Double points."}</p>` : ""}
+      ${tvDoubleItHtml()}
       <div class="tv-hero">
         <div>
           <h1>${knowledgeGame() && !closed ? "Question" : heading}</h1>
@@ -797,6 +801,7 @@ function revealHtml(): string {
             <span>${attempt.correct ? `+${attempt.points}` : "0"}</span>
           </li>`).join("")}
       </ul>
+      ${tvDoubleRevealHtml(reveal.attempts)}
     </section>
   `;
   }
@@ -825,6 +830,7 @@ function revealHtml(): string {
             <span>${attempt.correct ? `+${attempt.points}` : "0"}</span>
           </li>`).join("")}
       </ul>
+      ${tvDoubleRevealHtml(reveal.attempts)}
     </section>
   `;
 }
@@ -842,6 +848,7 @@ function boardHtml(): string {
       </div>
       <p class="tv-do" data-count-label data-testid="tv-scores-countdown">${scoresCountdownLabel(maths || knowledgeGame(), state.upcomingFinal, seconds)}</p>
       ${state.upcomingFinal ? `<p class="tv-kicker">${maths || knowledgeGame() ? "Next question is the last one. Double points." : "Next word is the last one. Double points."}</p>` : ""}
+      ${state.upcomingFinal ? `<p class="tv-note">Double It cannot be used on the last question.</p>` : tvDoubleItHtml()}
       ${teamsHtml()}
       <ol class="tv-board${cols}">
         ${rows.map((row, index) => `
@@ -922,8 +929,9 @@ function podiumHtml(): string {
       </div>
       ${teamsHtml()}
       <div class="tv-awards">
-        ${podium.awards.map((award) => `<article><strong>${escapeHtml(award.title)}</strong><span>${escapeHtml(award.nickname)} · ${escapeHtml(award.detail)}</span></article>`).join("")}
+        ${podium.awards.filter((award) => award.detail.trim() && award.nickname.trim()).map((award) => `<article><strong>${escapeHtml(award.title)}</strong><span>${escapeHtml(award.nickname)} · ${escapeHtml(award.detail)}</span></article>`).join("")}
       </div>
+      ${tvForfeitHtml(podium.forfeit)}
       ${podium.game === "knowledge" && podium.knowledge?.length ? `<ul class="tv-reveal-list">${podium.knowledge.map((item) => `<li><span>${escapeHtml(item.question)}</span><span>${escapeHtml(item.answer)}</span></li>`).join("")}</ul>` : ""}
     </section>
   `;
@@ -1047,6 +1055,25 @@ window.setInterval(() => {
   }
   void speechIsPlaying;
 }, 200);
+
+function tvDoubleItHtml(): string {
+  const armed = players().filter((player) => player.doubleItArmed && !player.waiting);
+  if (!armed.length) return "";
+  const names = armed.map((player) => player.nickname).join(", ");
+  return `<p class="tv-note" data-testid="tv-double-it">${escapeHtml(names)} ${armed.length === 1 ? "has" : "have"} Double It on.</p>`;
+}
+
+function tvDoubleRevealHtml(attempts: RevealAttempt[]): string {
+  const played = attempts.filter((attempt) => attempt.doubled);
+  if (!played.length) return "";
+  return `<ul class="tv-double-reveal" data-testid="tv-double-it-reveal">${played.map((attempt) => `<li>${escapeHtml(attempt.nickname)} ${attempt.doublePaid ? "played Double It and it paid off." : "played Double It. The card is spent."}</li>`).join("")}</ul>`;
+}
+
+function tvForfeitHtml(forfeit: { text: string; names: string[]; teamName?: string } | null | undefined): string {
+  if (!forfeit?.text.trim() || !forfeit.names.length) return "";
+  const who = forfeit.teamName ? `${forfeit.teamName} (${forfeit.names.join(", ")})` : forfeit.names.join(", ");
+  return `<section class="tv-forfeit" data-testid="tv-forfeit"><p class="tv-kicker">Forfeit</p><p>${escapeHtml(who)}, last place.</p><p><strong>${escapeHtml(forfeit.text)}</strong></p></section>`;
+}
 
 const startCode = codeFromLocation();
 if (startCode) {

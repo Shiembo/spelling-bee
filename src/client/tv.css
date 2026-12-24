@@ -478,6 +478,7 @@ h2 { font-size: clamp(1.8rem, 3vw, 3rem); }
   align-items: center;
   justify-content: flex-start;
   padding-top: 0.2vh;
+  overflow: auto;
 }
 .tv-finale-stage .tv-kicker, .tv-podium-stage .tv-kicker { font-size: clamp(1.6rem, 2.6vw, 2.6rem); }
 .tv-finale-stage .tv-do, .tv-finale-stage .tv-lede { font-size: clamp(1.6rem, 2.6vw, 2.6rem); }
@@ -504,8 +505,8 @@ h2 { font-size: clamp(1.8rem, 3vw, 3rem); }
   gap: 18px;
   align-items: stretch;
   width: min(1480px, 100%);
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 1 0 auto;
+  min-height: 42vh;
   margin-top: 0.4vh;
   position: relative;
   z-index: 1;
@@ -553,6 +554,9 @@ h2 { font-size: clamp(1.8rem, 3vw, 3rem); }
   position: relative;
   z-index: 3;
 }
+.tv-double-reveal, .tv-forfeit { margin-top: 12px; }
+.tv-double-reveal { list-style: none; padding: 0; }
+.tv-forfeit { flex: none; background: #0f4c58; border-radius: 18px; padding: 12px 16px; max-width: min(900px, 100%); }
 .tv-awards article {
   display: flex;
   flex-direction: column;

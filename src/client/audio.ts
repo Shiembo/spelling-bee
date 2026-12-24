@@ -16,7 +16,7 @@ export type Effect =
 let unlocked = false;
 let htmlUnlocked = false;
 let lastPlayBlocked = false;
-let effectsMuted = localStorage.getItem("hearthbee.mute") === "1";
+let effectsMuted = (localStorage.getItem("whizzlebee.mute") ?? localStorage.getItem("hearthbee.mute")) === "1";
 let speechDepth = 0;
 let pending: Effect | null = null;
 let context: AudioContext | null = null;
@@ -33,7 +33,7 @@ export function effectsAreMuted(): boolean {
 
 export function setEffectsMuted(muted: boolean): void {
   effectsMuted = muted;
-  localStorage.setItem("hearthbee.mute", muted ? "1" : "0");
+  localStorage.setItem("whizzlebee.mute", muted ? "1" : "0");
 }
 
 function audioContext(): AudioContext | null {

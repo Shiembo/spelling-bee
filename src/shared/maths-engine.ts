@@ -81,6 +81,7 @@ export function beginMathRound(
   room.answerClosesAt = now + mathsWindowMs(room.settings.difficulty);
   room.phaseEndsAt = room.answerClosesAt;
   room.countdownEndsAt = null;
+  room.timesUpAt = null;
   room.updatedAt = now;
   room.mathHistory.push({ prompt: built.prompt, answer: built.answer, working: built.working });
   void timings;

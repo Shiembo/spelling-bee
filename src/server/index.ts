@@ -28,6 +28,7 @@ import {
   setSpeaker,
   skipFinale,
   speakerFor,
+  speakerLabel,
   submitAnswer,
   tickRoom,
   transferHost,
@@ -55,6 +56,17 @@ import { hintForRejoin, requestHint, resetHints } from "../shared/hints.js";
 import { pickTeam, setTeamMode, shuffleTeams, teamStandings } from "../shared/teams.js";
 import { CATEGORIES } from "../shared/constants.js";
 import { REACTIONS } from "../shared/protocol.js";
+import {
+  fallbackTvSpeaker,
+  fanoutTv,
+  fanoutTvState,
+  notifyRoomGone,
+  sendTvCatchup,
+  tvRoundMessage,
+  tvWatching,
+  type SocketMeta,
+  type TvClipFiles,
+} from "./tv.js";
 
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const PORT = Number(process.env.PORT || 3000);
@@ -65,12 +77,13 @@ const timings: Timings = TEST
       countdownMs: 800,
       listenPadMs: 200,
       revealMs: 900,
-      leaderboardMs: 2500,
+      leaderboardMs: 3500,
       preloadMs: 250,
       readyGraceMs: 2500,
       submitGraceMs: 200,
       disconnectGraceMs: 1500,
       finaleMs: 2400,
+      timesUpMs: 400,
     }
   : DEFAULT_TIMINGS;
 
@@ -137,7 +150,7 @@ const bank: WordEntry[] = Object.values(manifest.words)
   }));
 
 const rooms = new Map<string, GameRoom>();
-const sockets = new Map<WebSocket, { playerId: string | null; code: string | null; hits: number[] }>();
+const sockets = new Map<WebSocket, SocketMeta>();
 
 function now(): number {
   return Date.now();
@@ -158,6 +171,10 @@ function snapshot(room: GameRoom, youId: string): LobbySnapshot {
     countdownEndsAt: room.countdownEndsAt,
     serverNow: now(),
     teams: teamStandings(room),
+    tvWatching: tvWatching(sockets, room.code),
+    phaseEndsAt: room.phaseEndsAt,
+    roundIndex: room.roundIndex,
+    roundTotal: room.settings.rounds,
   };
 }
 
@@ -165,6 +182,19 @@ function broadcastState(room: GameRoom): void {
   for (const [socket, meta] of sockets) {
     if (meta.code === room.code && meta.playerId) send(socket, { type: "state", snapshot: snapshot(room, meta.playerId) });
   }
+  fanoutTvState(sockets, room, now(), send);
+}
+
+function tvClips(room: GameRoom): TvClipFiles | undefined {
+  if (!room.current) return undefined;
+  const entry = manifest.words[room.current.id];
+  if (!entry) return undefined;
+  return { word: entry.clips.word, slow: entry.clips.slow, sentence: entry.clips.sentence, slowOk: entry.slowOk };
+}
+
+function sendTvRounds(room: GameRoom): void {
+  const message = tvRoundMessage(room, now(), tvClips(room));
+  if (message) fanoutTv(sockets, room, send, message);
 }
 
 function broadcast(room: GameRoom, message: ServerMessage): void {
@@ -259,7 +289,7 @@ function roundMessage(room: GameRoom, playerId: string): ServerMessage | null {
     serverNow: now(),
     waiting: Boolean(player?.waiting),
     speak,
-    speakerName: speakerFor(room)?.nickname ?? null,
+    speakerName: speakerLabel(room),
   };
 }
 
@@ -272,6 +302,7 @@ function rebroadcastRounds(room: GameRoom): void {
       if (message) send(socket, message);
     }
   }
+  sendTvRounds(room);
 }
 
 function startRound(room: GameRoom): void {
@@ -289,6 +320,7 @@ function startRound(room: GameRoom): void {
         if (message) send(socket, message);
       }
     }
+    sendTvRounds(room);
     broadcastState(room);
     return;
   }
@@ -309,6 +341,7 @@ function startRound(room: GameRoom): void {
     return;
   }
   beginRound(room, word, clipTiming(word), now(), timings);
+  fallbackTvSpeaker(room, sockets);
   if (room.settings.speakerMode === "one") {
     const speaker = speakerFor(room);
     if (speaker) room.settings.speakerId = speaker.id;
@@ -319,6 +352,7 @@ function startRound(room: GameRoom): void {
       if (message) send(socket, message);
     }
   }
+  sendTvRounds(room);
   broadcastState(room);
 }
 
@@ -346,6 +380,21 @@ function emitReveal(room: GameRoom): void {
         mathId: payload.prompt,
       });
     }
+    fanoutTv(sockets, room, send, {
+      type: "reveal",
+      word: "",
+      sentence: "",
+      accepted: [],
+      attempts: payload.attempts,
+      you: null,
+      serverNow: now(),
+      nextAt: room.phaseEndsAt ?? now(),
+      prompt: payload.prompt,
+      answer: payload.answer,
+      working: payload.working,
+      fastest: payload.fastest,
+      game: "maths",
+    });
     broadcastState(room);
     return;
   }
@@ -366,6 +415,16 @@ function emitReveal(room: GameRoom): void {
       wordId: room.current?.id,
     });
   }
+  fanoutTv(sockets, room, send, {
+    type: "reveal",
+    word: payload.word,
+    sentence: payload.sentence,
+    accepted: payload.accepted,
+    attempts: payload.attempts,
+    you: null,
+    serverNow: now(),
+    nextAt: room.phaseEndsAt ?? now(),
+  });
   broadcastState(room);
 }
 
@@ -441,6 +500,26 @@ function handle(socket: WebSocket, raw: string): void {
 
   if (message.type === "ping") {
     send(socket, { type: "pong", t: message.t, serverNow: now() });
+    return;
+  }
+
+  if (message.type === "watch") {
+    const code = String(message.code ?? "").trim().toUpperCase();
+    if (!/^[A-Z0-9]{4,6}$/.test(code)) {
+      send(socket, { type: "error", code: "bad-code", message: "That code does not look right." });
+      return;
+    }
+    const watched = rooms.get(code);
+    if (!watched) {
+      send(socket, { type: "error", code: "missing", message: "No game with that code. It may have expired." });
+      return;
+    }
+    leaveCurrent(socket, false);
+    meta.tv = true;
+    meta.playerId = null;
+    meta.code = code;
+    sendTvCatchup(socket, watched, now(), send, tvClips(watched), true);
+    broadcastState(watched);
     return;
   }
 
@@ -737,7 +816,23 @@ function handle(socket: WebSocket, raw: string): void {
 
 function leaveCurrent(socket: WebSocket, dropSeat = false): void {
   const meta = sockets.get(socket);
-  if (!meta?.code || !meta.playerId) return;
+  if (!meta?.code) return;
+  if (meta.tv) {
+    const code = meta.code;
+    meta.tv = false;
+    meta.code = null;
+    meta.playerId = null;
+    const room = rooms.get(code);
+    if (room) {
+      fallbackTvSpeaker(room, sockets);
+      broadcastState(room);
+      if (room.phase === "listen" || room.phase === "answer") {
+        rebroadcastRounds(room);
+      }
+    }
+    return;
+  }
+  if (!meta.playerId) return;
   const room = rooms.get(meta.code);
   if (room) {
     if (dropSeat) {
@@ -751,7 +846,10 @@ function leaveCurrent(socket: WebSocket, dropSeat = false): void {
     }
     settleMaths(room);
     broadcastState(room);
-    if (room.players.length === 0) rooms.delete(room.code);
+    if (room.players.length === 0) {
+      notifyRoomGone(sockets, room.code, send);
+      rooms.delete(room.code);
+    }
     else rebroadcastRounds(room);
   }
   meta.code = null;
@@ -804,6 +902,7 @@ async function serveStatic(urlPath: string, res: import("node:http").ServerRespo
   let relative = decodeURIComponent(urlPath.split("?")[0] || "/");
   if (relative === "/") relative = "/index.html";
   if (relative.startsWith("/j/")) relative = "/index.html";
+  if (relative === "/tv" || relative === "/tv.html" || relative.startsWith("/tv/")) relative = "/tv.html";
   const safe = normalize(relative).replace(/^(\.\.(\/|\\|$))+/, "");
   const filePath = join(clientRoot, safe);
   if (!filePath.startsWith(clientRoot)) {
@@ -856,7 +955,7 @@ const server = createServer(async (req, res) => {
 const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 32_768 });
 
 wss.on("connection", (socket) => {
-  sockets.set(socket, { playerId: null, code: null, hits: [] });
+  sockets.set(socket, { playerId: null, code: null, hits: [], tv: false });
   socket.on("message", (data) => {
     const raw = typeof data === "string" ? data : data.toString("utf8");
     const limit = raw.includes("\"create\"") || raw.includes("\"join\"") ? HISTORY_MESSAGE_MAX : 2000;
@@ -890,7 +989,10 @@ setInterval(() => {
     if (events.length) broadcastState(room);
     const idleFor = t - room.updatedAt;
     const emptyFor = room.emptySince ? t - room.emptySince : 0;
-    if (emptyFor > 15 * 60_000 || idleFor > 2 * 60 * 60_000) rooms.delete(room.code);
+    if (emptyFor > 15 * 60_000 || idleFor > 2 * 60 * 60_000) {
+      notifyRoomGone(sockets, room.code, send);
+      rooms.delete(room.code);
+    }
   }
 }, TEST ? 50 : 100);
 

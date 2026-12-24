@@ -1,6 +1,6 @@
 # Voice
 
-Hearthbee reads every word and sentence with pre-generated clips.
+Whizzlebee reads every word and sentence with pre-generated clips.
 
 - Engine: Kokoro-82M (`hexgrad/Kokoro-82M`)
 - Voice: `bf_emma`, British English (`lang_code="b"`)

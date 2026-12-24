@@ -94,6 +94,7 @@ export interface GameRoom {
   finaleStartsAt: number | null;
   finaleEndsAt: number | null;
   lastReactionAt: Record<string, number>;
+  timesUpAt: number | null;
 }
 
 export interface Timings {
@@ -106,13 +107,15 @@ export interface Timings {
   submitGraceMs: number;
   disconnectGraceMs: number;
   finaleMs: number;
+  timesUpMs?: number;
 }
 
 export const DEFAULT_TIMINGS: Timings = {
   countdownMs: 4000,
   listenPadMs: 700,
   revealMs: 7000,
-  leaderboardMs: 5500,
+  leaderboardMs: 6000,
+  timesUpMs: 1200,
   preloadMs: 1600,
   readyGraceMs: 45_000,
   submitGraceMs: 350,
@@ -203,6 +206,7 @@ export function createRoom(code: string, host: EnginePlayer, settings: RoomSetti
     finaleStartsAt: null,
     finaleEndsAt: null,
     lastReactionAt: {},
+    timesUpAt: null,
   };
 }
 
@@ -292,8 +296,11 @@ export function transferHost(room: GameRoom): void {
   ensureSpeaker(room);
 }
 
+export const TV_SPEAKER_ID = "tv";
+
 export function ensureSpeaker(room: GameRoom): void {
   if (room.settings.speakerMode !== "one") return;
+  if (room.settings.speakerId === TV_SPEAKER_ID) return;
   const current = room.players.find((player) => player.id === room.settings.speakerId && player.connected);
   if (current) return;
   const host = room.players.find((player) => player.id === room.hostId && player.connected);
@@ -307,6 +314,8 @@ export function setSpeaker(room: GameRoom, actorId: string, mode: "everyone" | "
   room.settings.speakerMode = mode;
   if (mode === "everyone") {
     room.settings.speakerId = null;
+  } else if (playerId === TV_SPEAKER_ID) {
+    room.settings.speakerId = TV_SPEAKER_ID;
   } else {
     const chosen = room.players.find((player) => player.id === (playerId || room.hostId));
     if (!chosen) return "Choose someone in the room to read the word.";
@@ -319,7 +328,14 @@ export function setSpeaker(room: GameRoom, actorId: string, mode: "everyone" | "
 export function speakerFor(room: GameRoom): EnginePlayer | null {
   if (room.settings.speakerMode !== "one") return null;
   ensureSpeaker(room);
+  if (room.settings.speakerId === TV_SPEAKER_ID) return null;
   return room.players.find((player) => player.id === room.settings.speakerId) ?? null;
+}
+
+export function speakerLabel(room: GameRoom): string | null {
+  if (room.settings.speakerMode !== "one") return null;
+  if (room.settings.speakerId === TV_SPEAKER_ID) return "the TV";
+  return speakerFor(room)?.nickname ?? null;
 }
 
 export function allowReaction(room: GameRoom, playerId: string, now: number): boolean {
@@ -428,6 +444,7 @@ export function beginRound(
   room.answerClosesAt = room.answerOpensAt + answerWindowMs(room.settings.difficulty);
   room.phaseEndsAt = room.answerOpensAt;
   room.countdownEndsAt = null;
+  room.timesUpAt = null;
   room.updatedAt = now;
   room.history.push({
     word: word.word,
@@ -664,6 +681,7 @@ export function resetForReplay(room: GameRoom, now: number): void {
   room.answerClosesAt = null;
   room.playAt = null;
   room.countdownEndsAt = null;
+  room.timesUpAt = null;
   room.history = [];
   room.previousRanks = {};
   room.readyWaitStartedAt = null;
@@ -703,7 +721,8 @@ export type TickEvent =
   | { type: "leaderboard" }
   | { type: "podium" }
   | { type: "next-round" }
-  | { type: "autostart" };
+  | { type: "autostart" }
+  | { type: "times-up" };
 
 export function tickRoom(room: GameRoom, now: number, timings: Timings = DEFAULT_TIMINGS): TickEvent[] {
   const events: TickEvent[] = [];
@@ -731,8 +750,15 @@ export function tickRoom(room: GameRoom, now: number, timings: Timings = DEFAULT
   }
 
   if (room.phase === "answer" && room.answerClosesAt != null && now >= room.answerClosesAt + timings.submitGraceMs) {
-    if (!isMathsRoom(room)) revealRound(room, now, timings);
-    events.push({ type: "reveal" });
+    const hold = timings.timesUpMs ?? 0;
+    if (hold > 0 && room.timesUpAt == null) {
+      room.timesUpAt = now;
+      room.phaseEndsAt = now + hold;
+      events.push({ type: "times-up" });
+    } else if (hold <= 0 || now >= (room.phaseEndsAt ?? now)) {
+      if (!isMathsRoom(room)) revealRound(room, now, timings);
+      events.push({ type: "reveal" });
+    }
   }
 
   if (room.phase === "reveal" && room.phaseEndsAt != null && now >= room.phaseEndsAt) {

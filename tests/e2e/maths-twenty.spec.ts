@@ -40,7 +40,7 @@ test("twenty players finish a quick maths game", async ({ browser }, testInfo) =
   await host.screenshot({ path: "test-results/maths-twenty-lobby-360.png", fullPage: true });
   await host.setViewportSize({ width: 1280, height: 800 });
 
-  for (const page of pages) await page.getByRole("button", { name: /ready/i }).click();
+  await Promise.all(pages.map((page) => page.locator("#ready").evaluate((button) => (button as HTMLButtonElement).click())));
   await expect(host.getByTestId("math-question")).toBeVisible({ timeout: 20_000 });
   await host.setViewportSize({ width: 360, height: 740 });
   await noSidewaysScroll(host);

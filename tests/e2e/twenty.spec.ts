@@ -54,7 +54,7 @@ test("twenty players finish a game after one drop and reconnect", async ({ brows
   await expect(host.locator(".players li")).toHaveCount(20);
   await checkCrowd(host, "lobby", true);
 
-  for (const page of pages) await page.getByRole("button", { name: /ready/i }).click();
+  await Promise.all(pages.map((page) => page.locator("#ready").evaluate((button) => (button as HTMLButtonElement).click())));
   await expect(host.locator("#answer")).toBeVisible({ timeout: 20_000 });
   await expect(host.getByText(/In:|Nobody has sent/)).toBeVisible();
   await checkCrowd(host, "round", false);

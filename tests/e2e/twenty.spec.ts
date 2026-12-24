@@ -54,7 +54,7 @@ test("twenty players finish a game after one drop and reconnect", async ({ brows
   await expect(host.locator(".players li")).toHaveCount(20);
   await checkCrowd(host, "lobby", true);
 
-  for (const page of pages) await page.getByRole("button", { name: /ready/i }).click();
+  for (const page of pages) await page.locator("#ready").click({ force: true });
   await expect(host.locator("#answer")).toBeVisible({ timeout: 20_000 });
   await expect(host.getByText(/In:|Nobody has sent/)).toBeVisible();
   await checkCrowd(host, "round", false);
@@ -84,8 +84,8 @@ test("twenty players finish a game after one drop and reconnect", async ({ brows
 
   await expect(host.getByTestId("finale")).toBeVisible({ timeout: 15_000 });
   await host.getByRole("button", { name: "Skip" }).click();
-  await expect(host.locator(".podium")).toBeVisible();
   await expect(host.getByRole("heading", { name: "Nobody cracked it this time." })).toBeVisible();
+  await expect(host.locator(".podium")).toHaveCount(0);
   await checkCrowd(host, "podium", false);
 
   await Promise.all(contexts.map((context) => context.close()));

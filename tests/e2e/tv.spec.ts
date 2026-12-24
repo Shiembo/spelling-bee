@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import path from "node:path";
 
 async function createGame(page: Page, nickname: string, rounds = 3) {
   await page.goto("/");
@@ -160,4 +161,78 @@ test("choosing the TV as speaker keeps the word off the other phones", async ({ 
   await hostContext.close();
   await guestContext.close();
   await tvContext.close();
+});
+
+async function decodeQr(page: Page, png: Buffer): Promise<string | null> {
+  await page.addScriptTag({ path: path.join(process.cwd(), "tests/e2e/jsQR.js") });
+  return page.evaluate(async (b64) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${b64}`;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    const decode = (window as unknown as { jsQR: (data: Uint8ClampedArray, width: number, height: number) => { data: string } | null }).jsQR;
+    return decode(pixels.data, pixels.width, pixels.height)?.data ?? null;
+  }, png.toString("base64"));
+}
+
+async function lobbyFits(tv: Page) {
+  const panel = await tv.locator(".tv-panel").boundingBox();
+  const qr = await tv.locator("#tv-qr").boundingBox();
+  expect(panel).toBeTruthy();
+  expect(qr).toBeTruthy();
+  expect(qr!.x).toBeGreaterThanOrEqual(panel!.x - 1);
+  expect(qr!.y).toBeGreaterThanOrEqual(panel!.y - 1);
+  expect(qr!.x + qr!.width).toBeLessThanOrEqual(panel!.x + panel!.width + 1);
+  expect(qr!.y + qr!.height).toBeLessThanOrEqual(panel!.y + panel!.height + 1);
+  const cards = tv.locator(".tv-player");
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) {
+    const card = await cards.nth(i).boundingBox();
+    expect(card).toBeTruthy();
+    expect(card!.y + card!.height).toBeLessThanOrEqual(panel!.y + panel!.height + 1);
+    expect(card!.x).toBeGreaterThanOrEqual(panel!.x - 1);
+    expect(card!.x + card!.width).toBeLessThanOrEqual(panel!.x + panel!.width + 1);
+    const clipped = await cards.nth(i).evaluate((node) => node.scrollHeight > node.clientHeight + 2 || node.scrollWidth > node.clientWidth + 2);
+    expect(clipped).toBe(false);
+  }
+}
+
+test("the waiting-room QR scans and the lobby stays inside the panel", async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-desktop", "Lobby fit and QR scans are checked on desktop Chrome.");
+  test.setTimeout(180_000);
+  const viewports = [
+    { width: 1920, height: 1080 },
+    { width: 1366, height: 768 },
+    { width: 1280, height: 720 },
+    { width: 1366, height: 650 },
+  ];
+  for (const count of [2, 6, 20]) {
+    const phones = await Promise.all(Array.from({ length: count }, () => browser.newPage({ viewport: { width: 390, height: 844 } })));
+    const code = await createGame(phones[0]!, "Ada");
+    for (let i = 1; i < count; i++) await joinGame(phones[i]!, code, `P${i + 1}`);
+    const tv = await browser.newPage({ viewport: viewports[0] });
+    await tv.goto(`/tv/${code}`);
+    await expect(tv.getByTestId("tv-room-code")).toHaveText(code);
+    await expect(tv.locator("#tv-qr")).toBeVisible();
+    await expect(tv.locator(".tv-player")).toHaveCount(count);
+    for (const viewport of viewports) {
+      await tv.setViewportSize(viewport);
+      await tv.waitForTimeout(250);
+      await lobbyFits(tv);
+      if ((viewport.width === 1920 && viewport.height === 1080) || (viewport.width === 1366 && viewport.height === 768)) {
+        const shot = await tv.screenshot();
+        const decoded = await decodeQr(tv, shot);
+        expect(decoded).toBe(`${new URL(tv.url()).origin}/j/${code}`);
+      }
+    }
+    await tv.close();
+    await Promise.all(phones.map((page) => page.close()));
+  }
 });

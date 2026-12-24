@@ -306,22 +306,21 @@ async function beginRoundAudio(round: RoundView): Promise<void> {
 }
 
 async function playSequence(round: RoundView, token: number): Promise<void> {
+  const steps = [round.clips.word.url, round.clips.sentence.url, round.clips.word.url];
+  const first = playClip(steps[0]!);
   state.playing = true;
   state.hearFailed = false;
   render();
-  const steps = [round.clips.word.url, round.clips.sentence.url, round.clips.word.url];
-  for (const url of steps) {
-    if (token !== playToken) return;
-    const ok = await playClip(url);
-    if (!ok) {
-      state.hearFailed = true;
-      state.playing = false;
-      render();
-      return;
-    }
+  let ok = await first;
+  for (const url of steps.slice(1)) {
+    if (!ok || token !== playToken) break;
     await new Promise((resolve) => setTimeout(resolve, 280));
+    if (token !== playToken) return;
+    ok = await playClip(url);
   }
+  if (token !== playToken) return;
   state.playing = false;
+  if (!ok) state.hearFailed = true;
   render();
 }
 
@@ -535,7 +534,9 @@ function roundHtml(): string {
       <h2>${round.waiting ? "Next word soon" : open ? "Spell the word" : "Listen"}</h2>
       ${round.final ? `<p class="note" data-testid="double-points">Last word. Double points.</p>` : ""}
       <p class="lede">${round.waiting ? "You joined during a round. You can play from the next one." : round.speak ? "The word, then a sentence, then the word again." : `Listen to ${round.speakerName ?? "the reader"}.`}</p>
+      ${state.playing && round.speak ? `<p class="listen-state" data-testid="playing">Playing...</p>` : ""}
       ${state.hearFailed && round.speak ? `<button class="tap-hear" id="tap-hear" type="button">Tap to hear the word</button>` : ""}
+      ${state.hearFailed && round.speak ? `<p class="error">Turn up the volume and turn off silent mode, or open the link in Safari or Chrome.</p>` : ""}
       ${round.speak ? `<div class="hear-row">
         <button type="button" data-hear="word">Replay word</button>
         <button type="button" data-hear="slow">Slower</button>
@@ -792,22 +793,6 @@ function bind(): void {
       render();
     }
   });
-  document.querySelector("#tap-hear")?.addEventListener("click", () => {
-    if (state.round) void playSequence(state.round, ++playToken);
-  });
-  document.querySelectorAll<HTMLButtonElement>("[data-hear]").forEach((button) => {
-    button.addEventListener("click", () => {
-      if (!state.round) return;
-      playToken++;
-      const kind = button.dataset.hear as "word" | "slow" | "sentence";
-      void playClip(state.round.clips[kind].url).then((ok) => {
-        if (!ok) {
-          state.hearFailed = true;
-          render();
-        }
-      });
-    });
-  });
   document.querySelector("#answer-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
     const input = document.querySelector<HTMLInputElement>("#answer");
@@ -850,6 +835,28 @@ document.addEventListener("pointerdown", (event) => {
   if (target instanceof Element && target.closest("#tap-hear, [data-hear]")) return;
   unlockAudio();
 }, true);
+
+document.addEventListener("click", (event) => {
+  const target = event.target;
+  if (!(target instanceof Element) || !state.round?.speak) return;
+  if (target.closest("#tap-hear")) {
+    void playSequence(state.round, ++playToken);
+    return;
+  }
+  const hear = target.closest<HTMLElement>("[data-hear]");
+  if (!hear) return;
+  playToken++;
+  const kind = hear.dataset.hear as "word" | "slow" | "sentence";
+  const pendingPlay = playClip(state.round.clips[kind].url);
+  state.playing = true;
+  state.hearFailed = false;
+  render();
+  void pendingPlay.then((ok) => {
+    state.playing = false;
+    if (!ok) state.hearFailed = true;
+    render();
+  });
+});
 
 window.setInterval(() => {
   if (state.snapshot?.phase === "answer" || state.snapshot?.phase === "listen") {

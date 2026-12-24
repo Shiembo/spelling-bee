@@ -50,7 +50,7 @@ import {
 import { topicLabel } from "../shared/maths.js";
 import { HISTORY_MESSAGE_MAX, cleanHistory } from "../shared/history.js";
 import { MIN_ROUNDS } from "../shared/constants.js";
-import { availableSubjects, subjectLabel } from "../shared/knowledge.js";
+import { availableSubjects, hintFits, subjectLabel } from "../shared/knowledge.js";
 import {
   beginKnowledgeRound,
   buildKnowledgeAwards,
@@ -283,6 +283,7 @@ function roundMessage(room: GameRoom, playerId: string): ServerMessage | null {
       speakerName: null,
       prompt: room.currentKnowledge.question,
       game: "knowledge",
+      hintAvailable: hintFits(room.currentKnowledge.answer, room.currentKnowledge.strict),
     };
   }
   if (isMathsRoom(room)) {
@@ -448,6 +449,8 @@ function emitReveal(room: GameRoom): void {
       const message = knowledgeRevealMessage(room, meta.playerId);
       if (message) send(socket, message);
     }
+    const shown = knowledgeRevealMessage(room, null);
+    if (shown) fanoutTv(sockets, room, send, shown);
     broadcastState(room);
     return;
   }
@@ -619,7 +622,7 @@ function handle(socket: WebSocket, raw: string): void {
     meta.tv = true;
     meta.playerId = null;
     meta.code = code;
-    sendTvCatchup(socket, watched, now(), send, tvClips(watched), true);
+    sendTvCatchup(socket, watched, now(), send, tvClips(watched), true, knowledgeBank);
     broadcastState(watched);
     return;
   }

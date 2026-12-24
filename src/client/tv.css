@@ -413,6 +413,7 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.2rem); }
 .tv-extras { margin-top: 24px; }
 .tv-teams { list-style: none; padding: 0; }
 .tv-maths { font-size: 2rem; }
+.tv-knowledge-answer { font-size: clamp(2.2rem, 5vw, 4rem); margin: 10px 0; }
 
 body.tv-finale { background: #0b3340; }
 

@@ -8,9 +8,9 @@ interface FixtureQuestion {
 }
 
 const answers = new Map<string, string>();
-const fixtureDir = join(process.cwd(), "tests", "fixtures", "knowledge");
-for (const file of readdirSync(fixtureDir)) {
-  const questions = JSON.parse(readFileSync(join(fixtureDir, file), "utf8")) as FixtureQuestion[];
+const questionDir = join(process.cwd(), "data", "knowledge");
+for (const file of readdirSync(questionDir)) {
+  const questions = JSON.parse(readFileSync(join(questionDir, file), "utf8")) as FixtureQuestion[];
   for (const question of questions) answers.set(question.question, question.answer);
 }
 
@@ -20,7 +20,8 @@ async function createKnowledge(page: Page, nickname: string) {
   await page.locator("#nickname").fill(nickname);
   await page.getByRole("button", { name: "General Knowledge" }).click();
   await expect(page.getByRole("button", { name: "Mix it up" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Biology" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Biology" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cameroon" })).toBeVisible();
   await page.getByRole("button", { name: "3", exact: true }).click();
   await page.getByRole("button", { name: "Open the room" }).click();
   await expect(page.getByTestId("room-code")).toBeVisible();
@@ -113,6 +114,42 @@ test("general knowledge plays with teams on", async ({ browser }) => {
   await pages[1]!.getByRole("button", { name: /ready/i }).click();
   await playThree(pages);
   await Promise.all(contexts.map((context) => context.close()));
+});
+
+test("the TV screen shows a general knowledge question, then the answer and fact", async ({ browser }) => {
+  const hostContext = await browser.newContext();
+  const tvContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const host = await hostContext.newPage();
+  const tv = await tvContext.newPage();
+  const payloads: string[] = [];
+  tv.on("websocket", (socket) => {
+    socket.on("framereceived", (frame) => payloads.push(String(frame.payload)));
+  });
+  const code = await createKnowledge(host, "Gus");
+  await tv.goto(`/tv/${code}`);
+  await expect(tv.getByTestId("tv-room-code")).toHaveText(code);
+  await expect(tv.getByText(/Mix it up/)).toBeVisible();
+  await host.getByRole("button", { name: /ready/i }).click();
+  await expect(tv.getByTestId("tv-question")).toBeVisible({ timeout: 20_000 });
+  await expect(tv.getByRole("heading", { name: "Question" })).toBeVisible();
+  const prompt = (await tv.getByTestId("tv-question").innerText()).trim();
+  const answer = answers.get(prompt);
+  expect(answer, prompt).toBeTruthy();
+  const before = payloads.filter((payload) => {
+    try {
+      return (JSON.parse(payload) as { type?: string }).type !== "reveal";
+    } catch {
+      return true;
+    }
+  }).join("\n");
+  expect(before).not.toMatch(/"knowledgeAnswer"\s*:/);
+  expect(before).not.toMatch(/"fact"\s*:/);
+  await expect(tv.getByTestId("tv-reveal-answer")).toHaveCount(0);
+  await answerKnowledge(host);
+  await expect(tv.getByTestId("tv-reveal-answer")).toHaveText(answer!, { timeout: 15_000 });
+  await expect(tv.getByTestId("tv-knowledge-fact")).not.toHaveText("");
+  await hostContext.close();
+  await tvContext.close();
 });
 
 test("knowledge traffic does not reveal the answer before the reveal", async ({ page }) => {

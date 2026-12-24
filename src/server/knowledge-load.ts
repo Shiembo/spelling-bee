@@ -3,9 +3,10 @@ import { join } from "node:path";
 import { KNOWLEDGE_SUBJECTS, validateKnowledgeFile, type KnowledgeQuestion } from "../shared/knowledge.js";
 
 export function loadKnowledgeBank(root: string, testMode: boolean): { questions: KnowledgeQuestion[]; errors: string[] } {
-  const dirs = testMode
-    ? [join(root, "tests", "fixtures", "knowledge")]
-    : [join(root, "data", "knowledge")];
+  const dataDir = join(root, "data", "knowledge");
+  const fixtureDir = join(root, "tests", "fixtures", "knowledge");
+  const dataReady = existsSync(dataDir) && readdirSync(dataDir).some((name) => name.endsWith(".json"));
+  const dirs = dataReady ? [dataDir] : testMode ? [fixtureDir] : [dataDir];
   const questions: KnowledgeQuestion[] = [];
   const errors: string[] = [];
   const ids = new Set<string>();

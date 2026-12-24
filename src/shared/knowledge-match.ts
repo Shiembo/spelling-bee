@@ -15,8 +15,8 @@ const SPELLING_PAIRS: [string, string][] = [
 ];
 
 export function normalizeKnowledge(value: string): string {
-  let text = value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  text = text.replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+  let text = value.normalize("NFKC").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  text = text.replace(/[^\p{L}\p{N}@]+/gu, " ").trim().replace(/\s+/g, " ");
   text = text.replace(/^(the|a|an) /, "");
   const words = text.split(" ").filter(Boolean).map((word) => NUMBER_WORDS[word] ?? word);
   return words.join(" ");

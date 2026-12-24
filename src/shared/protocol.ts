@@ -137,6 +137,7 @@ export type ServerMessage =
       speakerName: string | null;
       prompt?: string;
       game?: GameId;
+      hintAvailable?: boolean;
     }
   | { type: "submitted"; playerId: string; nickname: string }
   | {

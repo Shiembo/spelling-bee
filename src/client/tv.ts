@@ -2,6 +2,8 @@ import "./tv.css";
 import QRCode from "qrcode";
 import { CATEGORIES } from "../shared/constants";
 import { spellingLine } from "../shared/matching";
+import { subjectLabel } from "../shared/knowledge";
+import { formatSeconds } from "../shared/maths";
 import type { Award, LeaderboardRow, LobbySnapshot, PublicPlayer, RevealAttempt } from "../shared/protocol";
 import {
   clipFrom,
@@ -35,9 +37,9 @@ const state = {
   notice: "",
   snapshot: null as LobbySnapshot | null,
   round: null as TvRound | null,
-  reveal: null as null | { word: string; sentence: string; accepted: string[]; attempts: RevealAttempt[] },
+  reveal: null as null | { word: string; sentence: string; accepted: string[]; attempts: RevealAttempt[]; prompt?: string; knowledgeAnswer?: string; fact?: string; fastest?: { nickname: string; elapsedMs: number }[]; game?: string; answer?: number; working?: string },
   board: null as LeaderboardRow[] | null,
-  podium: null as null | { rows: LeaderboardRow[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[]; finaleStartsAt: number; finaleEndsAt: number },
+  podium: null as null | { rows: LeaderboardRow[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[]; finaleStartsAt: number; finaleEndsAt: number; game?: string; questions?: { prompt: string; answer: number; working: string }[]; knowledge?: { question: string; answer: string; fact: string }[] },
   extras: {} as TvExtras,
   submittedNames: [] as string[],
   reactions: [] as string[],
@@ -201,6 +203,8 @@ function onMessage(raw: unknown): void {
       speakerName: typeof message.speakerName === "string" ? message.speakerName : null,
       answered: typeof message.answered === "number" ? message.answered : undefined,
       answering: typeof message.answering === "number" ? message.answering : undefined,
+      prompt: readString(message.prompt) || undefined,
+      game: readString(message.game) || undefined,
     };
     const sameRound = Boolean(state.round && state.round.round === round.round && state.round.answerOpensAt === round.answerOpensAt);
     const becameSpeaker = round.speak && !state.round?.speak;
@@ -230,6 +234,13 @@ function onMessage(raw: unknown): void {
       sentence: readString(message.sentence),
       accepted: Array.isArray(message.accepted) ? message.accepted.filter((item): item is string => typeof item === "string") : [],
       attempts: Array.isArray(message.attempts) ? message.attempts as RevealAttempt[] : [],
+      prompt: readString(message.prompt) || undefined,
+      knowledgeAnswer: readString(message.knowledgeAnswer) || undefined,
+      fact: readString(message.fact) || undefined,
+      fastest: Array.isArray(message.fastest) ? message.fastest as { nickname: string; elapsedMs: number }[] : undefined,
+      game: readString(message.game) || undefined,
+      answer: typeof message.answer === "number" ? message.answer : undefined,
+      working: readString(message.working) || undefined,
     };
     state.board = null;
     if (state.soundOn) tone("good");
@@ -251,6 +262,9 @@ function onMessage(raw: unknown): void {
       words: Array.isArray(message.words) ? message.words as { word: string; sentence: string; accepted: string[] }[] : [],
       finaleStartsAt: readNumber(message.finaleStartsAt, Date.now()),
       finaleEndsAt: readNumber(message.finaleEndsAt, Date.now()),
+      game: readString(message.game) || undefined,
+      questions: Array.isArray(message.questions) ? message.questions as { prompt: string; answer: number; working: string }[] : undefined,
+      knowledge: Array.isArray(message.knowledge) ? message.knowledge as { question: string; answer: string; fact: string }[] : undefined,
     };
     state.board = null;
     state.round = null;
@@ -323,7 +337,16 @@ function answeredCount(): { answered: number; answering: number } {
   return { answered: live.filter((player) => player.submitted).length, answering: live.length };
 }
 
+function knowledgeGame(): boolean {
+  return state.snapshot?.settings.game === "knowledge" || state.round?.game === "knowledge" || state.reveal?.game === "knowledge" || state.podium?.game === "knowledge";
+}
+
+function questionGame(): boolean {
+  return knowledgeGame() || state.snapshot?.settings.game === "maths" || state.round?.game === "maths" || state.reveal?.game === "maths";
+}
+
 function labelFor(snap: LobbySnapshot): string {
+  if (snap.settings.game === "knowledge") return `${snap.settings.difficulty} · ${subjectLabel(snap.settings.subject ?? "mix")} · ${snap.settings.rounds} rounds`;
   const category = CATEGORIES.find((item) => item.id === snap.settings.category)?.label ?? snap.settings.category;
   return `${snap.settings.difficulty} · ${category} · ${snap.settings.rounds} rounds`;
 }
@@ -344,11 +367,13 @@ function winnerLabel(rows: LeaderboardRow[]): string {
 function extrasHtml(): string {
   const teams = state.extras.teams ?? [];
   const maths = state.extras.maths;
-  if (!teams.length && !maths) return "";
+  const answering = state.snapshot?.phase === "answer" || state.snapshot?.phase === "listen";
+  const prompt = answering ? (state.round?.prompt || maths?.prompt || "") : "";
+  if (!teams.length && !prompt) return "";
   return `
     <aside class="tv-extras">
       ${teams.length ? `<ol class="tv-teams">${teams.map((team) => `<li><span>${escapeHtml(team.name)}</span><strong>${team.score}</strong></li>`).join("")}</ol>` : ""}
-      ${maths ? `<p class="tv-maths">${escapeHtml(maths.prompt)}</p>` : ""}
+      ${prompt ? `<p class="tv-maths" data-testid="tv-question">${escapeHtml(prompt)}</p>` : ""}
     </aside>
   `;
 }
@@ -384,7 +409,7 @@ function render(): void {
 
 function tvStatus(): StatusModel {
   const snap = state.snapshot!;
-  const maths = snap.settings.game === "maths";
+  const maths = snap.settings.game === "maths" || snap.settings.game === "knowledge";
   const ends = snap.phase === "leaderboard" ? (state.nextAt ?? snap.phaseEndsAt ?? null) : (snap.phaseEndsAt ?? null);
   const seconds = secondsLeft(ends, serverNow());
   if (snap.phase === "lobby") {
@@ -494,7 +519,7 @@ function countdownHtml(): string {
     <section class="tv-stage">
       <p class="tv-kicker">Get ready</p>
       <div class="tv-count" data-testid="tv-countdown">${left || "Go"}</div>
-      <p class="tv-lede">Listen for the word. Spell it on your phone.</p>
+      <p class="tv-lede">${questionGame() ? "First question next." : "Listen for the word. Spell it on your phone."}</p>
     </section>
   `;
 }
@@ -514,9 +539,9 @@ function roundHtml(): string {
         <span>Round ${round.round} of ${round.total}${round.final ? " · double points" : ""}</span>
         <span>${escapeHtml(round.categoryLabel)}</span>
       </div>
-      ${round.final ? `<p class="tv-kicker" data-testid="tv-double-points">Last word. Double points.</p>` : ""}
-      <h1>${open ? "Spell it" : "Listen"}</h1>
-      <p class="tv-lede">${round.speak ? (state.playing ? "Reading the word." : "The word, then a sentence, then the word again.") : `Listen to ${escapeHtml(round.speakerName ?? "the reader")}.`}</p>
+      ${round.final ? `<p class="tv-kicker" data-testid="tv-double-points">${questionGame() ? "Last question. Double points." : "Last word. Double points."}</p>` : ""}
+      <h1>${questionGame() ? "Question" : open ? "Spell it" : "Listen"}</h1>
+      <p class="tv-lede">${questionGame() ? "Read the question, then type the answer on your phone." : round.speak ? (state.playing ? "Reading the word." : "The word, then a sentence, then the word again.") : `Listen to ${escapeHtml(round.speakerName ?? "the reader")}.`}</p>
       ${state.hearFailed && round.speak ? `<button class="tv-sound" id="tv-hear" type="button">Tap to hear the word</button>` : ""}
       <div class="tv-timer-row">
         <div class="tv-timer" aria-hidden="true"><i style="transform: scaleX(${width / 100})"></i></div>
@@ -534,7 +559,49 @@ function roundHtml(): string {
 
 function revealHtml(): string {
   const reveal = state.reveal;
-  if (!reveal) return `<p class="tv-lede">Marking the spellings…</p>`;
+  if (!reveal) return `<p class="tv-lede">${questionGame() ? "Marking the answers…" : "Marking the spellings…"}</p>`;
+  if (reveal.game === "knowledge") {
+    const first = reveal.fastest?.[0];
+    const leaders = first ? (reveal.fastest ?? []).filter((entry) => entry.elapsedMs === first.elapsedMs).map((entry) => entry.nickname) : [];
+    const line = !first ? "Nobody got it right." : `First: ${leaders.join(" and ")}, ${formatSeconds(first.elapsedMs)} seconds`;
+    return `
+    <section class="tv-stage">
+      <p class="tv-kicker">The question</p>
+      <p class="tv-maths" data-testid="tv-question">${escapeHtml(reveal.prompt ?? "")}</p>
+      <p class="tv-kicker">The answer</p>
+      <div class="tv-knowledge-answer" data-testid="tv-reveal-answer">${escapeHtml(reveal.knowledgeAnswer ?? "")}</div>
+      <p class="tv-lede" data-testid="tv-knowledge-fact">${escapeHtml(reveal.fact ?? "")}</p>
+      <p class="tv-note">${escapeHtml(line)}</p>
+      <ul class="tv-reveal-list">
+        ${reveal.attempts.map((attempt) => `
+          <li class="${attempt.correct ? "ok" : "miss"}">
+            <span>${escapeHtml(attempt.nickname)} · ${escapeHtml(attempt.attempt || "No answer")}</span>
+            <span>${attempt.correct ? `+${attempt.points}` : "0"}</span>
+          </li>`).join("")}
+      </ul>
+      ${extrasHtml()}
+    </section>
+  `;
+  }
+  if (reveal.game === "maths") {
+    return `
+    <section class="tv-stage">
+      <p class="tv-kicker">The question</p>
+      <p class="tv-maths">${escapeHtml(reveal.prompt ?? "")}</p>
+      <p class="tv-kicker">The answer</p>
+      <div class="tv-reveal" data-testid="tv-reveal-answer">${reveal.answer ?? ""}</div>
+      ${reveal.working ? `<p class="tv-lede">${escapeHtml(reveal.working)}</p>` : ""}
+      <ul class="tv-reveal-list">
+        ${reveal.attempts.map((attempt) => `
+          <li class="${attempt.correct ? "ok" : "miss"}">
+            <span>${escapeHtml(attempt.nickname)}</span>
+            <span>${attempt.correct ? `+${attempt.points}` : "0"}</span>
+          </li>`).join("")}
+      </ul>
+      ${extrasHtml()}
+    </section>
+  `;
+  }
   return `
     <section class="tv-stage">
       <p class="tv-kicker">The spelling</p>
@@ -558,9 +625,9 @@ function boardHtml(): string {
   return `
     <section class="tv-stage">
       <h1>Scores</h1>
-      <p class="tv-kicker" data-count-label data-testid="tv-scores-countdown">${scoresCountdownLabel(state.snapshot?.settings.game === "maths", state.upcomingFinal, secondsLeft(state.nextAt ?? state.snapshot?.phaseEndsAt, serverNow()))}</p>
+      <p class="tv-kicker" data-count-label data-testid="tv-scores-countdown">${scoresCountdownLabel(questionGame(), state.upcomingFinal, secondsLeft(state.nextAt ?? state.snapshot?.phaseEndsAt, serverNow()))}</p>
       <div class="tv-count" data-count>${secondsLeft(state.nextAt ?? state.snapshot?.phaseEndsAt, serverNow())}</div>
-      ${state.upcomingFinal ? `<p class="tv-kicker">Next word is the last one. Double points.</p>` : ""}
+      ${state.upcomingFinal ? `<p class="tv-kicker">${questionGame() ? "Next question is the last one. Double points." : "Next word is the last one. Double points."}</p>` : ""}
       <ol class="tv-board">
         ${rows.map((row) => `
           <li style="--rank:${row.rank}">
@@ -613,6 +680,7 @@ function podiumHtml(): string {
       <div class="tv-awards">
         ${podium.awards.map((award) => `<article><strong>${escapeHtml(award.title)}</strong><span>${escapeHtml(award.nickname)} · ${escapeHtml(award.detail)}</span></article>`).join("")}
       </div>
+      ${podium.game === "knowledge" && podium.knowledge?.length ? `<ul class="tv-reveal-list">${podium.knowledge.map((item) => `<li><span>${escapeHtml(item.question)}</span><span>${escapeHtml(item.answer)}</span></li>`).join("")}</ul>` : ""}
       ${extrasHtml()}
     </section>
   `;
@@ -677,7 +745,7 @@ function bind(): void {
 window.setInterval(() => {
   if (state.snapshot) {
     const ends = state.snapshot.phase === "leaderboard" ? (state.nextAt ?? state.snapshot.phaseEndsAt ?? null) : (state.snapshot.phaseEndsAt ?? null);
-    paintStatusClock(serverNow(), ends, 6000, (seconds) => scoresCountdownLabel(state.snapshot?.settings.game === "maths", state.upcomingFinal, seconds));
+    paintStatusClock(serverNow(), ends, 6000, (seconds) => scoresCountdownLabel(questionGame(), state.upcomingFinal, seconds));
   }
   if (state.snapshot?.phase === "countdown") {
     const node = document.querySelector("[data-testid=tv-countdown]");

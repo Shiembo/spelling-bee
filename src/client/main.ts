@@ -75,6 +75,7 @@ interface RoundView {
   speakerName: string | null;
   prompt?: string;
   game?: GameId;
+  hintAvailable?: boolean;
 }
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
@@ -530,7 +531,7 @@ function currentStatus(): StatusModel {
   if (!snap) {
     return { now: "Finding the room", next: "One moment.", announce: "Finding the room.", progress: "", endsAt: null, spanMs: null, count: null };
   }
-  const maths = isMathsSettings(snap.settings) || state.round?.game === "maths";
+  const maths = isMathsSettings(snap.settings) || state.round?.game === "maths" || isKnowledgeSettings(snap.settings) || state.round?.game === "knowledge";
   const ends = phaseEnd();
   const seconds = secondsLeft(ends, serverNow());
   const me = you();
@@ -600,7 +601,7 @@ function currentStatus(): StatusModel {
   if (snap.phase === "reveal") {
     const youAttempt = state.reveal?.you;
     const result = youAttempt?.correct ? `Correct. ${youAttempt.points} points.` : "Wrong. No points.";
-    const nextLabel = scoresCountdownLabel(maths, false, seconds).replace("Next word", "Scores").replace("Next question", "Scores");
+    const nextLabel = scoresCountdownLabel(maths || knowledgeNow(), false, seconds).replace("Next word", "Scores").replace("Next question", "Scores");
     return {
       now: state.reveal ? "Marked" : "Marking",
       next: seconds ? `Scores in ${seconds}.` : "Scores next.",
@@ -613,7 +614,7 @@ function currentStatus(): StatusModel {
   }
   if (snap.phase === "leaderboard") {
     const nextRound = (snap.roundIndex ?? roundNo) + 1;
-    const label = scoresCountdownLabel(maths, state.upcomingFinal, seconds);
+    const label = scoresCountdownLabel(maths || knowledgeNow(), state.upcomingFinal, seconds);
     return {
       now: label,
       next: state.upcomingFinal ? "Last round after this." : "Scores, then the next round.",
@@ -680,7 +681,7 @@ function paintClock(): void {
   const model = currentStatus();
   paintStatusClock(serverNow(), model.endsAt, model.spanMs, (seconds) => {
     if (state.snapshot?.phase === "leaderboard") {
-      return scoresCountdownLabel(mathsNow(), state.upcomingFinal, seconds);
+      return scoresCountdownLabel(mathsNow() || knowledgeNow(), state.upcomingFinal, seconds);
     }
     return String(seconds);
   });
@@ -907,7 +908,7 @@ function roundHtml(): string {
       submittedNames: state.submittedNames,
       notice: state.notice,
       error: state.error,
-      hintHtml: hintHtml({ available: !me?.hintUsed && !me?.submitted, hint: state.hint, waiting: round.waiting }),
+      hintHtml: hintHtml({ available: Boolean(round.hintAvailable) && !me?.hintUsed && !me?.submitted, hint: state.hint, waiting: round.waiting }),
     });
   }
   if (round.game === "maths" || isMathsSettings(snap.settings)) {
@@ -995,7 +996,7 @@ function revealHtml(): string {
       reactions: reactionBar(),
     });
   }
-  if (!reveal) return `<p class="lede">${mathsNow() ? "Marking the answers…" : "Marking the spellings…"}</p>`;
+  if (!reveal) return `<p class="lede">${mathsNow() || knowledgeNow() ? "Marking the answers…" : "Marking the spellings…"}</p>`;
   const youAttempt = reveal.you;
   const marks = youAttempt ? markAttempt(youAttempt.attempt || "", reveal.word, reveal.accepted) : [];
   return `
@@ -1021,8 +1022,8 @@ function boardHtml(): string {
     <h2>Scores</h2>
     <p data-testid="round-progress">Round ${Math.min((state.snapshot?.roundIndex ?? 0) + 1, state.snapshot?.roundTotal ?? 0)} of ${state.snapshot?.roundTotal ?? ""}</p>
     ${teamStandingsHtml(state.teams)}
-    ${state.upcomingFinal ? `<p class="note" data-testid="double-soon">${mathsNow() ? "Next question is the last one. Double points." : "Next word is the last one. Double points."}</p>` : ""}
-    <p class="score-count-label" data-count-label data-testid="scores-countdown">${escapeHtml(scoresCountdownLabel(mathsNow(), state.upcomingFinal, secondsLeft(phaseEnd(), serverNow())))}</p>
+    ${state.upcomingFinal ? `<p class="note" data-testid="double-soon">${mathsNow() || knowledgeNow() ? "Next question is the last one. Double points." : "Next word is the last one. Double points."}</p>` : ""}
+    <p class="score-count-label" data-count-label data-testid="scores-countdown">${escapeHtml(scoresCountdownLabel(mathsNow() || knowledgeNow(), state.upcomingFinal, secondsLeft(phaseEnd(), serverNow())))}</p>
     <ol class="board race">
       ${rows.map((row) => {
         const top = rows[0]?.score ?? 0;

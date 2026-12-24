@@ -24,24 +24,22 @@ function question(bank: KnowledgeQuestion[], id: string): KnowledgeQuestion {
 }
 
 describe("knowledge files", () => {
-  it("loads the test fixture and hides subjects that have no file", () => {
+  it("loads every finished subject file", () => {
     const loaded = loadKnowledgeBank(fileURLToPath(new URL("../..", import.meta.url)), true);
     expect(loaded.errors).toEqual([]);
-    expect(loaded.questions.length).toBeGreaterThan(8);
-    expect(new Set(loaded.questions.map((entry) => entry.subject))).toEqual(new Set(["cameroon", "nigeria"]));
+    expect(loaded.questions).toHaveLength(900);
+    expect(new Set(loaded.questions.map((entry) => entry.subject)).size).toBe(10);
   });
 
-  it("validates any real subject files that are present", () => {
+  it("validates every real subject file", () => {
     const dir = join(fileURLToPath(new URL("../..", import.meta.url)), "data", "knowledge");
-    let files: string[] = [];
-    try {
-      files = readdirSync(dir).filter((name) => name.endsWith(".json"));
-    } catch {
-      files = [];
-    }
+    const files = readdirSync(dir).filter((name) => name.endsWith(".json"));
+    expect(files).toHaveLength(10);
     for (const file of files) {
       const subject = file.replace(/\.json$/, "");
-      const checked = validateKnowledgeFile(JSON.parse(readFileSync(join(dir, file), "utf8")), subject);
+      const raw = JSON.parse(readFileSync(join(dir, file), "utf8")) as unknown[];
+      expect(raw, file).toHaveLength(90);
+      const checked = validateKnowledgeFile(raw, subject);
       expect(checked.errors, file).toEqual([]);
     }
   });
@@ -99,6 +97,35 @@ describe("knowledge judging", () => {
       for (const other of bank) {
         if (other.subject !== entry.subject || other.id === entry.id) continue;
         expect(knowledgeMatches(other.answer, entry, bank), `${other.answer} for ${entry.id}`).toBe(false);
+      }
+    }
+  });
+
+  it("keeps symbol answers and does not let a bare letter stand for a formula", () => {
+    const root = fileURLToPath(new URL("../..", import.meta.url));
+    const loaded = loadKnowledgeBank(root, false);
+    const ozone = loaded.questions.find((entry) => entry.id === "chemistry-069");
+    const ohm = loaded.questions.find((entry) => entry.id === "physics-030");
+    const at = loaded.questions.find((entry) => entry.id === "computer-science-028");
+    expect(ozone && ohm && at).toBeTruthy();
+    expect(knowledgeMatches("O3", ozone!, loaded.questions)).toBe(true);
+    expect(knowledgeMatches("O₃", ozone!, loaded.questions)).toBe(true);
+    expect(knowledgeMatches("O", ozone!, loaded.questions)).toBe(false);
+    expect(knowledgeMatches("Ω", ohm!, loaded.questions)).toBe(true);
+    expect(knowledgeMatches("@", at!, loaded.questions)).toBe(true);
+  });
+
+  it("accepts each real answer and rejects a different answer from the same subject", () => {
+    const loaded = loadKnowledgeBank(fileURLToPath(new URL("../..", import.meta.url)), false);
+    expect(loaded.errors).toEqual([]);
+    for (const entry of loaded.questions) {
+      expect(knowledgeMatches(entry.answer, entry, loaded.questions), entry.id).toBe(true);
+      for (const extra of entry.accept) expect(knowledgeMatches(extra, entry, loaded.questions), `${entry.id} ${extra}`).toBe(true);
+      const mine = new Set([entry.answer, ...entry.accept].map((value) => normalizeKnowledge(value)));
+      for (const other of loaded.questions) {
+        if (other.subject !== entry.subject || other.id === entry.id) continue;
+        if (mine.has(normalizeKnowledge(other.answer))) continue;
+        expect(knowledgeMatches(other.answer, entry, loaded.questions), `${other.answer} for ${entry.id}`).toBe(false);
       }
     }
   });

@@ -18,6 +18,7 @@ import {
   TV_SPEAKER_ID,
   submitAnswer,
   tickRoom,
+  leaderboardRows,
   type WordEntry,
 } from "../../src/shared/engine";
 
@@ -187,6 +188,14 @@ describe("game state machine", () => {
     expect(skipFinale(room, "p2", 3100)).toMatch(/host/);
     expect(skipFinale(room, "p1", 3100)).toBeNull();
     expect(room.finaleEndsAt).toBe(3100);
+  });
+
+  it("gives tied players the same place", () => {
+    const room = roomWith(["Ada", "Ben", "Cara"]);
+    room.players[0]!.score = 20;
+    room.players[1]!.score = 20;
+    room.players[2]!.score = 5;
+    expect(leaderboardRows(room).map((row) => row.rank)).toEqual([1, 1, 3]);
   });
 
   it("doubles the score on the final word", () => {

@@ -74,9 +74,8 @@ test("TV plus four players finish a game without leaking the word", async ({ bro
     }
   }
 
-  await expect(tv.getByTestId("tv-finale")).toBeVisible({ timeout: 15_000 });
-  await host.getByRole("button", { name: "Skip" }).click();
-  await expect(tv.getByRole("heading", { name: /win/i })).toBeVisible({ timeout: 10_000 });
+  await expect(tv.getByRole("heading", { name: "No points this time. Play again?" })).toBeVisible({ timeout: 15_000 });
+  await expect(tv.locator(".tv-podium")).toHaveCount(0);
   await expect(host.getByRole("button", { name: "Play again" })).toBeVisible();
   await expect(host.getByText("Ben")).toBeVisible();
 

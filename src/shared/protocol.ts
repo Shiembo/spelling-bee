@@ -1,4 +1,5 @@
 import type { CategoryId, Difficulty } from "./constants.js";
+import type { GameId, MathsTopic } from "./maths.js";
 
 export type Phase =
   | "lobby"
@@ -19,6 +20,17 @@ export interface PublicPlayer {
   streak: number;
   submitted: boolean;
   waiting: boolean;
+  teamId: string | null;
+  hintUsed: boolean;
+}
+
+export interface TeamStanding {
+  id: string;
+  name: string;
+  colour: string;
+  score: number;
+  memberCount: number;
+  rank: number;
 }
 
 export interface ClipRef {
@@ -32,6 +44,10 @@ export interface RoomSettings {
   rounds: number;
   speakerMode: "everyone" | "one";
   speakerId: string | null;
+  teamMode: boolean;
+  teamCount: 2 | 3 | 4;
+  game?: GameId;
+  topic?: MathsTopic;
 }
 
 export const REACTIONS = ["👏", "🎉", "😮", "💛"] as const;
@@ -45,6 +61,7 @@ export interface LobbySnapshot {
   youId: string;
   countdownEndsAt: number | null;
   serverNow: number;
+  teams: TeamStanding[];
 }
 
 export interface RevealAttempt {
@@ -54,6 +71,7 @@ export interface RevealAttempt {
   correct: boolean;
   points: number;
   streak: number;
+  elapsedMs?: number | null;
 }
 
 export interface LeaderboardRow {
@@ -74,16 +92,20 @@ export interface Award {
 }
 
 export type ClientMessage =
-  | { type: "create"; nickname: string; difficulty: Difficulty; category: CategoryId; rounds: number }
+  | { type: "create"; nickname: string; difficulty: Difficulty; category: CategoryId; rounds: number; game?: GameId; topic?: MathsTopic }
   | { type: "join"; code: string; nickname: string; seatToken?: string }
   | { type: "ready"; ready: boolean }
   | { type: "start" }
   | { type: "submit"; text: string }
   | { type: "react"; text: string }
   | { type: "playAgain" }
-  | { type: "updateSettings"; difficulty: Difficulty; category: CategoryId; rounds: number }
+  | { type: "updateSettings"; difficulty: Difficulty; category: CategoryId; rounds: number; game?: GameId; topic?: MathsTopic }
   | { type: "setSpeaker"; mode: "everyone" | "one"; playerId?: string }
   | { type: "skipFinale" }
+  | { type: "setTeamMode"; enabled: boolean; count: number }
+  | { type: "pickTeam"; teamId: string }
+  | { type: "shuffleTeams" }
+  | { type: "hint" }
   | { type: "ping"; t: number }
   | { type: "leave" };
 
@@ -105,6 +127,8 @@ export type ServerMessage =
       waiting: boolean;
       speak: boolean;
       speakerName: string | null;
+      prompt?: string;
+      game?: GameId;
     }
   | { type: "submitted"; playerId: string; nickname: string }
   | {
@@ -116,17 +140,26 @@ export type ServerMessage =
       you: RevealAttempt | null;
       serverNow: number;
       nextAt: number;
+      prompt?: string;
+      answer?: number;
+      working?: string;
+      fastest?: { nickname: string; elapsedMs: number }[];
+      game?: GameId;
     }
-  | { type: "leaderboard"; rows: LeaderboardRow[]; serverNow: number; nextAt: number; upcomingFinal: boolean }
+  | { type: "leaderboard"; rows: LeaderboardRow[]; teams: TeamStanding[]; serverNow: number; nextAt: number; upcomingFinal: boolean }
   | {
       type: "podium";
       rows: LeaderboardRow[];
+      teams: TeamStanding[];
       awards: Award[];
       words: { word: string; sentence: string; accepted: string[] }[];
       serverNow: number;
       finaleStartsAt: number;
       finaleEndsAt: number;
+      questions?: { prompt: string; answer: number; working: string }[];
+      game?: GameId;
     }
+  | { type: "hint"; firstLetter: string; length: number; round: number }
   | { type: "reaction"; playerId: string; nickname: string; text: string }
   | { type: "pong"; t: number; serverNow: number }
   | { type: "notice"; message: string };

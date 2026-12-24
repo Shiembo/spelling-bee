@@ -1,0 +1,173 @@
+import "./maths.css";
+import { DIFFICULTIES, type Difficulty } from "../shared/constants";
+import {
+  MATHS_DIFFICULTY_HINTS,
+  MATHS_TOPICS,
+  formatSeconds,
+  topicLabel,
+  type GameId,
+  type MathsTopic,
+} from "../shared/maths";
+import type { Award, LeaderboardRow, LobbySnapshot, RevealAttempt } from "../shared/protocol";
+
+export function escapeMath(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
+}
+
+export function isMathsSettings(settings: { game?: GameId } | null | undefined): boolean {
+  return settings?.game === "maths";
+}
+
+export function gamePickerHtml(game: GameId, id = "game"): string {
+  return `
+    <label class="field"><span>Game</span></label>
+    <div class="segment" id="${id}">
+      <button type="button" data-game="spelling" aria-pressed="${game !== "maths"}">Spelling</button>
+      <button type="button" data-game="maths" aria-pressed="${game === "maths"}">Quick Maths</button>
+    </div>
+  `;
+}
+
+export function mathsTopicHtml(topic: MathsTopic): string {
+  return `
+    <label class="field"><span>Topic</span>
+      <select id="topic">${MATHS_TOPICS.map((item) => `<option value="${item.id}" ${topic === item.id ? "selected" : ""}>${item.label}</option>`).join("")}</select>
+    </label>
+  `;
+}
+
+export function mathsDifficultyHint(difficulty: Difficulty): string {
+  return MATHS_DIFFICULTY_HINTS[difficulty];
+}
+
+export function mathsLobbyNote(snap: LobbySnapshot): string {
+  const topic = topicLabel(snap.settings.topic ?? "bodmas");
+  return `${snap.settings.difficulty} · ${topic} · ${snap.settings.rounds} rounds`;
+}
+
+export function mathsCreateHint(game: GameId, difficulty: Difficulty): string {
+  if (game === "maths") return mathsDifficultyHint(difficulty);
+  return DIFFICULTIES.find((item) => item.id === difficulty)?.hint ?? "";
+}
+
+export function mathsRoundHtml(input: {
+  round: number;
+  total: number;
+  final: boolean;
+  nickname: string;
+  topic: string;
+  prompt: string;
+  waiting: boolean;
+  open: boolean;
+  submitted: boolean;
+  width: number;
+  submittedNames: string[];
+  notice: string;
+  error: string;
+}): string {
+  return `
+    <div class="round-head">
+      <span>Round ${input.round} of ${input.total}${input.final ? " · double points" : ""}</span>
+      <span>${escapeMath(input.nickname)} · ${escapeMath(input.topic)}</span>
+    </div>
+    <div class="listen-stage">
+      <h2>${input.waiting ? "Next question soon" : "Work it out"}</h2>
+      ${input.final ? `<p class="note" data-testid="double-points">Last question. Double points.</p>` : ""}
+      <p class="lede">${input.waiting ? "You joined during a round. You can play from the next one." : "Same question for everyone. Fastest correct answers score more."}</p>
+      <div class="math-question" data-testid="math-question">${escapeMath(input.prompt)}</div>
+      ${input.open ? `<div class="timer" aria-hidden="true"><i style="transform: scaleX(${input.width / 100})"></i></div>` : ""}
+      <p class="submitted">${input.submittedNames.length ? `In: ${input.submittedNames.map(escapeMath).join(", ")}` : "Nobody has sent an answer yet."}</p>
+      ${input.notice ? `<p class="notice">${escapeMath(input.notice)}</p>` : ""}
+      ${input.error ? `<p class="error">${escapeMath(input.error)}</p>` : ""}
+    </div>
+    ${input.waiting ? "" : `
+      <div class="dock">
+        <form id="answer-form">
+          <label class="field" style="margin:0">
+            <span>Your answer</span>
+            <input id="answer" type="text" name="answer" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" ${input.submitted || !input.open ? "disabled" : ""} />
+          </label>
+          <button type="submit" ${input.submitted || !input.open ? "disabled" : ""}>${input.submitted ? "Sent" : "Submit"}</button>
+        </form>
+        <div class="math-pad" data-testid="math-pad">
+          ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((digit) => `<button type="button" data-math="${digit}" ${input.submitted || !input.open ? "disabled" : ""}>${digit}</button>`).join("")}
+          <button type="button" data-math="clear" ${input.submitted || !input.open ? "disabled" : ""}>Clear</button>
+          <button type="button" data-math="0" ${input.submitted || !input.open ? "disabled" : ""}>0</button>
+          <button type="button" data-math="enter" ${input.submitted || !input.open ? "disabled" : ""}>Enter</button>
+        </div>
+      </div>`}
+  `;
+}
+
+export function mathsRevealHtml(input: {
+  prompt: string;
+  answer: number;
+  working: string;
+  fastest: { nickname: string; elapsedMs: number }[];
+  you: RevealAttempt | null;
+  attempts: RevealAttempt[];
+  reactions: string;
+}): string {
+  const first = firstRevealLine(input.fastest);
+  const rest = input.fastest.filter((entry, index) => index > 0 && entry.elapsedMs !== input.fastest[0]?.elapsedMs).slice(0, 3);
+  return `
+    <p class="note">The question</p>
+    <div class="math-question" data-testid="math-question">${escapeMath(input.prompt)}</div>
+    <p class="note">The answer</p>
+    <div class="reveal-word" data-testid="reveal-answer">${input.answer}</div>
+    <p class="math-working" data-testid="math-working">${escapeMath(input.working)}</p>
+    <p class="math-first" data-testid="math-first">${escapeMath(first)}</p>
+    ${rest.length ? `<p class="note">${rest.map((entry) => `${escapeMath(entry.nickname)}, ${formatSeconds(entry.elapsedMs)} seconds`).join(" · ")}</p>` : ""}
+    <p class="lede">${input.you?.correct ? `Correct. ${input.you.points} points.` : "Not this time. No points."}</p>
+    <ul class="players">
+      ${input.attempts.map((attempt) => `<li><span>${escapeMath(attempt.nickname)}</span><span class="meta">${attempt.correct ? `+${attempt.points}` : "0"}</span></li>`).join("")}
+    </ul>
+    ${input.reactions}
+  `;
+}
+
+export function firstRevealLine(fastest: { nickname: string; elapsedMs: number }[]): string {
+  if (!fastest.length) return "Nobody got it right.";
+  const best = fastest[0]!.elapsedMs;
+  const names = fastest.filter((entry) => entry.elapsedMs === best).map((entry) => entry.nickname);
+  const label = names.length === 1 ? names[0]! : names.join(" and ");
+  return `First: ${label}, ${formatSeconds(best)} seconds`;
+}
+
+export function mathsPodiumRecap(questions: { prompt: string; answer: number; working: string }[]): string {
+  return `
+    <section class="recap">
+      <h2>The questions</h2>
+      <ul class="players">${questions.map((item) => `<li><span>${escapeMath(item.prompt)} = ${item.answer}</span><span class="meta">${escapeMath(item.working)}</span></li>`).join("")}</ul>
+    </section>
+  `;
+}
+
+export function mathsPlayAgainHtml(snap: LobbySnapshot | null, difficulty: Difficulty, topic: MathsTopic): string {
+  return `
+    ${gamePickerHtml(snap?.settings.game ?? "maths", "game-again")}
+    <label class="field"><span>Difficulty</span></label>
+    <div class="segment" id="difficulty">
+      ${DIFFICULTIES.map((item) => `<button type="button" data-difficulty="${item.id}" aria-pressed="${difficulty === item.id}">${item.label}</button>`).join("")}
+    </div>
+    ${mathsTopicHtml(topic)}
+  `;
+}
+
+export function bindMathPad(onEnter: () => void): void {
+  document.querySelectorAll<HTMLButtonElement>("[data-math]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = document.querySelector<HTMLInputElement>("#answer");
+      if (!input || input.disabled) return;
+      const key = button.dataset.math;
+      if (key === "clear") input.value = "";
+      else if (key === "enter") onEnter();
+      else if (key && input.value.length < 6) input.value += key;
+    });
+  });
+}
+
+export function mathsAwardsFallback(awards: Award[], rows: LeaderboardRow[]): Award[] {
+  void rows;
+  return awards;
+}

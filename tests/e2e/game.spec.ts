@@ -59,7 +59,7 @@ test("four players finish a game, including join by link and by code", async ({ 
     await expect(host.getByRole("heading", { name: "Scores" })).toBeVisible({ timeout: 15_000 });
   }
 
-  await expect(host.getByRole("heading", { name: /win/i })).toBeVisible({ timeout: 20_000 });
+  await expect(host.getByRole("heading", { name: "Nobody cracked it this time." })).toBeVisible({ timeout: 20_000 });
   await expect(host.getByRole("button", { name: "Play again" })).toBeVisible();
   await host.getByRole("button", { name: "Play again" }).click();
   await expect(host.getByTestId("room-code")).toHaveText(code);
@@ -220,7 +220,7 @@ test("the host can skip the winner finale", async ({ page }) => {
   }
   await expect(page.getByTestId("finale")).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "Skip" }).click();
-  await expect(page.getByRole("heading", { name: /win/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nobody cracked it this time." })).toBeVisible();
   await expect(page.getByRole("button", { name: "Play again" })).toBeVisible();
 });
 

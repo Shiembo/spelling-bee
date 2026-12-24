@@ -458,6 +458,11 @@ function lobbyHtml(): string {
         <canvas class="qr" id="qr" width="148" height="148" aria-label="QR code for the join link"></canvas>
         <p class="note">${escapeHtml(labelFor(snap))}</p>
         <p class="note">British spelling is used. American spellings count too.</p>
+        <div class="row-actions">
+          <button type="button" id="test-sound">Test sound</button>
+        </div>
+        ${state.playing ? `<p class="listen-state" data-testid="playing">Playing...</p>` : ""}
+        ${state.hearFailed ? `<p class="error">Turn up the volume and turn off silent mode, or open the link in Safari or Chrome.</p>` : ""}
         ${speakerNote(snap)}
         ${me?.host ? speakerControls(snap) : ""}
       </section>
@@ -832,13 +837,29 @@ window.addEventListener("pageshow", noteAudioLock);
 window.addEventListener("focus", noteAudioLock);
 document.addEventListener("pointerdown", (event) => {
   const target = event.target;
-  if (target instanceof Element && target.closest("#tap-hear, [data-hear]")) return;
+  if (target instanceof Element && target.closest("#tap-hear, [data-hear], #test-sound")) return;
   unlockAudio();
 }, true);
 
+const TEST_SOUND_URL = "/audio/32391c55cb8bebeefd6c.mp3";
+
 document.addEventListener("click", (event) => {
   const target = event.target;
-  if (!(target instanceof Element) || !state.round?.speak) return;
+  if (!(target instanceof Element)) return;
+  if (target.closest("#test-sound")) {
+    playToken++;
+    const pendingPlay = playClip(TEST_SOUND_URL);
+    state.playing = true;
+    state.hearFailed = false;
+    render();
+    void pendingPlay.then((ok) => {
+      state.playing = false;
+      if (!ok) state.hearFailed = true;
+      render();
+    });
+    return;
+  }
+  if (!state.round?.speak) return;
   if (target.closest("#tap-hear")) {
     void playSequence(state.round, ++playToken);
     return;

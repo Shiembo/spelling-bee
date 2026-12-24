@@ -842,33 +842,11 @@ document.addEventListener("pointerdown", (event) => {
 }, true);
 
 const TEST_SOUND_URL = "/audio/32391c55cb8bebeefd6c.mp3";
+let hearFromPointer = false;
 
-document.addEventListener("click", (event) => {
-  const target = event.target;
-  if (!(target instanceof Element)) return;
-  if (target.closest("#test-sound")) {
-    playToken++;
-    const pendingPlay = playClip(TEST_SOUND_URL);
-    state.playing = true;
-    state.hearFailed = false;
-    render();
-    void pendingPlay.then((ok) => {
-      state.playing = false;
-      if (!ok) state.hearFailed = true;
-      render();
-    });
-    return;
-  }
-  if (!state.round?.speak) return;
-  if (target.closest("#tap-hear")) {
-    void playSequence(state.round, ++playToken);
-    return;
-  }
-  const hear = target.closest<HTMLElement>("[data-hear]");
-  if (!hear) return;
+function playHearClip(url: string): void {
   playToken++;
-  const kind = hear.dataset.hear as "word" | "slow" | "sentence";
-  const pendingPlay = playClip(state.round.clips[kind].url);
+  const pendingPlay = playClip(url);
   state.playing = true;
   state.hearFailed = false;
   render();
@@ -877,6 +855,40 @@ document.addEventListener("click", (event) => {
     if (!ok) state.hearFailed = true;
     render();
   });
+}
+
+function handleHearTarget(target: Element): boolean {
+  if (target.closest("#test-sound")) {
+    playHearClip(TEST_SOUND_URL);
+    return true;
+  }
+  if (!state.round?.speak) return false;
+  if (target.closest("#tap-hear")) {
+    void playSequence(state.round, ++playToken);
+    return true;
+  }
+  const hear = target.closest<HTMLElement>("[data-hear]");
+  if (!hear) return false;
+  const kind = hear.dataset.hear as "word" | "slow" | "sentence";
+  playHearClip(state.round.clips[kind].url);
+  return true;
+}
+
+document.addEventListener("pointerdown", (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  if (!handleHearTarget(target)) return;
+  hearFromPointer = true;
+}, true);
+
+document.addEventListener("click", (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  if (hearFromPointer) {
+    hearFromPointer = false;
+    if (target.closest("#tap-hear, [data-hear], #test-sound")) return;
+  }
+  handleHearTarget(target);
 });
 
 window.setInterval(() => {

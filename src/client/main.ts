@@ -120,6 +120,7 @@ const state = {
   nextAt: null as number | null,
   lastHostId: "",
   roomClosed: "",
+  pendingSubmit: null as null | { code: string; round: number; answerOpensAt: number; text: string },
   leaving: false,
   lastAnnounce: "",
   shownSecond: -1,
@@ -133,7 +134,12 @@ const state = {
 let socket: WebSocket | null = null;
 let reconnectTimer = 0;
 let connectWatch = 0;
+let pingTimer = 0;
+let submitRetry = 0;
 let playToken = 0;
+let seatReady = false;
+let holdRejoin = false;
+let heldJoin: object | null = null;
 
 function serverNow(): number {
   return Date.now() + state.clockOffset;
@@ -153,17 +159,21 @@ function connect(): void {
     if (queued) {
       send(queued);
     } else if (saved && (!linkCode || linkCode === saved.code)) {
-      send({ type: "join", code: saved.code, nickname: saved.nickname, seatToken: saved.token, history: historyPayload() });
+      const join = { type: "join", code: saved.code, nickname: saved.nickname, seatToken: saved.token, history: historyPayload() };
+      if (holdRejoin) heldJoin = join;
+      else send(join);
     } else if (linkCode && state.screen === "home") {
       state.joinCode = linkCode;
       state.screen = "join";
     }
     render();
-    ping();
+    startPing();
   });
   socket.addEventListener("message", (event) => onMessage(JSON.parse(String(event.data)) as ServerMessage));
   socket.addEventListener("close", () => {
     socket = null;
+    seatReady = false;
+    window.clearTimeout(pingTimer);
     window.clearTimeout(reconnectTimer);
     reconnectTimer = window.setTimeout(connect, 700);
     if (state.snapshot) {
@@ -173,9 +183,47 @@ function connect(): void {
   });
 }
 
+function startPing(): void {
+  window.clearTimeout(pingTimer);
+  pingTimer = window.setTimeout(ping, 4000);
+}
+
 function ping(): void {
   if (socket?.readyState === 1) send({ type: "ping", t: Date.now() });
-  window.setTimeout(ping, 4000);
+  startPing();
+}
+
+function pendingMatchesRound(): boolean {
+  const pending = state.pendingSubmit;
+  return Boolean(
+    pending
+    && state.code === pending.code
+    && state.snapshot?.phase === "answer"
+    && state.round
+    && state.round.round === pending.round
+    && state.round.answerOpensAt === pending.answerOpensAt,
+  );
+}
+
+function clearPendingIfStale(): void {
+  if (state.pendingSubmit && !pendingMatchesRound()) state.pendingSubmit = null;
+  if (!state.pendingSubmit) window.clearTimeout(submitRetry);
+}
+
+function flushPendingSubmit(): void {
+  clearPendingIfStale();
+  const pending = state.pendingSubmit;
+  if (!pending || !seatReady || socket?.readyState !== 1) return;
+  if (you()?.submitted) {
+    state.pendingSubmit = null;
+    window.clearTimeout(submitRetry);
+    return;
+  }
+  socket.send(JSON.stringify({ type: "submit", text: pending.text }));
+  window.clearTimeout(submitRetry);
+  submitRetry = window.setTimeout(() => {
+    flushPendingSubmit();
+  }, 700);
 }
 
 function send(message: object): void {
@@ -285,8 +333,10 @@ function onMessage(message: ServerMessage): void {
     state.error = "";
     state.connecting = false;
     state.pendingAction = null;
+    seatReady = true;
     saveSeat();
     history.replaceState(null, "", `/j/${message.code}`);
+    flushPendingSubmit();
     render();
     return;
   }
@@ -320,6 +370,9 @@ function onMessage(message: ServerMessage): void {
     state.seenPlayers = message.snapshot.players.length;
     if (message.snapshot.phase === "countdown" && state.lastPhase !== "countdown") tone("countdown");
     state.lastPhase = message.snapshot.phase;
+    if (you()?.submitted) state.pendingSubmit = null;
+    else flushPendingSubmit();
+    clearPendingIfStale();
     render();
     return;
   }
@@ -340,6 +393,7 @@ function onMessage(message: ServerMessage): void {
       state.hearFailed = false;
       state.lastTickSecond = -1;
       state.hint = null;
+      state.pendingSubmit = null;
     }
     state.notice = message.waiting ? "You will play from the next word." : "";
     render();
@@ -476,7 +530,7 @@ function render(): void {
   document.body.classList.toggle("in-round", Boolean(state.round && (snap?.phase === "listen" || snap?.phase === "answer")));
   bind();
   const answer = document.querySelector<HTMLInputElement>("#answer");
-  if (answer && previousAnswer) answer.value = previousAnswer;
+  if (answer && (state.pendingSubmit?.text || previousAnswer)) answer.value = state.pendingSubmit?.text || previousAnswer;
   if (focusId) {
     const focused = document.querySelector<HTMLElement>(`#${CSS.escape(focusId)}`);
     focused?.focus();
@@ -917,6 +971,7 @@ function roundHtml(): string {
       waiting: round.waiting,
       open,
       submitted: Boolean(me?.submitted),
+      sending: Boolean(state.pendingSubmit) && !me?.submitted,
       submittedNames: state.submittedNames,
       notice: state.notice,
       error: state.error,
@@ -938,6 +993,7 @@ function roundHtml(): string {
       waiting: round.waiting,
       open,
       submitted: Boolean(me?.submitted),
+      sending: Boolean(state.pendingSubmit) && !me?.submitted,
       width,
       submittedNames: state.submittedNames,
       notice: state.notice,
@@ -959,7 +1015,7 @@ function roundHtml(): string {
       ${round.final ? `<p class="note" data-testid="double-points">Last word. Double points.</p>` : ""}
       ${doubleItRoundBanner(me ?? null)}
       ${round.waiting ? `<p class="lede">You joined during a round. You can play from the next one.</p>` : ""}
-      <p class="round-cue">${round.waiting ? "Next word soon" : open ? (me?.submitted ? "Locked in" : "Type the word") : "Listen"}</p>
+      <p class="round-cue">${round.waiting ? "Next word soon" : open ? (me?.submitted ? "Locked in" : state.pendingSubmit ? "Sending…" : "Type the word") : "Listen"}</p>
       ${round.speak ? `<button class="speaker ${state.playing ? "is-playing" : ""}" type="button" data-hear="word" aria-label="Replay word"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l10-8v28L16 30H8Z" fill="#1a1408"/><path d="M32 16c6 4 6 12 0 16" fill="none" stroke="#1a1408" stroke-width="3" stroke-linecap="round"/></svg></button>` : `<p class="listen-state" data-testid="listen-state">Listen to ${escapeHtml(round.speakerName ?? "the reader")}.</p>`}
       ${state.playing && round.speak ? `<p class="listen-state sr-only" data-testid="playing">Playing...</p>` : ""}
       ${state.hearFailed && round.speak ? `<button class="tap-hear" id="tap-hear" type="button">Tap to hear the word</button>` : ""}
@@ -981,7 +1037,7 @@ function roundHtml(): string {
             <span>Your spelling</span>
             <input id="answer" type="text" name="spelling" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${me?.submitted || !open ? "disabled" : ""} />
           </label>
-          <button type="submit" ${me?.submitted || !open ? "disabled" : ""}>${me?.submitted ? "Sent" : "Submit"}</button>
+          <button type="submit" ${me?.submitted || state.pendingSubmit || !open ? "disabled" : ""}>${me?.submitted ? "Sent" : state.pendingSubmit ? "Sending…" : "Submit"}</button>
         </form>
       </div>`}
   `;
@@ -1358,10 +1414,19 @@ function bind(): void {
 
 function submitCurrentAnswer(): void {
   const input = document.querySelector<HTMLInputElement>("#answer");
-  if (!input) return;
-  send({ type: "submit", text: input.value });
+  if (!input || !state.round || state.snapshot?.phase !== "answer" || you()?.submitted || state.pendingSubmit) return;
+  const text = input.value;
+  if (!text.trim()) return;
+  state.pendingSubmit = {
+    code: state.code,
+    round: state.round.round,
+    answerOpensAt: state.round.answerOpensAt,
+    text,
+  };
+  flushPendingSubmit();
   tone("submit");
   haptic(12);
+  render();
 }
 
 function sendSettings(): void {
@@ -1602,3 +1667,20 @@ void fetch("/knowledge").then((response) => response.json()).then((body: { subje
 render();
 connect();
 void isUnlocked;
+
+(window as unknown as { __whizzlebee?: unknown }).__whizzlebee = {
+  closeSocket() {
+    socket?.close();
+  },
+  holdRejoin(hold: boolean) {
+    holdRejoin = hold;
+    if (!hold && heldJoin) {
+      const message = heldJoin;
+      heldJoin = null;
+      send(message);
+    }
+  },
+  seatReady() {
+    return seatReady;
+  },
+};

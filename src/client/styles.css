@@ -530,3 +530,10 @@ body.finale-on .top {
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+.team-panel { margin-top: 16px; max-width: 420px; }
+.team-picks, .team-standings { display: grid; gap: 8px; margin-top: 12px; padding: 0; list-style: none; }
+.team-picks button, .hint-button { min-height: 44px; border: 1px solid var(--ink); background: transparent; padding: 8px 12px; }
+.team-standings li { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; }
+.team-swatch { width: 12px; height: 12px; border-radius: 99px; }
+.hint-note { margin-top: 14px; }

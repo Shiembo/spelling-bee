@@ -19,6 +19,17 @@ export interface PublicPlayer {
   streak: number;
   submitted: boolean;
   waiting: boolean;
+  teamId: string | null;
+  hintUsed: boolean;
+}
+
+export interface TeamStanding {
+  id: string;
+  name: string;
+  colour: string;
+  score: number;
+  memberCount: number;
+  rank: number;
 }
 
 export interface ClipRef {
@@ -32,6 +43,8 @@ export interface RoomSettings {
   rounds: number;
   speakerMode: "everyone" | "one";
   speakerId: string | null;
+  teamMode: boolean;
+  teamCount: 2 | 3 | 4;
 }
 
 export const REACTIONS = ["👏", "🎉", "😮", "💛"] as const;
@@ -45,6 +58,7 @@ export interface LobbySnapshot {
   youId: string;
   countdownEndsAt: number | null;
   serverNow: number;
+  teams: TeamStanding[];
 }
 
 export interface RevealAttempt {
@@ -84,6 +98,10 @@ export type ClientMessage =
   | { type: "updateSettings"; difficulty: Difficulty; category: CategoryId; rounds: number }
   | { type: "setSpeaker"; mode: "everyone" | "one"; playerId?: string }
   | { type: "skipFinale" }
+  | { type: "setTeamMode"; enabled: boolean; count: number }
+  | { type: "pickTeam"; teamId: string }
+  | { type: "shuffleTeams" }
+  | { type: "hint" }
   | { type: "ping"; t: number }
   | { type: "leave" };
 
@@ -117,16 +135,18 @@ export type ServerMessage =
       serverNow: number;
       nextAt: number;
     }
-  | { type: "leaderboard"; rows: LeaderboardRow[]; serverNow: number; nextAt: number; upcomingFinal: boolean }
+  | { type: "leaderboard"; rows: LeaderboardRow[]; teams: TeamStanding[]; serverNow: number; nextAt: number; upcomingFinal: boolean }
   | {
       type: "podium";
       rows: LeaderboardRow[];
+      teams: TeamStanding[];
       awards: Award[];
       words: { word: string; sentence: string; accepted: string[] }[];
       serverNow: number;
       finaleStartsAt: number;
       finaleEndsAt: number;
     }
+  | { type: "hint"; firstLetter: string; length: number; round: number }
   | { type: "reaction"; playerId: string; nickname: string; text: string }
   | { type: "pong"; t: number; serverNow: number }
   | { type: "notice"; message: string };

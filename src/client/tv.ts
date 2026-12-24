@@ -60,6 +60,7 @@ const state = {
   playing: false,
   lastPhase: "",
   finaleBeat: -1,
+  finaleStage: -1,
   seenPlayers: 0,
   upcomingFinal: false,
   nextAt: null as number | null,
@@ -290,6 +291,7 @@ function onMessage(raw: unknown): void {
     state.board = null;
     state.round = null;
     state.finaleBeat = -1;
+    state.finaleStage = -1;
     render();
     return;
   }
@@ -967,7 +969,12 @@ window.setInterval(() => {
       const step = (serverNow() - state.podium.finaleStartsAt) / span;
       if (state.soundOn && step < 0.18) tone("drum");
       if (state.soundOn && step >= 0.74 && beat % 4 === 0) tone("win");
-      render();
+      // Redraw only when a place is revealed, so the confetti can fall.
+      const stage = [0.18, 0.4, 0.58, 0.74].filter((mark) => step >= mark).length;
+      if (stage !== state.finaleStage || !document.querySelector("[data-testid=tv-finale]")) {
+        state.finaleStage = stage;
+        render();
+      }
     }
   } else if (state.podium && document.querySelector("[data-testid=tv-finale]")) {
     render();

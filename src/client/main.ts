@@ -98,6 +98,7 @@ const state = {
   seenPlayers: 0,
   lastTickSecond: -1,
   finaleBeat: -1,
+  finaleStage: -1,
   lastPhase: "",
   optionsOpen: false,
   upcomingFinal: false,
@@ -366,6 +367,7 @@ function onMessage(message: ServerMessage): void {
     state.board = null;
     state.round = null;
     state.finaleBeat = -1;
+    state.finaleStage = -1;
     render();
     return;
   }
@@ -1022,6 +1024,8 @@ function rowsAt(rows: LeaderboardRow[], rank: number): LeaderboardRow[] {
   return rows.filter((row) => row.rank === rank);
 }
 
+const FINALE_STEPS = [0.18, 0.4, 0.45, 0.58, 0.74];
+
 function finaleHtml(podium: NonNullable<typeof state.podium>): string {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const elapsed = Math.max(0, serverNow() - podium.finaleStartsAt);
@@ -1498,7 +1502,12 @@ window.setInterval(() => {
       const step = (serverNow() - state.podium.finaleStartsAt) / span;
       if (step < 0.18) tone("drum");
       if (step >= 0.74 && beat % 4 === 0) tone("win");
-      render();
+      // Redraw only when a place is revealed, so Skip stays put under a finger and the confetti can fall.
+      const stage = FINALE_STEPS.filter((mark) => step >= mark).length;
+      if (stage !== state.finaleStage || !document.querySelector("[data-testid=finale]")) {
+        state.finaleStage = stage;
+        render();
+      }
     }
   } else if (state.podium && document.querySelector("[data-testid=finale]")) {
     render();

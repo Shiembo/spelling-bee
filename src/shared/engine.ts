@@ -16,6 +16,7 @@ import { answerWindowMs, scoreAnswer } from "./scoring.js";
 import { hintedPoints, resetHints, usedHintThisRound } from "./hints.js";
 import { assignSmallestTeam } from "./teams.js";
 import { isGameId, isMathsTopic, type MathsQuestion } from "./maths.js";
+import { isKnowledgePick, type KnowledgeQuestion } from "./knowledge.js";
 import { comparePreference, seenCounts, type PlayHistory } from "./history.js";
 
 export interface WordEntry {
@@ -56,6 +57,7 @@ export interface EnginePlayer {
   firsts: number;
   recentWords: string[];
   recentMaths: string[];
+  recentKnowledge: string[];
 }
 
 export interface RoundRecord {
@@ -80,6 +82,10 @@ export interface GameRoom {
   usedMathIds: string[];
   mathHistory: { prompt: string; answer: number; working: string }[];
   lastMathShape: string | null;
+  currentKnowledge: KnowledgeQuestion | null;
+  usedKnowledgeIds: string[];
+  gameKnowledgeIds: string[];
+  knowledgeHistory: { question: string; answer: string; fact: string }[];
   phaseEndsAt: number | null;
   answerOpensAt: number | null;
   answerClosesAt: number | null;
@@ -144,6 +150,7 @@ export function cleanSettings(input: {
   rounds?: number;
   game?: string;
   topic?: string;
+  subject?: string;
 }): RoomSettings | null {
   const difficulty = input.difficulty;
   const category = input.category;
@@ -152,7 +159,8 @@ export function cleanSettings(input: {
   const rawTopic = input.topic == null || input.topic === "" ? "mix" : input.topic;
   const topic = rawTopic === "mixed" ? "mix" : rawTopic;
   if (difficulty !== "easy" && difficulty !== "medium" && difficulty !== "hard") return null;
-  if (!isGameId(game) || !isMathsTopic(topic)) return null;
+  const subject = input.subject == null || input.subject === "" ? "mix" : input.subject;
+  if (!isGameId(game) || !isMathsTopic(topic) || !isKnowledgePick(subject)) return null;
   const allowed = new Set([
     "all", "animals", "fruitveg", "food", "places", "sport", "science",
     "space", "nature", "home", "jobs", "music", "christmas",
@@ -169,7 +177,12 @@ export function cleanSettings(input: {
     teamCount: 2,
     game,
     topic,
+    subject,
   };
+}
+
+export function isKnowledgeRoom(room: GameRoom): boolean {
+  return room.settings.game === "knowledge";
 }
 
 export function isMathsRoom(room: GameRoom): boolean {
@@ -192,6 +205,10 @@ export function createRoom(code: string, host: EnginePlayer, settings: RoomSetti
     usedMathIds: [],
     mathHistory: [],
     lastMathShape: null,
+    currentKnowledge: null,
+    usedKnowledgeIds: [],
+    gameKnowledgeIds: [],
+    knowledgeHistory: [],
     phaseEndsAt: null,
     answerOpensAt: null,
     answerClosesAt: null,
@@ -234,12 +251,14 @@ export function makePlayer(id: string, nickname: string, seatToken: string, now:
     firsts: 0,
     recentWords: [],
     recentMaths: [],
+    recentKnowledge: [],
   };
 }
 
 export function attachHistory(player: EnginePlayer, history: PlayHistory): void {
   player.recentWords = history.words.slice();
   player.recentMaths = history.maths.slice();
+  player.recentKnowledge = history.knowledge.slice();
 }
 
 function activePlayers(room: GameRoom): EnginePlayer[] {
@@ -485,7 +504,7 @@ export function submitAnswer(
 
 function maybeAdvanceFromAnswers(room: GameRoom, now: number, timings: Timings = DEFAULT_TIMINGS): void {
   if (room.phase !== "answer") return;
-  if (isMathsRoom(room)) return;
+  if (isMathsRoom(room) || isKnowledgeRoom(room)) return;
   const contenders = activePlayers(room).filter((player) => player.connected || now - player.lastSeen < timings.disconnectGraceMs);
   if (contenders.length === 0) return;
   if (contenders.every((player) => player.submitted)) revealRound(room, now, timings);
@@ -672,9 +691,12 @@ export function resetForReplay(room: GameRoom, now: number): void {
   room.roundIndex = 0;
   room.current = null;
   room.currentMaths = null;
+  room.currentKnowledge = null;
   room.gameWordIds = [];
   room.gameMathIds = [];
+  room.gameKnowledgeIds = [];
   room.mathHistory = [];
+  room.knowledgeHistory = [];
   room.lastMathShape = null;
   room.phaseEndsAt = null;
   room.answerOpensAt = null;
@@ -756,7 +778,7 @@ export function tickRoom(room: GameRoom, now: number, timings: Timings = DEFAULT
       room.phaseEndsAt = now + hold;
       events.push({ type: "times-up" });
     } else if (hold <= 0 || now >= (room.phaseEndsAt ?? now)) {
-      if (!isMathsRoom(room)) revealRound(room, now, timings);
+      if (!isMathsRoom(room) && !isKnowledgeRoom(room)) revealRound(room, now, timings);
       events.push({ type: "reveal" });
     }
   }

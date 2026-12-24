@@ -6,12 +6,13 @@ export const HISTORY_MESSAGE_MAX = 24_000;
 export interface PlayHistory {
   words: string[];
   maths: string[];
+  knowledge: string[];
 }
 
 const MATHS_ID = /^[\p{L}\p{N}?+\-−×÷=²³()£:%.,' /]+$/u;
 
 export function emptyHistory(): PlayHistory {
-  return { words: [], maths: [] };
+  return { words: [], maths: [], knowledge: [] };
 }
 
 function cleanIdList(value: unknown, cap: number, known: Set<string> | null, maths: boolean): string[] | null {
@@ -43,8 +44,9 @@ export function cleanHistory(raw: unknown, knownWordIds: Set<string>): PlayHisto
   const input = raw as { words?: unknown; maths?: unknown };
   const words = cleanIdList(input.words, WORD_HISTORY_CAP, knownWordIds, false);
   const maths = cleanIdList(input.maths, MATHS_HISTORY_CAP, null, true);
-  if (!words || !maths) return null;
-  return { words, maths };
+  const knowledge = cleanIdList((input as { knowledge?: unknown }).knowledge, MATHS_HISTORY_CAP, null, false);
+  if (!words || !maths || !knowledge) return null;
+  return { words, maths, knowledge };
 }
 
 export function rememberId(list: string[], id: string, cap: number): string[] {

@@ -1,0 +1,101 @@
+[
+  {
+    "id": "nigeria-001",
+    "subject": "nigeria",
+    "level": "easy",
+    "question": "What is the capital of Nigeria?",
+    "answer": "Abuja",
+    "accept": [],
+    "strict": false,
+    "fact": "Abuja became the capital in 1991, replacing Lagos.",
+    "source": "https://example.test/nigeria-capital"
+  },
+  {
+    "id": "nigeria-002",
+    "subject": "nigeria",
+    "level": "easy",
+    "question": "What is the country name for the land also called Nigeria?",
+    "answer": "Nigeria",
+    "accept": [],
+    "strict": false,
+    "fact": "Nigeria is the most populous country in Africa.",
+    "source": "https://example.test/nigeria-name"
+  },
+  {
+    "id": "nigeria-003",
+    "subject": "nigeria",
+    "level": "easy",
+    "question": "Which river gives Nigeria its name?",
+    "answer": "Niger",
+    "accept": ["River Niger"],
+    "strict": false,
+    "fact": "The River Niger runs through western Africa into Nigeria.",
+    "source": "https://example.test/nigeria-river"
+  },
+  {
+    "id": "nigeria-004",
+    "subject": "nigeria",
+    "level": "medium",
+    "question": "What is Nigeria's largest city?",
+    "answer": "Lagos",
+    "accept": [],
+    "strict": false,
+    "fact": "Lagos is Nigeria's largest city and a major port.",
+    "source": "https://example.test/nigeria-lagos"
+  },
+  {
+    "id": "nigeria-005",
+    "subject": "nigeria",
+    "level": "medium",
+    "question": "Which West African country is south of Gambia?",
+    "answer": "Zambia",
+    "accept": [],
+    "strict": false,
+    "fact": "This fixture answer is only for judging tests, not a real geography claim.",
+    "source": "https://example.test/nigeria-zambia"
+  },
+  {
+    "id": "nigeria-006",
+    "subject": "nigeria",
+    "level": "medium",
+    "question": "Which country name is used in the Gambia fixture?",
+    "answer": "Gambia",
+    "accept": ["The Gambia"],
+    "strict": false,
+    "fact": "Gambia is a real country name used here to test near misses.",
+    "source": "https://example.test/nigeria-gambia"
+  },
+  {
+    "id": "nigeria-007",
+    "subject": "nigeria",
+    "level": "hard",
+    "question": "Which country name is used in the Mali fixture?",
+    "answer": "Mali",
+    "accept": [],
+    "strict": false,
+    "fact": "Mali is a real country name used here to test near misses.",
+    "source": "https://example.test/nigeria-mali"
+  },
+  {
+    "id": "nigeria-008",
+    "subject": "nigeria",
+    "level": "hard",
+    "question": "Which country name is used in the Malawi fixture?",
+    "answer": "Malawi",
+    "accept": [],
+    "strict": false,
+    "fact": "Malawi is a real country name used here to test near misses.",
+    "source": "https://example.test/nigeria-malawi"
+  },
+  {
+    "id": "nigeria-009",
+    "subject": "nigeria",
+    "level": "hard",
+    "question": "What colour is on the Nigerian flag besides white?",
+    "answer": "green",
+    "accept": ["green and white"],
+    "strict": false,
+    "fact": "The Nigerian flag is green, white and green.",
+    "source": "https://example.test/nigeria-flag"
+  }
+]

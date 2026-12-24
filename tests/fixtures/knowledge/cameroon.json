@@ -1,0 +1,101 @@
+[
+  {
+    "id": "cameroon-001",
+    "subject": "cameroon",
+    "level": "easy",
+    "question": "What is the capital of Cameroon?",
+    "answer": "Yaoundé",
+    "accept": ["Yaounde"],
+    "strict": false,
+    "fact": "Yaoundé sits in the hills and is the political capital.",
+    "source": "https://example.test/cameroon-capital"
+  },
+  {
+    "id": "cameroon-002",
+    "subject": "cameroon",
+    "level": "easy",
+    "question": "Which ocean is west of Cameroon?",
+    "answer": "Atlantic Ocean",
+    "accept": ["Atlantic"],
+    "strict": false,
+    "fact": "Cameroon's coast faces the Gulf of Guinea on the Atlantic.",
+    "source": "https://example.test/cameroon-ocean"
+  },
+  {
+    "id": "cameroon-003",
+    "subject": "cameroon",
+    "level": "easy",
+    "question": "How many official languages does Cameroon have?",
+    "answer": "2",
+    "accept": ["two"],
+    "strict": true,
+    "fact": "English and French are the two official languages.",
+    "source": "https://example.test/cameroon-languages"
+  },
+  {
+    "id": "cameroon-004",
+    "subject": "cameroon",
+    "level": "medium",
+    "question": "What is Cameroon's largest city?",
+    "answer": "Douala",
+    "accept": [],
+    "strict": false,
+    "fact": "Douala is the main port and the largest city.",
+    "source": "https://example.test/cameroon-douala"
+  },
+  {
+    "id": "cameroon-005",
+    "subject": "cameroon",
+    "level": "medium",
+    "question": "Which mountain is the highest in Cameroon?",
+    "answer": "Mount Cameroon",
+    "accept": ["Cameroon Mountain", "Mongo ma Ndemi"],
+    "strict": false,
+    "fact": "Mount Cameroon is an active volcano near the coast.",
+    "source": "https://example.test/cameroon-mountain"
+  },
+  {
+    "id": "cameroon-006",
+    "subject": "cameroon",
+    "level": "medium",
+    "question": "In which year did Cameroon become independent?",
+    "answer": "1960",
+    "accept": [],
+    "strict": true,
+    "fact": "French Cameroon became independent on 1 January 1960.",
+    "source": "https://example.test/cameroon-1960"
+  },
+  {
+    "id": "cameroon-007",
+    "subject": "cameroon",
+    "level": "hard",
+    "question": "What is the name of Cameroon's western neighbour that is not Nigeria?",
+    "answer": "Gabon",
+    "accept": [],
+    "strict": false,
+    "fact": "Gabon lies south-west of Cameroon, while Nigeria lies to the west.",
+    "source": "https://example.test/cameroon-gabon"
+  },
+  {
+    "id": "cameroon-008",
+    "subject": "cameroon",
+    "level": "hard",
+    "question": "Which Cameroonian lake released deadly gas in 1986?",
+    "answer": "Lake Nyos",
+    "accept": ["Nyos"],
+    "strict": false,
+    "fact": "Lake Nyos released carbon dioxide that killed people nearby in 1986.",
+    "source": "https://example.test/cameroon-nyos"
+  },
+  {
+    "id": "cameroon-009",
+    "subject": "cameroon",
+    "level": "hard",
+    "question": "What is the currency of Cameroon called?",
+    "answer": "CFA franc",
+    "accept": ["franc", "Central African CFA franc"],
+    "strict": false,
+    "fact": "Cameroon uses the Central African CFA franc.",
+    "source": "https://example.test/cameroon-franc"
+  }
+]

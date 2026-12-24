@@ -2,7 +2,10 @@ import "./styles.css";
 import QRCode from "qrcode";
 import { CATEGORIES, DEFAULT_ROUNDS, DIFFICULTIES, type CategoryId, type Difficulty } from "../shared/constants";
 import { markAttempt, spellingLine } from "../shared/matching";
-import { REACTIONS, type Award, type LeaderboardRow, type LobbySnapshot, type RevealAttempt, type ServerMessage } from "../shared/protocol";
+import { REACTIONS, type Award, type LeaderboardRow, type LobbySnapshot, type RevealAttempt, type ServerMessage, type TeamStanding } from "../shared/protocol";
+import { resultHeadline, teamHeadline } from "../shared/headline";
+import { hintHtml } from "./hints-view";
+import { teamLobbyHtml, teamStandingsHtml } from "./teams-view";
 import {
   audioNeedsTap,
   effectsAreMuted,
@@ -50,7 +53,9 @@ const state = {
   round: null as RoundView | null,
   reveal: null as null | { word: string; sentence: string; accepted: string[]; attempts: RevealAttempt[]; you: RevealAttempt | null },
   board: null as LeaderboardRow[] | null,
-  podium: null as null | { rows: LeaderboardRow[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[]; finaleStartsAt: number; finaleEndsAt: number },
+  podium: null as null | { rows: LeaderboardRow[]; teams: TeamStanding[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[]; finaleStartsAt: number; finaleEndsAt: number },
+  teams: [] as TeamStanding[],
+  hint: null as null | { firstLetter: string; length: number; round: number },
   submittedNames: [] as string[],
   clockOffset: 0,
   hearFailed: false,
@@ -212,6 +217,7 @@ function onMessage(message: ServerMessage): void {
   }
   if (message.type === "state") {
     state.snapshot = message.snapshot;
+    state.teams = message.snapshot.teams ?? [];
     state.clockOffset = message.snapshot.serverNow - Date.now();
     if (message.snapshot.phase === "lobby" || message.snapshot.phase === "countdown") {
       state.round = null;
@@ -242,6 +248,7 @@ function onMessage(message: ServerMessage): void {
       state.submittedNames = [];
       state.hearFailed = false;
       state.lastTickSecond = -1;
+      state.hint = null;
     }
     state.notice = message.waiting ? "You will play from the next word." : "";
     render();
@@ -269,6 +276,7 @@ function onMessage(message: ServerMessage): void {
   }
   if (message.type === "leaderboard") {
     state.board = message.rows;
+    state.teams = message.teams ?? [];
     state.reveal = null;
     state.upcomingFinal = message.upcomingFinal;
     const mine = message.rows.find((row) => row.playerId === state.playerId);
@@ -278,9 +286,15 @@ function onMessage(message: ServerMessage): void {
   }
   if (message.type === "podium") {
     state.podium = message;
+    state.teams = message.teams ?? [];
     state.board = null;
     state.round = null;
     state.finaleBeat = -1;
+    render();
+    return;
+  }
+  if (message.type === "hint") {
+    state.hint = { firstLetter: message.firstLetter, length: message.length, round: message.round };
     render();
     return;
   }
@@ -461,6 +475,7 @@ function lobbyHtml(): string {
         <p class="note">British spelling is used. American spellings count too.</p>
         ${speakerNote(snap)}
         ${me?.host ? speakerControls(snap) : ""}
+        ${teamLobbyHtml(snap, Boolean(me?.host))}
       </section>
       <section>
         <h2>In the room</h2>
@@ -468,7 +483,7 @@ function lobbyHtml(): string {
           ${snap.players.map((player) => `
             <li>
               <span>${escapeHtml(player.nickname)}${player.host ? " · host" : ""}${player.id === state.playerId ? " · you" : ""}</span>
-              <span class="meta">${player.connected ? (player.ready ? "Ready" : "Not ready") : "Away"}</span>
+              <span class="meta">${snap.settings.teamMode && player.teamId ? `${escapeHtml(snap.teams.find((team) => team.id === player.teamId)?.name ?? "")} · ` : ""}${player.connected ? (player.ready ? "Ready" : "Not ready") : "Away"}</span>
             </li>`).join("")}
         </ul>
         ${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}
@@ -543,6 +558,7 @@ function roundHtml(): string {
       </div>` : `<p class="listen-state" data-testid="listen-state">Listen to ${escapeHtml(round.speakerName ?? "the reader")}.</p>`}
       ${open ? `<div class="timer" aria-hidden="true"><i style="transform: scaleX(${width / 100})"></i></div>` : `<p class="note">The timer starts after the first reading.</p>`}
       <p class="submitted">${state.submittedNames.length ? `In: ${state.submittedNames.map(escapeHtml).join(", ")}` : "Nobody has sent a spelling yet."}</p>
+      ${hintHtml({ available: !me?.hintUsed && !me?.submitted, hint: state.hint, waiting: round.waiting })}
       ${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}
       ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
     </div>
@@ -583,6 +599,7 @@ function boardHtml(): string {
   const rows = state.board ?? [];
   return `
     <h2>Scores</h2>
+    ${teamStandingsHtml(state.teams)}
     ${state.upcomingFinal ? `<p class="note" data-testid="double-soon">Next word is the last one. Double points.</p>` : ""}
     <ol class="board">
       ${rows.map((row) => `
@@ -603,11 +620,9 @@ function winnersOf(rows: LeaderboardRow[]): LeaderboardRow[] {
   return rows.filter((row) => row.score === top);
 }
 
-function winnerLabel(rows: LeaderboardRow[]): string {
-  const winners = winnersOf(rows);
-  if (winners.length === 0) return "Nobody";
-  if (winners.length <= 3) return winners.map((row) => escapeHtml(row.nickname)).join(" and ");
-  return `${winners.length} players tied. They`;
+function winnerLabel(rows: LeaderboardRow[], teams: TeamStanding[] = []): string {
+  if (teams.length) return teamHeadline(teams);
+  return resultHeadline(rows);
 }
 
 function finaleHtml(podium: NonNullable<typeof state.podium>): string {
@@ -625,7 +640,7 @@ function finaleHtml(podium: NonNullable<typeof state.podium>): string {
   if (rows.length >= 2 && step >= 0.4) body = `<p class="note">Second</p><h1>${escapeHtml(second!.nickname)}</h1><p class="lede">${second!.score} points</p>`;
   if (step >= 0.58 && step < 0.74) body = `<p class="note">And the winner</p><h1>…</h1>`;
   if (step >= 0.74) {
-    body = `<p class="note">${winners.length > 1 ? "Joint winners" : "Winner"}</p><h1 class="winner-name">${winnerLabel(rows)}</h1><div class="confetti" aria-hidden="true"></div>`;
+    body = `<p class="note">${(podium.teams?.length ? podium.teams.filter((team) => team.score === podium.teams[0]?.score).length > 1 : winners.length > 1) ? "Joint winners" : "Winner"}</p><h1 class="winner-name">${escapeHtml(winnerLabel(rows, podium.teams ?? []))}</h1><div class="confetti" aria-hidden="true"></div>`;
   }
   return `
     <div class="finale" data-testid="finale">
@@ -646,7 +661,8 @@ function podiumHtml(): string {
   const me = you();
   return `
     <p class="note">The night is over</p>
-    <h1 class="results-title">${winnerLabel(podium.rows)} ${winnersOf(podium.rows).length > 1 ? "win" : "wins"}.</h1>
+    <h1 class="results-title">${escapeHtml(winnerLabel(podium.rows, podium.teams ?? []))}</h1>
+    ${teamStandingsHtml(podium.teams)}
     <div class="podium">
       ${placeHtml(second, "Second")}
       ${placeHtml(first, "First", true)}
@@ -777,6 +793,17 @@ function bind(): void {
     send({ type: "setSpeaker", mode: "one", playerId: (event.target as HTMLSelectElement).value });
   });
   document.querySelector("#skip-finale")?.addEventListener("click", () => send({ type: "skipFinale" }));
+  document.querySelectorAll<HTMLButtonElement>("[data-teams]").forEach((button) => {
+    button.addEventListener("click", () => send({ type: "setTeamMode", enabled: button.dataset.teams === "on", count: state.snapshot?.settings.teamCount ?? 2 }));
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-team-count]").forEach((button) => {
+    button.addEventListener("click", () => send({ type: "setTeamMode", enabled: true, count: Number(button.dataset.teamCount) }));
+  });
+  document.querySelector("#shuffle-teams")?.addEventListener("click", () => send({ type: "shuffleTeams" }));
+  document.querySelectorAll<HTMLButtonElement>("[data-pick-team]").forEach((button) => {
+    button.addEventListener("click", () => send({ type: "pickTeam", teamId: button.dataset.pickTeam }));
+  });
+  document.querySelector("#hint")?.addEventListener("click", () => send({ type: "hint" }));
   document.querySelector("#start")?.addEventListener("click", () => send({ type: "start" }));
   document.querySelector("#copy")?.addEventListener("click", async () => {
     await navigator.clipboard.writeText(`${location.origin}/j/${state.code}`);

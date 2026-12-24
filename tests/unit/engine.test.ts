@@ -43,7 +43,7 @@ const timings = {
 function roomWith(names: string[]) {
   const now = 1_000;
   const host = makePlayer("p1", names[0]!, "t1", now);
-  const room = createRoom("ABCDE", host, { difficulty: "easy", category: "animals", rounds: 3, speakerMode: "everyone", speakerId: null }, now);
+  const room = createRoom("ABCDE", host, { difficulty: "easy", category: "animals", rounds: 3, speakerMode: "everyone", speakerId: null, teamMode: false, teamCount: 2 }, now);
   names.slice(1).forEach((name, index) => {
     addPlayer(room, makePlayer(`p${index + 2}`, name, `t${index + 2}`, now), now);
   });
@@ -111,8 +111,9 @@ describe("game state machine", () => {
       word,
       { ...word, id: "w2", word: "otter" },
     ];
-    const first = pickWord(bank, { difficulty: "easy", category: "animals", rounds: 3, speakerMode: "everyone", speakerId: null }, [], () => 0)!;
-    const second = pickWord(bank, { difficulty: "easy", category: "animals", rounds: 3, speakerMode: "everyone", speakerId: null }, [first.id], () => 0)!;
+    const settings = { difficulty: "easy" as const, category: "animals" as const, rounds: 3, speakerMode: "everyone" as const, speakerId: null, teamMode: false, teamCount: 2 as const };
+    const first = pickWord(bank, settings, [], () => 0)!;
+    const second = pickWord(bank, settings, [first.id], () => 0)!;
     expect(second.id).not.toBe(first.id);
   });
 

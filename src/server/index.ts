@@ -38,6 +38,8 @@ import {
 } from "../shared/engine.js";
 import type { Difficulty } from "../shared/constants.js";
 import type { ClientMessage, LobbySnapshot, RoomSettings, ServerMessage } from "../shared/protocol.js";
+import { hintForRejoin, requestHint } from "../shared/hints.js";
+import { pickTeam, setTeamMode, shuffleTeams, teamStandings } from "../shared/teams.js";
 import { CATEGORIES } from "../shared/constants.js";
 import { REACTIONS } from "../shared/protocol.js";
 
@@ -142,6 +144,7 @@ function snapshot(room: GameRoom, youId: string): LobbySnapshot {
     youId,
     countdownEndsAt: room.countdownEndsAt,
     serverNow: now(),
+    teams: teamStandings(room),
   };
 }
 
@@ -279,6 +282,7 @@ function emitLeaderboard(room: GameRoom): void {
   broadcast(room, {
     type: "leaderboard",
     rows: leaderboardRows(room),
+    teams: teamStandings(room),
     serverNow: now(),
     nextAt: room.phaseEndsAt ?? now(),
     upcomingFinal: room.roundIndex === room.settings.rounds - 1,
@@ -290,6 +294,7 @@ function emitPodium(room: GameRoom): void {
   broadcast(room, {
     type: "podium",
     rows: leaderboardRows(room),
+    teams: teamStandings(room),
     awards: buildAwards(room),
     words: room.history.map((item) => ({ word: item.word, sentence: item.sentence, accepted: item.accept })),
     serverNow: now(),
@@ -395,6 +400,8 @@ function handle(socket: WebSocket, raw: string): void {
         if (room.phase === "listen" || room.phase === "answer") {
           const round = roundMessage(room, existing.id);
           if (round) send(socket, round);
+          const hint = hintForRejoin(room, existing.id);
+          if (hint) send(socket, { type: "hint", ...hint });
         } else if (room.phase === "reveal") {
           const payload = revealPayload(room);
           if (payload) {
@@ -413,6 +420,7 @@ function handle(socket: WebSocket, raw: string): void {
           send(socket, {
             type: "leaderboard",
             rows: leaderboardRows(room),
+            teams: teamStandings(room),
             serverNow: now(),
             nextAt: room.phaseEndsAt ?? now(),
             upcomingFinal: room.roundIndex === room.settings.rounds - 1,
@@ -421,6 +429,7 @@ function handle(socket: WebSocket, raw: string): void {
           send(socket, {
             type: "podium",
             rows: leaderboardRows(room),
+            teams: teamStandings(room),
             awards: buildAwards(room),
             words: room.history.map((item) => ({ word: item.word, sentence: item.sentence, accepted: item.accept })),
             serverNow: now(),
@@ -506,6 +515,37 @@ function handle(socket: WebSocket, raw: string): void {
     return;
   }
 
+  if (message.type === "setTeamMode") {
+    const problem = setTeamMode(room, playerId, Boolean(message.enabled), Number(message.count), now());
+    if (problem) send(socket, { type: "error", code: "teams", message: problem });
+    else broadcastState(room);
+    return;
+  }
+
+  if (message.type === "pickTeam") {
+    const problem = pickTeam(room, playerId, String(message.teamId ?? ""), now());
+    if (problem) send(socket, { type: "error", code: "teams", message: problem });
+    else broadcastState(room);
+    return;
+  }
+
+  if (message.type === "shuffleTeams") {
+    const problem = shuffleTeams(room, playerId, now());
+    if (problem) send(socket, { type: "error", code: "teams", message: problem });
+    else broadcastState(room);
+    return;
+  }
+
+  if (message.type === "hint") {
+    const result = requestHint(room, playerId, now());
+    if ("error" in result) send(socket, { type: "error", code: "hint", message: result.error });
+    else {
+      send(socket, { type: "hint", ...result.hint });
+      broadcastState(room);
+    }
+    return;
+  }
+
   if (message.type === "skipFinale") {
     const problem = skipFinale(room, playerId, now());
     if (problem) send(socket, { type: "error", code: "finale", message: problem });
@@ -543,6 +583,8 @@ function handle(socket: WebSocket, raw: string): void {
     }
     capped.speakerMode = room.settings.speakerMode;
     capped.speakerId = room.settings.speakerId;
+    capped.teamMode = room.settings.teamMode;
+    capped.teamCount = room.settings.teamCount;
     const problem = updateSettings(room, playerId, capped, now());
     if (problem) send(socket, { type: "error", code: "settings", message: problem });
     else broadcastState(room);

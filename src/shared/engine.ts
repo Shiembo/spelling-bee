@@ -13,6 +13,8 @@ import {
 import { answersMatch, editDistance } from "./matching.js";
 import type { Award, LeaderboardRow, Phase, RevealAttempt, RoomSettings } from "./protocol.js";
 import { answerWindowMs, scoreAnswer } from "./scoring.js";
+import { hintedPoints, usedHintThisRound } from "./hints.js";
+import { assignSmallestTeam } from "./teams.js";
 
 export interface WordEntry {
   id: string;
@@ -46,6 +48,9 @@ export interface EnginePlayer {
   correctCount: number;
   fastestMs: number | null;
   closestMiss: { word: string; attempt: string; distance: number } | null;
+  teamId: string | null;
+  hintUsed: boolean;
+  hintedRound: number | null;
 }
 
 export interface RoundRecord {
@@ -134,7 +139,7 @@ export function cleanSettings(input: {
   ]);
   if (!category || !allowed.has(category)) return null;
   if (!Number.isInteger(rounds) || rounds < MIN_ROUNDS || rounds > MAX_ROUNDS) return null;
-  return { difficulty, category: category as CategoryId, rounds, speakerMode: "everyone", speakerId: null };
+  return { difficulty, category: category as CategoryId, rounds, speakerMode: "everyone", speakerId: null, teamMode: false, teamCount: 2 };
 }
 
 export function createRoom(code: string, host: EnginePlayer, settings: RoomSettings, now: number): GameRoom {
@@ -182,6 +187,9 @@ export function makePlayer(id: string, nickname: string, seatToken: string, now:
     correctCount: 0,
     fastestMs: null,
     closestMiss: null,
+    teamId: null,
+    hintUsed: false,
+    hintedRound: null,
   };
 }
 
@@ -203,6 +211,7 @@ export function addPlayer(room: GameRoom, player: EnginePlayer, now: number): st
   if (nicknameTaken(room, player.nickname)) return "That nickname is already taken in this room.";
   if (room.phase !== "lobby" && room.phase !== "podium") player.waiting = true;
   room.players.push(player);
+  assignSmallestTeam(room, player.id);
   room.updatedAt = now;
   room.emptySince = null;
   return null;
@@ -303,6 +312,7 @@ function maybeStartCountdown(room: GameRoom, now: number, timings: Timings): voi
 }
 
 function beginCountdown(room: GameRoom, now: number, timings: Timings): void {
+  for (const player of room.players) assignSmallestTeam(room, player.id);
   room.phase = "countdown";
   room.countdownEndsAt = now + timings.countdownMs;
   room.phaseEndsAt = room.countdownEndsAt;
@@ -417,7 +427,7 @@ export function revealRound(room: GameRoom, now: number, timings: Timings = DEFA
         streakAfter: player.streak,
         finalRound,
       });
-      player.score += scored.total;
+      player.score += hintedPoints(scored.total, usedHintThisRound(room, player.id));
     } else {
       player.streak = 0;
       if (attempt) {
@@ -452,13 +462,13 @@ export function revealPayload(room: GameRoom): { attempts: RevealAttempt[]; word
     const player = room.players.find((entry) => entry.id === attempt.playerId);
     if (!player || !attempt.correct) continue;
     const elapsed = Math.max(0, (player.submittedAt ?? opens) - opens);
-    attempt.points = scoreAnswer({
+    attempt.points = hintedPoints(scoreAnswer({
       correct: true,
       elapsedMs: elapsed,
       answerMs,
       streakAfter: player.streak,
       finalRound,
-    }).total;
+    }).total, usedHintThisRound(room, player.id));
   }
   return {
     attempts,
@@ -597,6 +607,8 @@ export function resetForReplay(room: GameRoom, now: number): void {
     player.correctCount = 0;
     player.fastestMs = null;
     player.closestMiss = null;
+    player.hintUsed = false;
+    player.hintedRound = null;
   }
 }
 
@@ -683,5 +695,7 @@ export function publicPlayers(room: GameRoom) {
     streak: player.streak,
     submitted: player.submitted,
     waiting: player.waiting,
+    teamId: player.teamId ?? null,
+    hintUsed: Boolean(player.hintUsed),
   }));
 }

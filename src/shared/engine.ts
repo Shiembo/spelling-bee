@@ -13,6 +13,7 @@ import {
 import { answersMatch, editDistance } from "./matching.js";
 import type { Award, LeaderboardRow, Phase, RevealAttempt, RoomSettings } from "./protocol.js";
 import { answerWindowMs, scoreAnswer } from "./scoring.js";
+import { isGameId, isMathsTopic, type MathsQuestion } from "./maths.js";
 
 export interface WordEntry {
   id: string;
@@ -46,6 +47,7 @@ export interface EnginePlayer {
   correctCount: number;
   fastestMs: number | null;
   closestMiss: { word: string; attempt: string; distance: number } | null;
+  firsts: number;
 }
 
 export interface RoundRecord {
@@ -64,6 +66,10 @@ export interface GameRoom {
   usedWordIds: string[];
   roundIndex: number;
   current: (WordEntry & { clips: ClipTiming }) | null;
+  currentMaths: MathsQuestion | null;
+  usedMathIds: string[];
+  mathHistory: { prompt: string; answer: number; working: string }[];
+  lastMathShape: string | null;
   phaseEndsAt: number | null;
   answerOpensAt: number | null;
   answerClosesAt: number | null;
@@ -123,18 +129,35 @@ export function cleanSettings(input: {
   difficulty?: string;
   category?: string;
   rounds?: number;
+  game?: string;
+  topic?: string;
 }): RoomSettings | null {
   const difficulty = input.difficulty;
   const category = input.category;
   const rounds = Number(input.rounds ?? DEFAULT_ROUNDS);
+  const game = input.game == null || input.game === "" ? "spelling" : input.game;
+  const topic = input.topic == null || input.topic === "" ? "bodmas" : input.topic;
   if (difficulty !== "easy" && difficulty !== "medium" && difficulty !== "hard") return null;
+  if (!isGameId(game) || !isMathsTopic(topic)) return null;
   const allowed = new Set([
     "all", "animals", "fruitveg", "food", "places", "sport", "science",
     "space", "nature", "home", "jobs", "music", "christmas",
   ]);
-  if (!category || !allowed.has(category)) return null;
+  if (game === "spelling" && (!category || !allowed.has(category))) return null;
   if (!Number.isInteger(rounds) || rounds < MIN_ROUNDS || rounds > MAX_ROUNDS) return null;
-  return { difficulty, category: category as CategoryId, rounds, speakerMode: "everyone", speakerId: null };
+  return {
+    difficulty,
+    category: (category && allowed.has(category) ? category : "all") as CategoryId,
+    rounds,
+    speakerMode: "everyone",
+    speakerId: null,
+    game,
+    topic,
+  };
+}
+
+export function isMathsRoom(room: GameRoom): boolean {
+  return room.settings.game === "maths";
 }
 
 export function createRoom(code: string, host: EnginePlayer, settings: RoomSettings, now: number): GameRoom {
@@ -147,6 +170,10 @@ export function createRoom(code: string, host: EnginePlayer, settings: RoomSetti
     usedWordIds: [],
     roundIndex: 0,
     current: null,
+    currentMaths: null,
+    usedMathIds: [],
+    mathHistory: [],
+    lastMathShape: null,
     phaseEndsAt: null,
     answerOpensAt: null,
     answerClosesAt: null,
@@ -182,6 +209,7 @@ export function makePlayer(id: string, nickname: string, seatToken: string, now:
     correctCount: 0,
     fastestMs: null,
     closestMiss: null,
+    firsts: 0,
   };
 }
 
@@ -389,6 +417,7 @@ export function submitAnswer(
 
 function maybeAdvanceFromAnswers(room: GameRoom, now: number, timings: Timings = DEFAULT_TIMINGS): void {
   if (room.phase !== "answer") return;
+  if (isMathsRoom(room)) return;
   const contenders = activePlayers(room).filter((player) => player.connected || now - player.lastSeen < timings.disconnectGraceMs);
   if (contenders.length === 0) return;
   if (contenders.every((player) => player.submitted)) revealRound(room, now, timings);
@@ -574,6 +603,10 @@ export function resetForReplay(room: GameRoom, now: number): void {
   room.phase = "lobby";
   room.roundIndex = 0;
   room.current = null;
+  room.currentMaths = null;
+  room.usedMathIds = [];
+  room.mathHistory = [];
+  room.lastMathShape = null;
   room.phaseEndsAt = null;
   room.answerOpensAt = null;
   room.answerClosesAt = null;
@@ -597,6 +630,7 @@ export function resetForReplay(room: GameRoom, now: number): void {
     player.correctCount = 0;
     player.fastestMs = null;
     player.closestMiss = null;
+    player.firsts = 0;
   }
 }
 
@@ -644,7 +678,7 @@ export function tickRoom(room: GameRoom, now: number, timings: Timings = DEFAULT
   }
 
   if (room.phase === "answer" && room.answerClosesAt != null && now >= room.answerClosesAt + timings.submitGraceMs) {
-    revealRound(room, now, timings);
+    if (!isMathsRoom(room)) revealRound(room, now, timings);
     events.push({ type: "reveal" });
   }
 

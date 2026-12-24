@@ -18,7 +18,8 @@ import {
   makeCode,
   makePlayer,
   markDisconnected,
-  pickWord,
+  chooseWord,
+  attachHistory,
   publicPlayers,
   rejoinPlayer,
   resetForReplay,
@@ -46,6 +47,8 @@ import {
   submitMathAnswer,
 } from "../shared/maths-engine.js";
 import { topicLabel } from "../shared/maths.js";
+import { HISTORY_MESSAGE_MAX, cleanHistory } from "../shared/history.js";
+import { MIN_ROUNDS } from "../shared/constants.js";
 import type { Difficulty } from "../shared/constants.js";
 import type { ClientMessage, LobbySnapshot, RoomSettings, ServerMessage } from "../shared/protocol.js";
 import { hintForRejoin, requestHint, resetHints } from "../shared/hints.js";
@@ -174,19 +177,24 @@ function categoryLabel(id: string): string {
   return CATEGORIES.find((entry) => entry.id === id)?.label ?? id;
 }
 
-function wordsAvailable(settings: { difficulty: string; category: string }, used: string[] = []): number {
+const knownWordIds = new Set(bank.map((entry) => entry.id));
+
+function wordsAvailable(settings: { difficulty: string; category: string }): number {
   return bank.filter((entry) => {
-    if (used.includes(entry.id)) return false;
     if (entry.difficulty !== settings.difficulty) return false;
     if (settings.category !== "all" && entry.category !== settings.category) return false;
     return true;
   }).length;
 }
 
-function capSettings(settings: RoomSettings, used: string[] = []): RoomSettings | null {
-  const available = wordsAvailable(settings, used);
-  if (available < 3) return null;
+function capSettings(settings: RoomSettings): RoomSettings | null {
+  const available = wordsAvailable(settings);
+  if (available < MIN_ROUNDS) return null;
   return { ...settings, rounds: Math.min(settings.rounds, available) };
+}
+
+function historyFor(raw: unknown) {
+  return cleanHistory(raw, knownWordIds);
 }
 
 function clipTiming(word: WordEntry): ClipTiming {
@@ -211,7 +219,7 @@ function roundMessage(room: GameRoom, playerId: string): ServerMessage | null {
       round: room.roundIndex,
       total: room.settings.rounds,
       final: room.roundIndex >= room.settings.rounds,
-      categoryLabel: topicLabel(room.settings.topic ?? "bodmas"),
+      categoryLabel: topicLabel(room.settings.topic ?? "mix"),
       clips: { word: silent, slow: silent, sentence: silent },
       playAt: room.playAt,
       answerOpensAt: room.answerOpensAt,
@@ -287,7 +295,13 @@ function startRound(room: GameRoom): void {
   const forced = TEST && process.env.HEARTHBEE_FORCE_WORD
     ? bank.find((entry) => entry.word.toLowerCase() === process.env.HEARTHBEE_FORCE_WORD!.toLowerCase())
     : undefined;
-  const word = forced ?? pickWord(bank, room.settings, room.usedWordIds);
+  const word = forced ?? chooseWord(
+    bank,
+    room.settings,
+    room.usedWordIds,
+    room.gameWordIds,
+    room.players.map((player) => player.recentWords),
+  );
   if (!word) {
     broadcast(room, { type: "error", code: "no-words", message: "There are no words for that choice." });
     room.phase = "lobby";
@@ -329,6 +343,7 @@ function emitReveal(room: GameRoom): void {
         working: payload.working,
         fastest: payload.fastest,
         game: "maths",
+        mathId: payload.prompt,
       });
     }
     broadcastState(room);
@@ -348,6 +363,7 @@ function emitReveal(room: GameRoom): void {
       you,
       serverNow: now(),
       nextAt: room.phaseEndsAt ?? now(),
+      wordId: room.current?.id,
     });
   }
   broadcastState(room);
@@ -452,6 +468,8 @@ function handle(socket: WebSocket, raw: string): void {
     leaveCurrent(socket);
     const code = uniqueCode();
     const player = makePlayer(crypto.randomUUID(), nickname, crypto.randomUUID(), now());
+    const history = historyFor(message.history);
+    if (history) attachHistory(player, history);
     const room = createRoom(code, player, capped, now());
     room.settings.speakerId = null;
     rooms.set(code, room);
@@ -505,6 +523,7 @@ function handle(socket: WebSocket, raw: string): void {
                 working: maths.working,
                 fastest: maths.fastest,
                 game: "maths",
+                mathId: maths.prompt,
               });
             }
           } else {
@@ -519,6 +538,7 @@ function handle(socket: WebSocket, raw: string): void {
                 you: payload.attempts.find((attempt) => attempt.playerId === existing.id) ?? null,
                 serverNow: now(),
                 nextAt: room.phaseEndsAt ?? now(),
+                wordId: room.current?.id,
               });
             }
           }
@@ -553,6 +573,8 @@ function handle(socket: WebSocket, raw: string): void {
       return;
     }
     const player = makePlayer(crypto.randomUUID(), nickname, crypto.randomUUID(), now());
+    const history = historyFor(message.history);
+    if (history) attachHistory(player, history);
     const problem = addPlayer(room, player, now());
     if (problem) {
       send(socket, { type: "error", code: problem.includes("full") ? "full" : "nickname-taken", message: problem });
@@ -669,9 +691,9 @@ function handle(socket: WebSocket, raw: string): void {
       return;
     }
     if (room.phase !== "podium") return;
-    const capped = isMathsRoom(room) ? room.settings : capSettings(room.settings, room.usedWordIds);
+    const capped = isMathsRoom(room) ? room.settings : capSettings(room.settings);
     if (!capped) {
-      send(socket, { type: "error", code: "no-words", message: "There are not enough unused words left for another game." });
+      send(socket, { type: "error", code: "no-words", message: "There are not enough words for that choice." });
       return;
     }
     room.settings = capped;
@@ -686,7 +708,7 @@ function handle(socket: WebSocket, raw: string): void {
       send(socket, { type: "error", code: "settings", message: "Those game settings are not valid." });
       return;
     }
-    const capped = settings.game === "maths" ? settings : capSettings(settings, room.usedWordIds);
+    const capped = settings.game === "maths" ? settings : capSettings(settings);
     if (!capped) {
       send(socket, { type: "error", code: "no-words", message: "There are not enough words for that choice." });
       return;
@@ -831,13 +853,14 @@ const server = createServer(async (req, res) => {
   await serveStatic(url, res);
 });
 
-const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 4096 });
+const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 32_768 });
 
 wss.on("connection", (socket) => {
   sockets.set(socket, { playerId: null, code: null, hits: [] });
   socket.on("message", (data) => {
     const raw = typeof data === "string" ? data : data.toString("utf8");
-    if (raw.length > 2000) {
+    const limit = raw.includes("\"create\"") || raw.includes("\"join\"") ? HISTORY_MESSAGE_MAX : 2000;
+    if (raw.length > limit) {
       send(socket, { type: "error", code: "too-big", message: "That message is too long." });
       return;
     }

@@ -31,7 +31,7 @@ describe("playable word bank", () => {
     }
   });
 
-  it("does not repeat a word once the unused list is empty", () => {
+  it("does not repeat a word inside the current game", () => {
     const bank: WordEntry[] = [{
       id: "w1",
       word: "rabbit",

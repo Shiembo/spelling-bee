@@ -62,6 +62,7 @@ export interface LobbySnapshot {
   countdownEndsAt: number | null;
   serverNow: number;
   teams: TeamStanding[];
+  tvWatching?: boolean;
 }
 
 export interface RevealAttempt {
@@ -107,7 +108,8 @@ export type ClientMessage =
   | { type: "shuffleTeams" }
   | { type: "hint" }
   | { type: "ping"; t: number }
-  | { type: "leave" };
+  | { type: "leave" }
+  | { type: "watch"; code: string };
 
 export type ServerMessage =
   | { type: "error"; code: string; message: string }
@@ -162,4 +164,6 @@ export type ServerMessage =
   | { type: "hint"; firstLetter: string; length: number; round: number }
   | { type: "reaction"; playerId: string; nickname: string; text: string }
   | { type: "pong"; t: number; serverNow: number }
-  | { type: "notice"; message: string };
+  | { type: "notice"; message: string }
+  | { type: "watching"; code: string }
+  | { type: "roomGone"; message: string };

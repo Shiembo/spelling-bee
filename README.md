@@ -33,6 +33,8 @@ British spelling is the standard. Recognised American spellings, such as color f
 
 A room holds up to 32 players. The last word is worth double points, and the room is told before that word is read. The host can leave every phone reading the word, or choose one device. If that device drops, the host reads instead. Mute effects turns off the game sounds and leaves the spoken word on. The choice is remembered on that device.
 
+A TV can open `/tv` or `/tv/CODE` and watch the room. It does not take a player seat. The host can pick the TV as the one device that reads the word. Tap Turn sound on once so the browser will play audio.
+
 ## Tests
 
 ```bash

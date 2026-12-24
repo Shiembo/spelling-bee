@@ -248,6 +248,9 @@ function onMessage(message: ServerMessage): void {
       state.board = null;
       if (message.snapshot.phase === "lobby") state.podium = null;
     }
+    if (message.snapshot.phase !== "lobby" && message.snapshot.phase !== "countdown") {
+      if (state.notice === "Starting.") state.notice = "";
+    }
     if (message.snapshot.players.length > state.seenPlayers && state.seenPlayers > 0) tone("join");
     state.seenPlayers = message.snapshot.players.length;
     if (message.snapshot.phase === "countdown" && state.lastPhase !== "countdown") tone("countdown");
@@ -395,6 +398,8 @@ function render(): void {
     </div>
   `;
   document.body.classList.toggle("finale-on", Boolean(state.podium && serverNow() < state.podium.finaleEndsAt));
+  document.body.classList.toggle("in-lobby", snap?.phase === "lobby");
+  document.body.classList.toggle("in-round", Boolean(state.round && (snap?.phase === "listen" || snap?.phase === "answer")));
   bind();
   const answer = document.querySelector<HTMLInputElement>("#answer");
   if (answer && previousAnswer) answer.value = previousAnswer;
@@ -418,13 +423,19 @@ function screenHtml(): string {
 
 function homeHtml(): string {
   return `
-    <h1>A spelling night.</h1>
-    <p class="lede">One person opens a room. Everyone else joins with the code. No account.</p>
-    ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
-    <div class="stack">
-      <button class="choice" id="go-create" type="button"><strong>Create a game</strong><span>Pick the level and open a room</span></button>
-      <button class="choice" id="go-join" type="button"><strong>Join with a code</strong><span>Use the code or the link you were sent</span></button>
-    </div>
+    <section class="home">
+      <div>
+        <p class="kicker">Living-room spelling</p>
+        <h1>A spelling night.</h1>
+        <p class="lede">One person opens a room. Everyone else joins with the code. No account.</p>
+        ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
+      </div>
+      <div class="stack home-actions">
+        <button class="choice" id="go-create" type="button"><strong>Create a game</strong><span>Pick the level and open a room</span></button>
+        <button class="choice" id="go-join" type="button"><strong>Join with a code</strong><span>Use the code or the link you were sent</span></button>
+        <a class="tv-launch" href="/tv">Show a room on a TV</a>
+      </div>
+    </section>
   `;
 }
 
@@ -485,13 +496,14 @@ function lobbyHtml(): string {
   const me = you();
   return `
     <div class="lobby">
-      <section>
+      <section class="lobby-code">
         <p class="note">Room code</p>
         <div class="code" data-testid="room-code">${escapeHtml(snap.code)}</div>
-        <p class="lede">${escapeHtml(link)}</p>
+        <p class="lede join-link">${escapeHtml(link)}</p>
         <div class="row-actions">
           <button type="button" id="copy">Copy link</button>
           <button type="button" id="share">Share</button>
+          ${me?.host ? `<a class="tv-launch" id="open-tv" href="/tv/${escapeHtml(snap.code)}" target="_blank" rel="noreferrer">Open TV screen</a>` : ""}
         </div>
         <canvas class="qr" id="qr" width="148" height="148" aria-label="QR code for the join link"></canvas>
         <p class="note">${escapeHtml(labelFor(snap))}</p>
@@ -506,28 +518,29 @@ function lobbyHtml(): string {
         ${me?.host && !isMathsSettings(snap.settings) ? speakerControls(snap) : ""}
         ${teamLobbyHtml(snap, Boolean(me?.host))}
       </section>
-      <section>
+      <section class="lobby-people">
         <h2>In the room</h2>
         <ul class="players">
           ${snap.players.map((player) => `
-            <li>
-              <span>${escapeHtml(player.nickname)}${player.host ? " · host" : ""}${player.id === state.playerId ? " · you" : ""}</span>
+            <li class="${player.ready ? "is-ready" : ""}">
+              <span class="who-chip"><i aria-hidden="true">${escapeHtml(player.nickname.slice(0, 1).toUpperCase())}</i>${escapeHtml(player.nickname)}${player.host ? " · host" : ""}${player.id === state.playerId ? " · you" : ""}</span>
               <span class="meta">${snap.settings.teamMode && player.teamId ? `${escapeHtml(snap.teams.find((team) => team.id === player.teamId)?.name ?? "")} · ` : ""}${player.connected ? (player.ready ? "Ready" : "Not ready") : "Away"}</span>
             </li>`).join("")}
         </ul>
         ${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}
         ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
-        <div class="stack">
-          <button class="primary" id="ready" type="button">${me?.ready ? "Ready" : "Tap when you are ready"}</button>
-          ${me?.host ? `<button class="secondary" id="start" type="button">Start without waiting</button>` : ""}
-        </div>
         ${reactionBar()}
       </section>
+    </div>
+    <div class="dock lobby-dock">
+      <button class="primary" id="ready" type="button">${me?.ready ? "Ready" : "Tap when you are ready"}</button>
+      ${me?.host ? `<button class="secondary" id="start" type="button">Start without waiting</button>` : ""}
     </div>
   `;
 }
 
 function speakerName(snap: LobbySnapshot): string {
+  if (snap.settings.speakerId === "tv") return "the TV";
   const speaker = snap.players.find((player) => player.id === snap.settings.speakerId);
   return speaker?.nickname ?? "the host";
 }
@@ -547,7 +560,7 @@ function speakerControls(snap: LobbySnapshot): string {
       </div>
       ${snap.settings.speakerMode === "one" ? `
         <label class="field"><span>Who reads the word</span>
-          <select id="speaker-pick">${snap.players.map((player) => `<option value="${escapeHtml(player.id)}" ${player.id === snap.settings.speakerId ? "selected" : ""}>${escapeHtml(player.nickname)}</option>`).join("")}</select>
+          <select id="speaker-pick">${snap.players.map((player) => `<option value="${escapeHtml(player.id)}" ${player.id === snap.settings.speakerId ? "selected" : ""}>${escapeHtml(player.nickname)}</option>`).join("")}<option value="tv" ${snap.settings.speakerId === "tv" ? "selected" : ""}>TV screen</option></select>
         </label>` : ""}
     </details>
   `;
@@ -773,7 +786,7 @@ function placeHtml(row: LeaderboardRow | undefined, label: string, first = false
 async function drawQr(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>("#qr");
   if (!canvas || !state.code) return;
-  await QRCode.toCanvas(canvas, `${location.origin}/j/${state.code}`, { width: 148, margin: 1, color: { dark: "#1c1915", light: "#ffffff" } });
+  await QRCode.toCanvas(canvas, `${location.origin}/j/${state.code}`, { width: 148, margin: 1, color: { dark: "#1c1915", light: "#fffdf7" } });
 }
 
 function bind(): void {

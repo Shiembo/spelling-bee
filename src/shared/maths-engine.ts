@@ -268,8 +268,8 @@ export function buildMathAwards(room: GameRoom): Award[] {
 
 export function mathsLeaderboardRows(room: GameRoom): LeaderboardRow[] {
   const ranked = [...room.players].sort((a, b) => b.score - a.score || a.nickname.localeCompare(b.nickname));
-  return ranked.map((player, index) => {
-    const rank = index + 1;
+  return ranked.map((player) => {
+    const rank = ranked.findIndex((entry) => entry.score === player.score) + 1;
     const previousRank = room.previousRanks[player.id] ?? rank;
     return {
       playerId: player.id,

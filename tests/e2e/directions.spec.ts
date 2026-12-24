@@ -46,7 +46,7 @@ test("a submitted player sees who is still answering", async ({ browser }) => {
   await expect(host.locator("#answer")).toBeEnabled({ timeout: 20_000 });
   await host.locator("#answer").fill("guess");
   await host.getByRole("button", { name: "Submit" }).click();
-  await expect(host.getByRole("button", { name: "Sent" })).toBeVisible();
+  await expect(host.getByRole("button", { name: "Sent", exact: true })).toBeVisible();
   await expect(host.getByLabel("Ada, answered")).toBeVisible();
   await expect(host.getByLabel("Ben, still answering")).toBeVisible();
   await hostContext.close();

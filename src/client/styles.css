@@ -172,6 +172,13 @@ input[type="text"], select {
 .create-go { margin-top: 12px; }
 
 .lobby { flex: 1; display: grid; gap: 14px; align-content: start; }
+.lobby-share, .lobby-tv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.lobby-share button, .lobby-tv button, .lobby-tv .tv-launch { width: 100%; justify-content: center; }
+.lobby-tv button, .lobby-tv .tv-launch { display: grid; justify-items: center; gap: 2px; min-height: 58px; padding: 8px 10px; text-align: center; }
+.lobby-tv strong { font-size: 0.95rem; }
+.lobby-tv span { font-size: 0.72rem; font-weight: 700; line-height: 1.2; }
+.lobby-tv .tv-launch span { color: #d7efe8; }
+.lobby-tv #lobby-cast span { color: #ffe4e7; }
 .sign {
   background: #f0b429; color: #1a1408; border-radius: 22px; padding: 6px 10px 8px;
   box-shadow: 0 8px 0 #a86b10, inset 0 2px 0 #ffe9a8; text-align: center;
@@ -332,7 +339,8 @@ body.in-lobby .lobby { flex: 1; min-height: 0; overflow: auto; }
 .finale-cue { margin: 0; font-family: Fredoka, sans-serif; font-size: 1.6rem; color: #ffc53d; }
 .winner-name { margin: 4px 0 0; font-size: clamp(1.8rem, 6vw, 3rem); }
 .podium { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin-top: 12px; width: 100%; }
-.place { width: 30%; min-height: 110px; text-align: center; background: #0f4c58; border-radius: 18px 18px 8px 8px; padding: 8px; display: grid; justify-items: center; align-content: end; }
+.place { width: 30%; min-height: 110px; text-align: center; background: #0f4c58; border-radius: 18px 18px 8px 8px; padding: 8px; display: grid; justify-items: center; align-content: end; gap: 4px; }
+.place-person { display: grid; justify-items: center; gap: 2px; }
 .place.first { min-height: 168px; background: #c9841a; color: #1a1408; }
 .place .bee, .place .avatar svg { width: 64px; height: 64px; }
 .place.first .bee, .place.first .avatar svg { width: 88px; height: 88px; }
@@ -361,18 +369,26 @@ body.in-round .shell { padding-bottom: calc(8px + var(--dock)); }
 
 @media (min-width: 900px) {
   .home {
-    display: grid; grid-template-columns: minmax(280px, 420px); justify-content: center; align-content: center;
-    text-align: center; gap: 16px; background: #0b3340; border-radius: 32px; padding: 28px 32px 24px;
-    box-shadow: 0 10px 0 #07242c; width: min(520px, 100%); margin: auto;
+    display: grid; grid-template-columns: minmax(280px, 1.1fr) minmax(240px, 0.9fr); align-items: center;
+    text-align: center; gap: 28px; background: #0b3340; border-radius: 32px; padding: 28px 36px;
+    box-shadow: 0 10px 0 #07242c; width: min(860px, 100%); margin: auto; flex: 0 0 auto;
   }
   .home-hero { display: flex; flex-direction: column; align-items: center; }
-  .home-bee .bee { width: 168px; height: 168px; }
-  .home-actions { width: 100%; }
-  .scene-home .layer-hive { transform: translate(210px, 70px) scale(0.92); }
+  .home-bee .bee { width: 148px; height: 148px; }
+  .home-actions { width: 100%; margin-top: 0; }
+  .scene-home .layer-hive { transform: translate(280px, 40px) scale(0.78); }
   .lobby { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
   .lobby-code { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; text-align: left; }
-  .lobby-code .code-tiles, .lobby-code .join-link, .lobby-code .row-actions { grid-column: 1; }
-  .lobby-code .qr { grid-column: 2; grid-row: 1 / span 3; width: 168px; height: 168px; }
+  .lobby-code .code-tiles, .lobby-code .join-link, .lobby-code .lobby-share, .lobby-code .lobby-tv { grid-column: 1; }
+  .lobby-code .qr { grid-column: 2; grid-row: 1 / span 4; width: 168px; height: 168px; }
+  .reveal-stage { width: 100%; padding: 8px 28px 16px; }
+  .score-chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+  .score-chips li { min-width: 0; }
+  .finale { width: 100%; }
+  .podium { width: min(920px, 100%); gap: 18px; }
+  .place { min-height: 150px; }
+  .place.first { min-height: 220px; }
+  body.on-home #main { justify-content: center; }
   .lobby .note, .lobby .who-chip { font-size: 1.05rem; }
   .tiles { grid-template-columns: repeat(3, 1fr); }
   .speaker { width: 168px; height: 168px; }

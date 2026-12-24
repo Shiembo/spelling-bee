@@ -533,13 +533,13 @@ h2 { font-size: clamp(1.8rem, 3vw, 3rem); }
   background: linear-gradient(#1d6a78, #0f4c58);
   box-shadow: inset 0 8px 0 rgba(255, 248, 238, 0.12);
 }
-.tv-place .avatar { flex: 0 1 auto; min-height: 0; display: grid; place-items: center; }
-.tv-place.third .tv-step { height: 6vh; flex: none; }
-.tv-place.second .tv-step { height: 10vh; flex: none; }
-.tv-place.first .tv-step { height: 14vh; flex: none; background: linear-gradient(#ffc53d, #d49212); }
+.tv-place .avatar { flex: none; display: grid; place-items: center; }
+.tv-place.third .tv-step { height: 3.2vh; flex: none; }
+.tv-place.second .tv-step { height: 5.5vh; flex: none; }
+.tv-place.first .tv-step { height: 8vh; flex: none; background: linear-gradient(#ffc53d, #d49212); }
 .tv-place.first { outline: none; }
-.tv-place .bee { width: clamp(88px, 12vh, 140px); height: clamp(88px, 12vh, 140px); max-height: 100%; }
-.tv-place.first .bee { width: clamp(150px, 20vh, 230px); height: clamp(150px, 20vh, 230px); max-height: 100%; }
+.tv-place .bee { width: clamp(72px, 11vh, 125px); height: clamp(72px, 11vh, 125px); max-height: 100%; }
+.tv-place.first .bee { width: clamp(96px, 15vh, 170px); height: clamp(96px, 15vh, 170px); max-height: 100%; }
 .tv-place .tv-who { font-size: clamp(2rem, 2.8vw, 3.1rem); }
 .tv-place.first .tv-who { font-size: clamp(2.8rem, 4.2vw, 4.8rem); }
 .tv-pts { color: var(--soft); font-size: clamp(1.4rem, 2vw, 2.1rem); font-weight: 800; }
@@ -652,9 +652,9 @@ h2 { font-size: clamp(1.8rem, 3vw, 3rem); }
   .tv-place { padding: 2px 8px 0; gap: 2px; }
   .tv-place .bee { width: clamp(48px, 8vh, 80px); height: clamp(48px, 8vh, 80px); }
   .tv-place.first .bee { width: clamp(64px, 11vh, 108px); height: clamp(64px, 11vh, 108px); }
-  .tv-place.third .tv-step { height: 4.5vh; }
-  .tv-place.second .tv-step { height: 7vh; }
-  .tv-place.first .tv-step { height: 10vh; }
+  .tv-place.third .tv-step { height: 2.8vh; }
+  .tv-place.second .tv-step { height: 4.5vh; }
+  .tv-place.first .tv-step { height: 6.5vh; }
   .tv-place .tv-kicker { font-size: clamp(0.95rem, 1.5vw, 1.25rem); }
   .tv-place .tv-who { font-size: clamp(1.3rem, 2vw, 1.8rem); }
   .tv-place.first .tv-who { font-size: clamp(1.6rem, 2.6vw, 2.3rem); }
@@ -671,11 +671,11 @@ h2 { font-size: clamp(1.8rem, 3vw, 3rem); }
   .tv-podium-stage .tv-kicker { font-size: clamp(1.15rem, 2vw, 1.6rem); }
 }
 @media (max-height: 680px) {
-  .tv-place .bee { width: clamp(40px, 7vh, 64px); height: clamp(40px, 7vh, 64px); }
-  .tv-place.first .bee { width: clamp(52px, 9vh, 80px); height: clamp(52px, 9vh, 80px); }
-  .tv-place.third .tv-step { height: 4vh; }
-  .tv-place.second .tv-step { height: 6vh; }
-  .tv-place.first .tv-step { height: 8.5vh; }
+  .tv-place .bee { width: clamp(52px, 10vh, 80px); height: clamp(52px, 10vh, 80px); }
+  .tv-place.first .bee { width: clamp(72px, 14vh, 110px); height: clamp(72px, 14vh, 110px); }
+  .tv-place.third .tv-step { height: 2.2vh; }
+  .tv-place.second .tv-step { height: 3.5vh; }
+  .tv-place.first .tv-step { height: 5vh; }
   .tv-awards article span { display: none; }
 }
 

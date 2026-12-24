@@ -235,3 +235,43 @@ test("the waiting-room QR scans and the lobby stays inside the panel", async ({ 
     await Promise.all(phones.map((page) => page.close()));
   }
 });
+
+test("the TV winner screen keeps every label clear of the bees at each screen size", async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-desktop", "The TV layout run uses one Chromium desktop project.");
+  test.setTimeout(150_000);
+  const contexts = await Promise.all([0, 1, 2, 3].map(() => browser.newContext({ viewport: { width: 1920, height: 1080 } })));
+  const pages = await Promise.all(contexts.map((context) => context.newPage()));
+  const players = pages.slice(0, 3);
+  const tv = pages[3]!;
+  const code = await createGame(players[0]!, "Ada", 3);
+  await joinGame(players[1]!, code, "Ben");
+  await joinGame(players[2]!, code, "Cara");
+  await tv.goto(`/tv/${code}`);
+  for (const page of players) await page.getByRole("button", { name: /ready/i }).click();
+  for (let round = 0; round < 3; round++) {
+    for (const page of players) {
+      await expect(page.locator("#answer")).toBeEnabled({ timeout: 25_000 });
+      await page.locator("#answer").fill("colour");
+      await page.getByRole("button", { name: "Submit" }).click();
+    }
+    await expect(tv.getByTestId("tv-reveal-word")).toBeVisible({ timeout: 20_000 });
+    await expect(tv.getByTestId("tv-reveal-word")).toHaveCount(0, { timeout: 20_000 });
+  }
+  await expect(tv.locator(".tv-place")).toHaveCount(3, { timeout: 30_000 });
+  for (const [width, height] of [[1920, 1080], [1366, 768], [1280, 720], [1366, 650]] as const) {
+    await tv.setViewportSize({ width, height });
+    await tv.waitForTimeout(250);
+    const faults = await tv.evaluate(() => [...document.querySelectorAll(".tv-place")].flatMap((place) => {
+      const bee = place.querySelector(".avatar svg")!.getBoundingClientRect();
+      const label = place.querySelector(".tv-kicker")!.getBoundingClientRect();
+      const box = place.getBoundingClientRect();
+      const found: string[] = [];
+      if (bee.bottom > label.top + 2) found.push(`bee ${bee.bottom} over label ${label.top}`);
+      if (bee.top < box.top - 2) found.push(`bee ${bee.top} cut off at ${box.top}`);
+      return found;
+    }));
+    await tv.screenshot({ path: testInfo.outputPath(`winner-${width}x${height}.png`) });
+    expect(faults, `${width}x${height}`).toEqual([]);
+  }
+  await Promise.all(contexts.map((context) => context.close()));
+});

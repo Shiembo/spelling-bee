@@ -1077,7 +1077,7 @@ function podiumHtml(): string {
     <p class="note">The night is over</p>
     <h1 class="results-title">${escapeHtml(winnerLabel(podium.rows, podium.teams ?? []))}</h1>
     ${teamStandingsHtml(podium.teams)}
-    ${blank ? "" : `<div class="podium">
+    ${blank ? `<ul class="score-chips">${podium.rows.map((row) => `<li>${avatarHtml(row.playerId, "idle", 56)}<span>${escapeHtml(row.nickname)}</span><strong>${row.score}</strong></li>`).join("")}</ul>` : `<div class="podium">
       ${placeGroup(rowsAt(podium.rows, 2), "Second")}
       ${placeGroup(rowsAt(podium.rows, 1), "First", true)}
       ${placeGroup(rowsAt(podium.rows, 3), "Third")}

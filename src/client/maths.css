@@ -1,44 +1,41 @@
 .math-question {
-  font-family: Fraunces, Georgia, serif;
-  font-size: clamp(2.4rem, 10vw, 4.6rem);
-  letter-spacing: 0.02em;
-  margin: 18px 0 8px;
+  font-family: Fredoka, Nunito, sans-serif;
+  font-size: clamp(2.4rem, 10vw, 5rem);
+  line-height: 1;
+  margin: 6px 0;
   overflow-wrap: anywhere;
+  text-align: center;
+  color: #fff8ee;
 }
 
 .math-pad {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 12px;
-  max-width: 420px;
+  margin-top: 8px;
 }
 
 .math-pad button {
-  min-height: 52px;
-  border: 1px solid var(--ink);
-  background: var(--paper-2);
+  min-height: 48px;
+  border: 0;
+  border-radius: 16px;
+  background: #143644;
   color: var(--ink);
   font-size: 1.3rem;
+  font-weight: 800;
+  box-shadow: 0 5px 0 #0a222c;
 }
 
 .math-pad button[data-math="enter"] {
-  background: var(--brick);
-  border-color: var(--brick);
-  color: #fff8f3;
+  background: var(--coral);
+  color: white;
+  box-shadow: 0 5px 0 var(--coral-deep);
 }
 
-.math-working,
-.math-first {
-  margin-top: 12px;
-  max-width: 46ch;
-}
+.math-working, .math-first { margin-top: 10px; }
+.math-first { font-size: 1.15rem; font-weight: 800; }
 
-.math-first {
-  font-size: 1.15rem;
-}
-
-.game-switch {
-  margin-top: 16px;
-  max-width: 420px;
+@media (max-height: 700px) {
+  .math-pad button { min-height: 44px; }
+  .math-question { font-size: clamp(1.8rem, 8vw, 2.6rem); }
 }

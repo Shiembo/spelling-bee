@@ -12,6 +12,7 @@ import {
   type TvExtras,
   type TvRound,
 } from "../shared/tv";
+import { paintStatusClock, scoresCountdownLabel, secondsLeft, type StatusModel } from "./status";
 import {
   audioNeedsTap,
   isUnlocked,
@@ -47,6 +48,7 @@ const state = {
   finaleBeat: -1,
   seenPlayers: 0,
   upcomingFinal: false,
+  nextAt: null as number | null,
 };
 
 let socket: WebSocket | null = null;
@@ -237,6 +239,7 @@ function onMessage(raw: unknown): void {
     state.board = Array.isArray(message.rows) ? message.rows as LeaderboardRow[] : [];
     state.reveal = null;
     state.upcomingFinal = Boolean(message.upcomingFinal);
+    state.nextAt = readNumber(message.nextAt, Date.now());
     render();
     return;
   }
@@ -349,7 +352,14 @@ function extrasHtml(): string {
   `;
 }
 
+function inReceiver(): boolean {
+  return Boolean((navigator as unknown as { presentation?: { receiver?: unknown } }).presentation?.receiver);
+}
+
 function soundGateHtml(): string {
+  if (inReceiver()) {
+    return state.soundOn && isUnlocked() ? "" : `<p class="tv-note" data-testid="tv-muted">Sound is muted.</p>`;
+  }
   if (state.soundOn && isUnlocked()) return "";
   return `<button class="tv-sound" id="tv-sound" type="button">Turn sound on</button>`;
 }
@@ -369,6 +379,30 @@ function render(): void {
   document.body.classList.toggle("tv-finale", Boolean(state.podium && serverNow() < state.podium.finaleEndsAt));
   bind();
   if (state.snapshot?.phase === "lobby") void drawQr();
+}
+
+function tvStatus(): StatusModel {
+  const snap = state.snapshot!;
+  const maths = snap.settings.game === "maths";
+  const ends = snap.phase === "leaderboard" ? (state.nextAt ?? snap.phaseEndsAt ?? null) : (snap.phaseEndsAt ?? null);
+  const seconds = secondsLeft(ends, serverNow());
+  if (snap.phase === "lobby") {
+    const waiting = players().filter((player) => player.connected && !player.ready).length;
+    return { now: "Lobby", next: waiting ? `Waiting for ${waiting} to tap ready.` : "Everyone here is ready.", announce: "Lobby.", progress: "", endsAt: null, spanMs: null, count: null };
+  }
+  if (snap.phase === "countdown") return { now: "Starting", next: "Get ready.", announce: "Starting.", progress: "", endsAt: snap.countdownEndsAt, spanMs: 4000, count: secondsLeft(snap.countdownEndsAt, serverNow()) };
+  if (snap.phase === "listen") return { now: "Listen", next: "Timer starts after the reading.", announce: "Listen.", progress: state.round ? `Round ${state.round.round} of ${state.round.total}` : "", endsAt: state.round?.answerOpensAt ?? null, spanMs: null, count: secondsLeft(state.round?.answerOpensAt, serverNow()) };
+  if (snap.phase === "answer") {
+    const closed = state.round != null && serverNow() >= state.round.answerClosesAt;
+    if (closed) return { now: "Time's up", next: "Answers next.", announce: "Time's up.", progress: "", endsAt: null, spanMs: null, count: null };
+    return { now: maths ? "Question" : "Spell it", next: `${secondsLeft(state.round?.answerClosesAt, serverNow())} seconds left.`, announce: "Answer now.", progress: state.round ? `Round ${state.round.round} of ${state.round.total}` : "", endsAt: state.round?.answerClosesAt ?? null, spanMs: null, count: secondsLeft(state.round?.answerClosesAt, serverNow()) };
+  }
+  if (snap.phase === "reveal") return { now: "Answers", next: seconds ? `Scores in ${seconds}.` : "Scores next.", announce: "Answers.", progress: "", endsAt: snap.phaseEndsAt ?? null, spanMs: 7000, count: secondsLeft(snap.phaseEndsAt, serverNow()) };
+  if (snap.phase === "leaderboard") {
+    const label = scoresCountdownLabel(maths, state.upcomingFinal, seconds);
+    return { now: label, next: "Next round soon.", announce: "Scores.", progress: snap.roundIndex && snap.roundTotal ? `Round ${Math.min(snap.roundIndex + 1, snap.roundTotal)} of ${snap.roundTotal}` : "", endsAt: ends, spanMs: 6000, count: seconds };
+  }
+  return { now: "That's the game", next: "The host can start another game.", announce: "That's the game.", progress: "", endsAt: null, spanMs: null, count: null };
 }
 
 function screenHtml(): string {
@@ -396,6 +430,7 @@ function codeHtml(): string {
           <span>Room code</span>
           <input id="tv-code" type="text" maxlength="6" value="${escapeHtml(state.typedCode)}" autocapitalize="characters" autocomplete="off" spellcheck="false" />
         </label>
+        <p class="tv-note">Use the arrow keys to change a letter, then Open the room.</p>
         <button type="submit">Open the room</button>
       </form>
       ${state.error ? `<p class="tv-error">${escapeHtml(state.error)}</p>` : ""}
@@ -522,6 +557,8 @@ function boardHtml(): string {
   return `
     <section class="tv-stage">
       <h1>Scores</h1>
+      <p class="tv-kicker" data-count-label data-testid="tv-scores-countdown">${scoresCountdownLabel(state.snapshot?.settings.game === "maths", state.upcomingFinal, secondsLeft(state.nextAt ?? state.snapshot?.phaseEndsAt, serverNow()))}</p>
+      <div class="tv-count" data-count>${secondsLeft(state.nextAt ?? state.snapshot?.phaseEndsAt, serverNow())}</div>
       ${state.upcomingFinal ? `<p class="tv-kicker">Next word is the last one. Double points.</p>` : ""}
       <ol class="tv-board">
         ${rows.map((row) => `
@@ -596,6 +633,25 @@ async function drawQr(): Promise<void> {
 }
 
 function bind(): void {
+  document.querySelector("#tv-code")?.addEventListener("keydown", (event) => {
+    const key = (event as KeyboardEvent).key;
+    const input = event.currentTarget as HTMLInputElement;
+    if (key !== "ArrowUp" && key !== "ArrowDown" && key !== "ArrowLeft" && key !== "ArrowRight") return;
+    event.preventDefault();
+    const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const chars = (input.value.toUpperCase() + "AAAAA").slice(0, 5).split("");
+    const index = Math.max(0, Math.min(4, input.selectionStart ?? 0));
+    if (key === "ArrowLeft") input.setSelectionRange(Math.max(0, index - 1), Math.max(0, index - 1));
+    if (key === "ArrowRight") input.setSelectionRange(Math.min(4, index + 1), Math.min(4, index + 1));
+    if (key === "ArrowUp" || key === "ArrowDown") {
+      const at = Math.max(0, letters.indexOf(chars[index] ?? "A"));
+      const next = letters[(at + (key === "ArrowUp" ? 1 : letters.length - 1)) % letters.length]!;
+      chars[index] = next;
+      input.value = chars.join("");
+      state.typedCode = input.value;
+      input.setSelectionRange(index, index);
+    }
+  });
   document.querySelector("#tv-code-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
     const input = document.querySelector<HTMLInputElement>("#tv-code");
@@ -618,6 +674,10 @@ function bind(): void {
 }
 
 window.setInterval(() => {
+  if (state.snapshot) {
+    const ends = state.snapshot.phase === "leaderboard" ? (state.nextAt ?? state.snapshot.phaseEndsAt ?? null) : (state.snapshot.phaseEndsAt ?? null);
+    paintStatusClock(serverNow(), ends, 6000, (seconds) => scoresCountdownLabel(state.snapshot?.settings.game === "maths", state.upcomingFinal, seconds));
+  }
   if (state.snapshot?.phase === "countdown") {
     const node = document.querySelector("[data-testid=tv-countdown]");
     if (node) {
@@ -655,6 +715,11 @@ if (startCode) {
   watchingCode = startCode;
   state.typedCode = startCode;
   state.gate = "watch";
+}
+if (inReceiver()) {
+  state.soundOn = false;
+  void unlockAudio();
+  state.soundOn = isUnlocked();
 }
 render();
 connect();

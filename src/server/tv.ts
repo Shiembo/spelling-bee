@@ -39,6 +39,9 @@ export function snapshotForTv(room: GameRoom, now: number, watching: boolean): L
     serverNow: now,
     teams: teamStandings(room),
     tvWatching: watching,
+    phaseEndsAt: room.phaseEndsAt,
+    roundIndex: room.roundIndex,
+    roundTotal: room.settings.rounds,
   };
 }
 
@@ -214,10 +217,11 @@ export function notifyRoomGone(
   message = "This room has ended.",
 ): void {
   for (const [socket, meta] of sockets) {
-    if (meta.tv && meta.code === code) {
+    if (meta.code === code) {
       send(socket, { type: "roomGone", message });
       meta.code = null;
       meta.tv = false;
+      meta.playerId = null;
     }
   }
 }

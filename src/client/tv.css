@@ -23,21 +23,29 @@
 }
 
 :root {
-  --tv-ink: #f6efe2;
-  --tv-soft: #d8cbb6;
-  --tv-bg: #1b1612;
-  --tv-panel: #261f19;
-  --tv-line: #4a3d32;
-  --tv-honey: #e2a325;
-  --tv-ember: #e05a2b;
-  --tv-leaf: #3dbe7a;
-  --tv-bad: #ef7a6a;
+  --tv-ink: #fff8ee;
+  --tv-soft: #d7efe8;
+  --tv-bg: #14606c;
+  --tv-panel: #0f4c58;
+  --tv-line: #1d6a78;
+  --tv-honey: #ffc53d;
+  --tv-ember: #e23d4a;
+  --tv-leaf: #3ddea8;
+  --tv-bad: #ffd0c8;
 }
 
 * { box-sizing: border-box; }
+.status-strip { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 12px; }
+.status-now { margin: 0; font-size: 1.6rem; color: var(--tv-honey); }
+.status-next, .status-progress { margin: 0; }
+.status-count { font-size: 2.4rem; }
+.status-bar { display: block; width: 88px; height: 10px; background: #3a3028; }
+.status-bar > i { display: block; height: 100%; width: 100%; background: var(--tv-leaf); transform-origin: left center; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 html, body.tv-body {
   margin: 0;
+  background: #1d6a78;
   min-height: 100%;
   overflow-x: hidden;
   max-width: 100%;

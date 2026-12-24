@@ -20,10 +20,10 @@ export function isMathsSettings(settings: { game?: GameId } | null | undefined):
 
 export function gamePickerHtml(game: GameId, id = "game"): string {
   return `
-    <label class="field"><span>Game</span></label>
-    <div class="segment" id="${id}">
-      <button type="button" data-game="spelling" aria-pressed="${game !== "maths"}">Spelling</button>
-      <button type="button" data-game="maths" aria-pressed="${game === "maths"}">Quick Maths</button>
+    <p class="kicker">Game</p>
+    <div class="tiles" id="${id}">
+      <button class="tile" type="button" data-game="spelling" aria-pressed="${game !== "maths"}">Spelling<small>Hear it and spell it</small></button>
+      <button class="tile" type="button" data-game="maths" aria-pressed="${game === "maths"}">Quick Maths<small>Fastest right answer</small></button>
     </div>
   `;
 }
@@ -66,16 +66,15 @@ export function mathsRoundHtml(input: {
   error: string;
 }): string {
   return `
-    <div class="round-head">
-      <span>Round ${input.round} of ${input.total}${input.final ? " · double points" : ""}</span>
-      <span>${escapeMath(input.nickname)} · ${escapeMath(input.topic)}</span>
+    <div class="round-bar">
+      <div class="pips" aria-label="Round ${input.round} of ${input.total}">${Array.from({ length: input.total }, (_, index) => `<i class="${index < input.round ? "on" : ""}"></i>`).join("")}</div>
+      <div class="timer-ring" data-seconds data-testid="seconds-left"></div>
+      <span class="sr-only">${escapeMath(input.nickname)}</span>
     </div>
-    <div class="listen-stage">
-      <h2>${input.waiting ? "Next question soon" : "Work it out"}</h2>
+    <div class="listen-stage round-stage">
       ${input.final ? `<p class="note" data-testid="double-points">Last question. Double points.</p>` : ""}
-      <p class="lede">${input.waiting ? "You joined during a round. You can play from the next one." : "Same question for everyone. Fastest correct answers score more."}</p>
+      ${input.waiting ? `<p class="lede">You joined during a round. You can play from the next one.</p>` : ""}
       <div class="math-question" data-testid="math-question">${escapeMath(input.prompt)}</div>
-      ${input.open ? `<div class="timer" aria-hidden="true"><i style="transform: scaleX(${input.width / 100})"></i></div>` : ""}
       <p class="submitted">${input.submittedNames.length ? `In: ${input.submittedNames.map(escapeMath).join(", ")}` : "Nobody has sent an answer yet."}</p>
       ${input.notice ? `<p class="notice">${escapeMath(input.notice)}</p>` : ""}
       ${input.error ? `<p class="error">${escapeMath(input.error)}</p>` : ""}
@@ -118,7 +117,7 @@ export function mathsRevealHtml(input: {
     <p class="math-working" data-testid="math-working">${escapeMath(input.working)}</p>
     <p class="math-first" data-testid="math-first">${escapeMath(first)}</p>
     ${rest.length ? `<p class="note">${rest.map((entry) => `${escapeMath(entry.nickname)}, ${formatSeconds(entry.elapsedMs)} seconds`).join(" · ")}</p>` : ""}
-    <p class="lede">${input.you?.correct ? `Correct. ${input.you.points} points.` : "Not this time. No points."}</p>
+    <p class="result-line ${input.you?.correct ? "is-right" : "is-wrong"}">${input.you?.correct ? `Correct. ${input.you.points} points.` : "Wrong. No points."}</p>
     <ul class="players">
       ${input.attempts.map((attempt) => `<li><span>${escapeMath(attempt.nickname)}</span><span class="meta">${attempt.correct ? `+${attempt.points}` : "0"}</span></li>`).join("")}
     </ul>

@@ -34,6 +34,18 @@ import {
   mathsTopicHtml,
 } from "./maths";
 import type { GameId, MathsTopic } from "../shared/maths";
+import { avatarHtml, beeSvg, logoSvg } from "./bee";
+import { sceneHtml } from "./scene";
+import { castPanelHtml, castSupportedHere, displayAvailable, reconnectCast, startCast, viewerDevice } from "./cast";
+import {
+  hostName,
+  lobbyStatus,
+  paintStatusClock,
+  scoresCountdownLabel,
+  secondsLeft,
+  waitingLine,
+  type StatusModel,
+} from "./status";
 
 type Screen = "home" | "create" | "join" | "room";
 
@@ -70,7 +82,7 @@ const state = {
   playerId: "",
   code: "",
   round: null as RoundView | null,
-  reveal: null as null | { word: string; sentence: string; accepted: string[]; attempts: RevealAttempt[]; you: RevealAttempt | null; prompt?: string; answer?: number; working?: string; fastest?: { nickname: string; elapsedMs: number }[]; game?: GameId },
+  reveal: null as null | { word: string; sentence: string; accepted: string[]; attempts: RevealAttempt[]; you: RevealAttempt | null; nextAt: number; prompt?: string; answer?: number; working?: string; fastest?: { nickname: string; elapsedMs: number }[]; game?: GameId },
   board: null as LeaderboardRow[] | null,
   podium: null as null | { rows: LeaderboardRow[]; teams: TeamStanding[]; awards: Award[]; words: { word: string; sentence: string; accepted: string[] }[]; finaleStartsAt: number; finaleEndsAt: number; questions?: { prompt: string; answer: number; working: string }[]; game?: GameId },
   teams: [] as TeamStanding[],
@@ -86,6 +98,14 @@ const state = {
   lastPhase: "",
   optionsOpen: false,
   upcomingFinal: false,
+  nextAt: null as number | null,
+  lastHostId: "",
+  roomClosed: "",
+  lastAnnounce: "",
+  shownSecond: -1,
+  castOpen: false,
+  castReady: false,
+  castStatus: "",
   connecting: false,
   pendingAction: null as null | { type: "create"; nickname: string; difficulty: Difficulty; category: CategoryId; rounds: number; game?: GameId; topic?: MathsTopic } | { type: "join"; code: string; nickname: string },
 };
@@ -221,6 +241,18 @@ function onMessage(message: ServerMessage): void {
     render();
     return;
   }
+  if (message.type === "roomGone") {
+    state.roomClosed = message.message || "This room has ended.";
+    state.snapshot = null;
+    state.round = null;
+    state.reveal = null;
+    state.board = null;
+    state.podium = null;
+    state.screen = "room";
+    clearSeat();
+    render();
+    return;
+  }
   if (message.type === "joined") {
     state.seatToken = message.seatToken;
     state.playerId = message.playerId;
@@ -235,7 +267,14 @@ function onMessage(message: ServerMessage): void {
     return;
   }
   if (message.type === "state") {
+    const previousHost = state.snapshot?.hostId ?? state.lastHostId;
     state.snapshot = message.snapshot;
+    state.roomClosed = "";
+    if (previousHost && message.snapshot.hostId !== previousHost) {
+      const host = message.snapshot.players.find((player) => player.id === message.snapshot.hostId);
+      state.notice = host ? `${host.nickname} is the host now.` : "The host left.";
+    }
+    state.lastHostId = message.snapshot.hostId;
     state.teams = message.snapshot.teams ?? [];
     state.clockOffset = message.snapshot.serverNow - Date.now();
     state.game = message.snapshot.settings.game ?? "spelling";
@@ -289,6 +328,7 @@ function onMessage(message: ServerMessage): void {
   if (message.type === "reveal") {
     stopSpeech();
     state.reveal = message;
+    state.nextAt = message.nextAt;
     state.board = null;
     if (message.you?.correct) {
       tone(message.you.streak >= 2 ? "streak" : "good");
@@ -304,6 +344,7 @@ function onMessage(message: ServerMessage): void {
     state.board = message.rows;
     state.teams = message.teams ?? [];
     state.reveal = null;
+    state.nextAt = message.nextAt;
     state.upcomingFinal = message.upcomingFinal;
     const mine = message.rows.find((row) => row.playerId === state.playerId);
     if (mine && mine.rank < mine.previousRank) tone("rank");
@@ -385,16 +426,19 @@ function render(): void {
   if (codeField) state.joinCode = codeField.value.toUpperCase();
   const previousAnswer = answerField?.value ?? "";
   app.innerHTML = `
+    ${sceneHtml()}
     <div class="shell">
       <header class="top">
-        <div class="wordmark">Hearthbee</div>
+        <div class="wordmark">${state.screen === "home" ? "" : "Hearthbee"}</div>
         <div class="top-actions">
-          <button class="quiet" id="mute" type="button">${effectsAreMuted() ? "Effects muted" : "Mute effects"}</button>
+          <button class="icon-btn" id="open-cast" type="button" aria-label="Connect to TV"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h8" stroke="currentColor" stroke-width="2"/><path d="M7 14c2-2 8-2 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <button class="icon-btn" id="mute" type="button" aria-label="${effectsAreMuted() ? "Effects muted" : "Mute effects"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10H4Z" fill="currentColor"/>${effectsAreMuted() ? `<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2"/>` : `<path d="M16 9c2 1.5 2 4.5 0 6" fill="none" stroke="currentColor" stroke-width="2"/>`}</svg></button>
           ${snap ? `<button class="quiet" id="leave" type="button">Leave</button>` : ""}
         </div>
       </header>
-      <main id="main">${screenHtml()}</main>
+      <main id="main">${state.screen === "home" || state.screen === "create" || state.screen === "join" ? "" : `<p class="sr-only" aria-live="polite" data-status-live>${escapeHtml(currentStatus().announce)}</p>`}${screenHtml()}</main>
       <div class="floaters">${state.reactions.map((item) => `<div>${escapeHtml(item)}</div>`).join("")}</div>
+      ${state.castOpen ? castPanelHtml({ code: state.snapshot?.code ?? "", device: viewerDevice(), canCast: state.castReady, status: state.castStatus }) : ""}
     </div>
   `;
   document.body.classList.toggle("finale-on", Boolean(state.podium && serverNow() < state.podium.finaleEndsAt));
@@ -412,6 +456,9 @@ function render(): void {
   }
   if (snap?.phase === "lobby") void drawQr();
   fitDock();
+  paintLetters();
+  document.querySelector<HTMLInputElement>("#answer")?.addEventListener("input", paintLetters);
+  paintClock();
 }
 
 function screenHtml(): string {
@@ -421,21 +468,221 @@ function screenHtml(): string {
   return roomHtml();
 }
 
+function phaseEnd(): number | null {
+  const snap = state.snapshot;
+  if (!snap) return null;
+  if (snap.phase === "countdown") return snap.countdownEndsAt ?? snap.phaseEndsAt ?? null;
+  if (snap.phase === "listen") return state.round?.answerOpensAt ?? snap.phaseEndsAt ?? null;
+  if (snap.phase === "answer") return state.round?.answerClosesAt ?? snap.phaseEndsAt ?? null;
+  if (snap.phase === "reveal") return state.reveal?.nextAt ?? state.nextAt ?? snap.phaseEndsAt ?? null;
+  if (snap.phase === "leaderboard") return state.nextAt ?? snap.phaseEndsAt ?? null;
+  if (snap.phase === "podium") return state.podium?.finaleEndsAt ?? null;
+  return snap.phaseEndsAt ?? null;
+}
+
+function currentStatus(): StatusModel {
+  if (state.screen === "home") {
+    return { now: "Hearthbee", next: "Create a room or join with a code.", announce: "Create a room or join with a code.", progress: "", endsAt: null, spanMs: null, count: null };
+  }
+  if (state.screen === "create") {
+    return { now: "Create a game", next: "Open the room when you are ready.", announce: "Open the room when you are ready.", progress: "", endsAt: null, spanMs: null, count: null };
+  }
+  if (state.screen === "join") {
+    return { now: "Join a game", next: "Enter the room code.", announce: "Enter the room code.", progress: "", endsAt: null, spanMs: null, count: null };
+  }
+  if (state.roomClosed) {
+    return { now: "Room closed", next: "This room has ended.", announce: "This room has ended.", progress: "", endsAt: null, spanMs: null, count: null };
+  }
+  if (state.notice === "Reconnecting…" || (!state.snapshot && state.screen === "room")) {
+    return { now: "Reconnecting", next: "Hang on, getting your seat back.", announce: "Reconnecting.", progress: "", endsAt: null, spanMs: null, count: null };
+  }
+  const snap = state.snapshot;
+  if (!snap) {
+    return { now: "Finding the room", next: "One moment.", announce: "Finding the room.", progress: "", endsAt: null, spanMs: null, count: null };
+  }
+  const maths = isMathsSettings(snap.settings) || state.round?.game === "maths";
+  const ends = phaseEnd();
+  const seconds = secondsLeft(ends, serverNow());
+  const me = you();
+  const roundNo = state.round?.round ?? snap.roundIndex ?? 0;
+  const total = state.round?.total ?? snap.roundTotal ?? snap.settings.rounds;
+  const progress = roundNo ? `Round ${roundNo} of ${total}` : "";
+
+  if (snap.phase === "lobby") return lobbyStatus(snap, state.playerId);
+  if (snap.phase === "countdown") {
+    return {
+      now: seconds ? String(seconds) : "Go",
+      next: maths ? "First question next." : "Listen next.",
+      announce: "Starting. Get ready.",
+      progress: "",
+      endsAt: ends,
+      spanMs: 4000,
+      count: seconds,
+    };
+  }
+  if (state.round?.waiting) {
+    return {
+      now: "You're in",
+      next: maths ? "You play from the next question." : "You play from the next word.",
+      announce: "You play from the next round.",
+      progress,
+      endsAt: null,
+      spanMs: null,
+      count: null,
+    };
+  }
+  if (snap.phase === "listen") {
+    const who = state.round?.speak ? "Listen" : `Listen to ${state.round?.speakerName ?? "the reader"}`;
+    return {
+      now: "Listen",
+      next: `${who === "Listen" ? "The word is playing." : `${who}.`} Timer starts after the reading.`,
+      announce: "Listen. The timer starts after the reading.",
+      progress,
+      endsAt: ends,
+      spanMs: null,
+      count: seconds,
+    };
+  }
+  if (snap.phase === "answer") {
+    const closed = state.round != null && serverNow() >= state.round.answerClosesAt;
+    if (closed) {
+      return {
+        now: "Time's up",
+        next: "Answers next.",
+        announce: "Time's up. Answers next.",
+        progress,
+        endsAt: snap.phaseEndsAt ?? null,
+        spanMs: 1200,
+        count: null,
+      };
+    }
+    const line = waitingLine(snap, Boolean(me?.submitted), maths);
+    return {
+      now: me?.submitted ? "Locked in" : maths ? "Type the answer" : "Type the word",
+      next: `${line}. ${seconds} seconds left.`,
+      announce: me?.submitted ? `Locked in. ${line}.` : maths ? "Type the answer." : "Type the word.",
+      progress,
+      endsAt: ends,
+      spanMs: state.round ? Math.max(1, state.round.answerClosesAt - state.round.answerOpensAt) : null,
+      count: seconds,
+    };
+  }
+  if (snap.phase === "reveal") {
+    const youAttempt = state.reveal?.you;
+    const result = youAttempt?.correct ? `Correct. ${youAttempt.points} points.` : "Wrong. No points.";
+    const nextLabel = scoresCountdownLabel(maths, false, seconds).replace("Next word", "Scores").replace("Next question", "Scores");
+    return {
+      now: state.reveal ? "Marked" : "Marking",
+      next: seconds ? `Scores in ${seconds}.` : "Scores next.",
+      announce: "Scores next.",
+      progress,
+      endsAt: ends,
+      spanMs: 7000,
+      count: seconds,
+    };
+  }
+  if (snap.phase === "leaderboard") {
+    const nextRound = (snap.roundIndex ?? roundNo) + 1;
+    const label = scoresCountdownLabel(maths, state.upcomingFinal, seconds);
+    return {
+      now: label,
+      next: state.upcomingFinal ? "Last round after this." : "Scores, then the next round.",
+      announce: state.upcomingFinal ? "Final round next. Double points." : "Next round soon.",
+      progress: `Round ${Math.min(nextRound, total)} of ${total}`,
+      endsAt: ends,
+      spanMs: 6000,
+      count: seconds,
+    };
+  }
+  if (snap.phase === "podium") {
+    const finale = state.podium && serverNow() < state.podium.finaleEndsAt;
+    if (finale) {
+      return { now: "Winner soon", next: "Watch the podium.", announce: "Winner soon.", progress: "", endsAt: ends, spanMs: null, count: null };
+    }
+    if (me?.host) {
+      return { now: "That's the game", next: "Play again when you are ready.", announce: "That's the game. Play again when you are ready.", progress: "", endsAt: null, spanMs: null, count: null };
+    }
+    const wait = `Waiting for ${hostName(snap)} to start another game.`;
+    return { now: "That's the game", next: wait, announce: wait, progress: "", endsAt: null, spanMs: null, count: null };
+  }
+  return { now: "Hearthbee", next: "", announce: "Hearthbee", progress: "", endsAt: null, spanMs: null, count: null };
+}
+
+async function openCastPanel(): Promise<void> {
+  state.castOpen = true;
+  state.castStatus = "";
+  state.castReady = castSupportedHere() ? await displayAvailable(state.snapshot?.code ?? "") : false;
+  render();
+}
+
+async function beginCast(): Promise<void> {
+  const code = state.snapshot?.code ?? "";
+  if (!code) {
+    state.castStatus = "Create a room first.";
+    render();
+    return;
+  }
+  const result = await startCast(code);
+  if (!result.ok) {
+    state.castStatus = result.reason === "cancelled" ? "Cast cancelled." : "No TV found.";
+    render();
+    return;
+  }
+  state.castStatus = "Connected";
+  result.connection.addEventListener("close", () => {
+    state.castStatus = "Disconnected";
+    render();
+  });
+  result.connection.addEventListener("terminate", () => {
+    state.castStatus = "Disconnected";
+    render();
+  });
+  render();
+}
+
+async function resumeCast(): Promise<void> {
+  const connection = await reconnectCast(state.snapshot?.code ?? "");
+  state.castStatus = connection ? "Connected" : "Could not reconnect.";
+  render();
+}
+
+function paintClock(): void {
+  const model = currentStatus();
+  paintStatusClock(serverNow(), model.endsAt, model.spanMs, (seconds) => {
+    if (state.snapshot?.phase === "leaderboard") {
+      return scoresCountdownLabel(mathsNow(), state.upcomingFinal, seconds);
+    }
+    return String(seconds);
+  });
+  const live = document.querySelector("[data-status-live]");
+  if (live && model.announce !== state.lastAnnounce) {
+    state.lastAnnounce = model.announce;
+    live.textContent = model.announce;
+  }
+}
+
 function homeHtml(): string {
   return `
     <section class="home">
-      <div>
-        <p class="kicker">Living-room spelling</p>
-        <h1>A spelling night.</h1>
-        <p class="lede">One person opens a room. Everyone else joins with the code. No account.</p>
+      <div class="home-hero">
+        ${logoSvg()}
+        <div class="home-bee">${beeSvg({ id: "mascot", mood: "idle", size: 168, title: "Hearthbee bee", mascot: true })}</div>
         ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
       </div>
-      <div class="stack home-actions">
-        <button class="choice" id="go-create" type="button"><strong>Create a game</strong><span>Pick the level and open a room</span></button>
-        <button class="choice" id="go-join" type="button"><strong>Join with a code</strong><span>Use the code or the link you were sent</span></button>
-        <a class="tv-launch" href="/tv">Show a room on a TV</a>
+      <div class="home-actions">
+        <button class="choice" id="go-create" type="button" aria-label="Create a game">Create</button>
+        <button class="choice alt" id="go-join" type="button" aria-label="Join with a code">Join</button>
       </div>
     </section>
+  `;
+}
+
+function categoryTiles(): string {
+  return `
+    <p class="kicker">Category</p>
+    <div class="tiles" id="category-tiles">
+      ${CATEGORIES.map((item) => `<button class="tile" type="button" data-category="${item.id}" aria-pressed="${state.category === item.id}"><span class="tile-mark" aria-hidden="true"></span>${escapeHtml(item.label)}</button>`).join("")}
+    </div>
   `;
 }
 
@@ -443,23 +690,22 @@ function createHtml(): string {
   return `
     <h2>Create a game</h2>
     <label class="field"><span>Your nickname</span><input id="nickname" type="text" maxlength="16" value="${escapeHtml(state.nickname)}" autocomplete="nickname" /></label>
-    ${gamePickerHtml(state.game)}
-    <label class="field"><span>Difficulty</span></label>
-    <div class="segment" id="difficulty">
-      ${DIFFICULTIES.map((item) => `<button type="button" data-difficulty="${item.id}" aria-pressed="${state.difficulty === item.id}">${item.label}</button>`).join("")}
+    <div class="stack create-go">
+      <button class="primary" id="create" type="button" ${state.connecting ? "disabled" : ""}>${state.connecting ? "Connecting…" : "Open the room"}</button>
+      ${state.pendingAction && !state.connecting ? `<button class="secondary" id="retry-connect" type="button">Try again</button>` : ""}
     </div>
-    <p class="note">${escapeHtml(mathsCreateHint(state.game, state.difficulty))}</p>
-    ${state.game === "maths" ? mathsTopicHtml(state.topic) : `<label class="field"><span>Category</span>
-      <select id="category">${CATEGORIES.map((item) => `<option value="${item.id}" ${state.category === item.id ? "selected" : ""}>${item.label}</option>`).join("")}</select>
-    </label>`}
-    <label class="field"><span>Rounds</span></label>
-    <div class="segment" id="rounds">
-      ${[3, 5, 8, 10, 12].map((count) => `<button type="button" data-rounds="${count}" aria-pressed="${state.rounds === count}">${count}</button>`).join("")}
+    ${gamePickerHtml(state.game)}
+    <p class="kicker">Level</p>
+    <div class="steps" id="difficulty">
+      ${DIFFICULTIES.map((item) => `<button class="step secondary" type="button" data-difficulty="${item.id}" aria-pressed="${state.difficulty === item.id}">${item.label}<small>${escapeHtml(mathsCreateHint(state.game, item.id))}</small></button>`).join("")}
+    </div>
+    ${state.game === "maths" ? mathsTopicHtml(state.topic) : categoryTiles()}
+    <p class="kicker">Rounds</p>
+    <div class="chips" id="rounds">
+      ${[3, 5, 8, 10, 12].map((count) => `<button class="chip" type="button" data-rounds="${count}" aria-pressed="${state.rounds === count}">${count}</button>`).join("")}
     </div>
     ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
     <div class="stack">
-      <button class="primary" id="create" type="button" ${state.connecting ? "disabled" : ""}>${state.connecting ? "Connecting…" : "Open the room"}</button>
-      ${state.pendingAction && !state.connecting ? `<button class="secondary" id="retry-connect" type="button">Try again</button>` : ""}
       <button class="quiet" id="back" type="button">Back</button>
     </div>
   `;
@@ -480,14 +726,31 @@ function joinHtml(): string {
 }
 
 function roomHtml(): string {
+  if (state.roomClosed) {
+    return `<h2>Room closed</h2><p class="lede">${escapeHtml(state.roomClosed)}</p><button class="primary" id="back-home" type="button">Back home</button>`;
+  }
   const snap = state.snapshot;
   if (!snap) return `<p class="lede">Finding the room…</p>`;
+  if (snap.phase === "countdown") return countdownHtml();
   if (state.podium || snap.phase === "podium") return podiumHtml();
   if (state.board || snap.phase === "leaderboard") return boardHtml();
   if (state.reveal || snap.phase === "reveal") return revealHtml();
-  if (state.round && (snap.phase === "listen" || snap.phase === "answer" || snap.phase === "countdown")) return roundHtml();
-  if (snap.phase === "countdown") return `<h2>Starting</h2><p class="lede">${isMathsSettings(snap.settings) ? "Get ready." : "Get ready to listen."}</p>`;
+  if (state.round && (snap.phase === "listen" || snap.phase === "answer")) return roundHtml();
   return lobbyHtml();
+}
+
+function countdownHtml(): string {
+  const snap = state.snapshot!;
+  const ends = snap.countdownEndsAt ?? snap.phaseEndsAt ?? serverNow();
+  const left = secondsLeft(ends, serverNow());
+  return `
+    <div class="count-stage">
+      ${beeSvg({ id: "mascot", mood: "listening", size: 96, title: "Get ready" })}
+      <p class="kicker">Starting</p>
+      <div class="big-count" data-count data-testid="countdown">${left || "Go"}</div>
+      <p class="lede">${isMathsSettings(snap.settings) ? "First question next." : "Listen next."}</p>
+    </div>
+  `;
 }
 
 function lobbyHtml(): string {
@@ -496,16 +759,31 @@ function lobbyHtml(): string {
   const me = you();
   return `
     <div class="lobby">
-      <section class="lobby-code">
-        <p class="note">Room code</p>
-        <div class="code" data-testid="room-code">${escapeHtml(snap.code)}</div>
+      <section class="lobby-code sign">
+        <div class="code-tiles" data-testid="room-code" aria-label="${escapeHtml(snap.code)}">${escapeHtml(snap.code)}</div>
         <p class="lede join-link">${escapeHtml(link)}</p>
         <div class="row-actions">
-          <button type="button" id="copy">Copy link</button>
           <button type="button" id="share">Share</button>
+          <button type="button" id="copy">Copy link</button>
           ${me?.host ? `<a class="tv-launch" id="open-tv" href="/tv/${escapeHtml(snap.code)}" target="_blank" rel="noreferrer">Open TV screen</a>` : ""}
+          <button type="button" id="lobby-cast">Connect to TV</button>
         </div>
         <canvas class="qr" id="qr" width="148" height="148" aria-label="QR code for the join link"></canvas>
+      </section>
+      <section>
+        <ul class="players lobby-people">
+          ${snap.players.map((player) => `
+            <li class="cell ${player.ready ? "is-ready" : ""}">
+              ${avatarHtml(player.id, player.ready ? "cheering" : "idle", 56)}
+              <span class="who-chip">${escapeHtml(player.nickname)}${player.host ? " · host" : ""}${player.id === state.playerId ? " · you" : ""}<span class="meta">${snap.settings.teamMode && player.teamId ? `${escapeHtml(snap.teams.find((team) => team.id === player.teamId)?.name ?? "")} · ` : ""}${player.connected ? (player.ready ? "Ready" : "Not ready") : "Away"}</span></span>
+            </li>`).join("")}
+        </ul>
+        <div class="wait-card">${beeSvg({ id: "mascot", mood: "idle", size: 56, title: "Waiting" })}<span>${snap.players.filter((player) => player.ready).length} ready</span></div>
+        ${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}
+        ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
+        ${reactionBar()}
+      </section>
+      <section class="lobby-tools">
         <p class="note">${escapeHtml(labelFor(snap))}</p>
         ${isMathsSettings(snap.settings) ? "" : `<p class="note">British spelling is used. American spellings count too.</p>`}
         <div class="row-actions">
@@ -517,19 +795,6 @@ function lobbyHtml(): string {
         ${me?.host ? gameSwitchHtml(snap) : ""}
         ${me?.host && !isMathsSettings(snap.settings) ? speakerControls(snap) : ""}
         ${teamLobbyHtml(snap, Boolean(me?.host))}
-      </section>
-      <section class="lobby-people">
-        <h2>In the room</h2>
-        <ul class="players">
-          ${snap.players.map((player) => `
-            <li class="${player.ready ? "is-ready" : ""}">
-              <span class="who-chip"><i aria-hidden="true">${escapeHtml(player.nickname.slice(0, 1).toUpperCase())}</i>${escapeHtml(player.nickname)}${player.host ? " · host" : ""}${player.id === state.playerId ? " · you" : ""}</span>
-              <span class="meta">${snap.settings.teamMode && player.teamId ? `${escapeHtml(snap.teams.find((team) => team.id === player.teamId)?.name ?? "")} · ` : ""}${player.connected ? (player.ready ? "Ready" : "Not ready") : "Away"}</span>
-            </li>`).join("")}
-        </ul>
-        ${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}
-        ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
-        ${reactionBar()}
       </section>
     </div>
     <div class="dock lobby-dock">
@@ -612,26 +877,27 @@ function roundHtml(): string {
   const left = Math.max(0, round.answerClosesAt - serverNow());
   const total = Math.max(1, round.answerClosesAt - round.answerOpensAt);
   const width = open ? Math.max(0, Math.min(100, (left / total) * 100)) : 100;
+  const seconds = Math.ceil(left / 1000);
   return `
-    <div class="round-head">
-      <span>Round ${round.round} of ${round.total}${round.final ? " · double points" : ""}</span>
-      <span>${escapeHtml(me?.nickname ?? "")} · ${escapeHtml(round.categoryLabel)}</span>
+    <div class="round-bar">
+      <div class="pips" aria-label="Round ${round.round} of ${round.total}">${Array.from({ length: round.total }, (_, index) => `<i class="${index < round.round ? "on" : ""}"></i>`).join("")}</div>
+      <div class="timer-ring ${open && seconds <= 5 ? "is-late" : ""}" data-seconds data-testid="seconds-left">${open ? seconds : "–"}</div>
+      <span class="sr-only">${escapeHtml(me?.nickname ?? "")}</span>
     </div>
-    <div class="listen-stage">
-      <h2>${round.waiting ? "Next word soon" : open ? "Spell the word" : "Listen"}</h2>
+    <div class="listen-stage round-stage">
       ${round.final ? `<p class="note" data-testid="double-points">Last word. Double points.</p>` : ""}
-      <p class="lede">${round.waiting ? "You joined during a round. You can play from the next one." : round.speak ? "The word, then a sentence, then the word again." : `Listen to ${round.speakerName ?? "the reader"}.`}</p>
-      ${state.playing && round.speak ? `<p class="listen-state" data-testid="playing">Playing...</p>` : ""}
+      ${round.waiting ? `<p class="lede">You joined during a round. You can play from the next one.</p>` : ""}
+      ${round.speak ? `<button class="speaker ${state.playing ? "is-playing" : ""}" type="button" data-hear="word" aria-label="Replay word"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l10-8v28L16 30H8Z" fill="#1a1408"/><path d="M32 16c6 4 6 12 0 16" fill="none" stroke="#1a1408" stroke-width="3" stroke-linecap="round"/></svg></button>` : `<p class="listen-state" data-testid="listen-state">Listen to ${escapeHtml(round.speakerName ?? "the reader")}.</p>`}
+      ${state.playing && round.speak ? `<p class="listen-state sr-only" data-testid="playing">Playing...</p>` : ""}
       ${state.hearFailed && round.speak ? `<button class="tap-hear" id="tap-hear" type="button">Tap to hear the word</button>` : ""}
       ${state.hearFailed && round.speak ? `<p class="error">Turn up the volume and turn off silent mode, or open the link in Safari or Chrome.</p>` : ""}
-      ${round.speak ? `<div class="hear-row">
-        <button type="button" data-hear="word">Replay word</button>
-        <button type="button" data-hear="slow">Slower</button>
-        <button type="button" data-hear="sentence">Replay sentence</button>
-      </div>` : `<p class="listen-state" data-testid="listen-state">Listen to ${escapeHtml(round.speakerName ?? "the reader")}.</p>`}
-      ${open ? `<div class="timer" aria-hidden="true"><i style="transform: scaleX(${width / 100})"></i></div>` : `<p class="note">The timer starts after the first reading.</p>`}
+      ${open ? `<div class="tiles-letters" data-letters aria-hidden="true"></div>` : ""}
+      <div class="tool-row hear-row">
+        ${round.speak ? `<button type="button" data-hear="slow">Slower</button><button type="button" data-hear="sentence">Replay sentence</button>` : ""}
+        ${hintHtml({ available: !me?.hintUsed && !me?.submitted, hint: state.hint, waiting: round.waiting })}
+      </div>
+      <div class="answer-bees">${snap.players.filter((player) => !player.waiting).map((player) => `<span class="pip ${player.submitted ? "in" : ""}" title="${escapeHtml(player.nickname)}" aria-label="${escapeHtml(player.nickname)}${player.submitted ? ", answered" : ", still answering"}">${avatarHtml(player.id, player.submitted ? "cheering" : "listening", 36)}</span>`).join("")}</div>
       <p class="submitted">${state.submittedNames.length ? `In: ${state.submittedNames.map(escapeHtml).join(", ")}` : "Nobody has sent a spelling yet."}</p>
-      ${hintHtml({ available: !me?.hintUsed && !me?.submitted, hint: state.hint, waiting: round.waiting })}
       ${state.notice ? `<p class="notice">${escapeHtml(state.notice)}</p>` : ""}
       ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
     </div>
@@ -665,13 +931,12 @@ function revealHtml(): string {
   const youAttempt = reveal.you;
   const marks = youAttempt ? markAttempt(youAttempt.attempt || "", reveal.word, reveal.accepted) : [];
   return `
-    <p class="note">The spelling</p>
-    <div class="reveal-word" data-testid="reveal-word">${escapeHtml(reveal.word)}</div>
+    <div class="reveal-word" data-testid="reveal-word">${[...reveal.word].map((letter, index) => `<span style="animation-delay:${index * 70}ms">${escapeHtml(letter)}</span>`).join("")}</div>
     ${reveal.accepted.length ? `<p class="note" data-testid="also-spelling">${escapeHtml(spellingLine(reveal.word, reveal.accepted))}</p>` : ""}
     <p class="lede">${escapeHtml(reveal.sentence)}</p>
-    <p class="note">Your attempt</p>
     <div class="attempt">${youAttempt?.attempt ? marks.map((mark) => `<span class="${mark.mark}">${escapeHtml(mark.char)}</span>`).join("") : "No answer"}</div>
-    <p class="lede">${youAttempt?.correct ? `Correct. ${youAttempt.points} points.` : "Not this time. No points."}</p>
+    <p class="stamp ${youAttempt?.correct ? "" : "bad"}">${youAttempt?.correct ? "Correct!" : "So close!"}</p>
+    <p class="result-line ${youAttempt?.correct ? "is-right" : "is-wrong"}">${youAttempt?.correct ? `Correct. ${youAttempt.points} points.` : "Wrong. No points."}</p>
     <ul class="players">
       ${reveal.attempts.map((attempt) => `<li><span>${escapeHtml(attempt.nickname)}</span><span class="meta">${attempt.correct ? `+${attempt.points}` : "0"}</span></li>`).join("")}
     </ul>
@@ -683,16 +948,23 @@ function boardHtml(): string {
   const rows = state.board ?? [];
   return `
     <h2>Scores</h2>
+    <p data-testid="round-progress">Round ${Math.min((state.snapshot?.roundIndex ?? 0) + 1, state.snapshot?.roundTotal ?? 0)} of ${state.snapshot?.roundTotal ?? ""}</p>
     ${teamStandingsHtml(state.teams)}
     ${state.upcomingFinal ? `<p class="note" data-testid="double-soon">${mathsNow() ? "Next question is the last one. Double points." : "Next word is the last one. Double points."}</p>` : ""}
-    <ol class="board">
-      ${rows.map((row) => `
-        <li>
-          <span>${row.rank}</span>
-          <span>${escapeHtml(row.nickname)}</span>
-          <span>${row.score}</span>
-          <span class="${row.delta > 0 ? "up" : row.delta < 0 ? "down" : ""}">${row.delta > 0 ? `up ${row.delta}` : row.delta < 0 ? `down ${Math.abs(row.delta)}` : ""}</span>
-        </li>`).join("")}
+    <div class="score-count">
+      <p class="score-count-label" data-count-label data-testid="scores-countdown">${escapeHtml(scoresCountdownLabel(mathsNow(), state.upcomingFinal, secondsLeft(phaseEnd(), serverNow())))}</p>
+      <div class="big-count" data-count>${secondsLeft(phaseEnd(), serverNow())}</div>
+    </div>
+    <ol class="board race">
+      ${rows.map((row) => {
+        const top = Math.max(1, rows[0]?.score ?? 1);
+        const width = Math.max(8, Math.round((row.score / top) * 100));
+        return `<li>
+          ${avatarHtml(row.playerId, row.rank === 1 ? "crowned" : "idle", 56)}
+          <div><div class="who">${escapeHtml(row.nickname)}</div><div class="lane"><b style="transform:scaleX(${width / 100})"></b></div></div>
+          <span class="pts">${row.score}</span>
+        </li>`;
+      }).join("")}
     </ol>
     ${reactionBar()}
   `;
@@ -774,7 +1046,7 @@ function podiumHtml(): string {
         <select id="category">${CATEGORIES.map((item) => `<option value="${item.id}" ${snap?.settings.category === item.id ? "selected" : ""}>${item.label}</option>`).join("")}</select>
       </label>
       ${gamePickerHtml(snap?.settings.game ?? "spelling", "game-again")}`}
-    ` : `<p class="note">The host can start another game with this room.</p>`}
+    ` : `<p class="note" data-testid="waiting-host">Waiting for ${escapeHtml(hostName(snap!))} to start another game.</p>`}
   `;
 }
 
@@ -818,6 +1090,19 @@ function bind(): void {
     state.error = "";
     render();
   });
+  document.querySelector("#open-cast")?.addEventListener("click", () => { void openCastPanel(); });
+  document.querySelector("#lobby-cast")?.addEventListener("click", () => { void openCastPanel(); });
+  document.querySelector("#cast-close")?.addEventListener("click", () => {
+    state.castOpen = false;
+    render();
+  });
+  document.querySelector("#cast-start")?.addEventListener("click", () => { void beginCast(); });
+  document.querySelector("#cast-reconnect")?.addEventListener("click", () => { void resumeCast(); });
+  document.querySelector("#back-home")?.addEventListener("click", () => {
+    state.roomClosed = "";
+    state.screen = "home";
+    render();
+  });
   document.querySelector("#back")?.addEventListener("click", () => {
     state.screen = "home";
     state.error = "";
@@ -834,6 +1119,12 @@ function bind(): void {
     if (state.snapshot?.players.find((player) => player.id === state.playerId)?.host) {
       sendSettings();
     }
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-category]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.category = button.dataset.category as CategoryId;
+      render();
+    });
   });
   document.querySelector("#topic")?.addEventListener("change", (event) => {
     state.topic = (event.target as HTMLSelectElement).value as MathsTopic;
@@ -945,6 +1236,14 @@ function sendSettings(): void {
     game: state.game,
     topic: state.topic,
   });
+}
+
+function paintLetters(): void {
+  const host = document.querySelector("[data-letters]");
+  const input = document.querySelector<HTMLInputElement>("#answer");
+  if (!host || !input || input.inputMode === "numeric") return;
+  const letters = [...input.value.toUpperCase()];
+  host.innerHTML = letters.map((letter) => `<span class="filled">${escapeHtml(letter)}</span>`).join("");
 }
 
 function fitDock(): void {
@@ -1087,14 +1386,24 @@ document.addEventListener("click", (event) => {
 }, true);
 
 window.setInterval(() => {
+  paintClock();
+  const phase = state.snapshot?.phase;
+  if (phase === "countdown" || phase === "reveal" || phase === "leaderboard" || (phase === "answer" && state.round && serverNow() >= state.round.answerClosesAt)) {
+    const second = secondsLeft(phaseEnd(), serverNow());
+    const timedOut = phase === "answer" && document.querySelector("[data-testid=status-now]")?.textContent !== "Time's up";
+    if (second !== state.shownSecond || timedOut) {
+      state.shownSecond = second;
+      render();
+    }
+  }
   if (state.snapshot?.phase === "answer" || state.snapshot?.phase === "listen") {
-    const timer = document.querySelector<HTMLElement>(".timer > i");
+    const timer = document.querySelector<HTMLElement>(".timer-ring");
     const round = state.round;
     if (timer && round && state.snapshot.phase === "answer") {
       const left = Math.max(0, round.answerClosesAt - serverNow());
-      const total = Math.max(1, round.answerClosesAt - round.answerOpensAt);
-      timer.style.transform = `scaleX(${left / total})`;
       const second = Math.ceil(left / 1000);
+      timer.textContent = String(second);
+      timer.parentElement?.classList.toggle("is-late", second <= 5);
       if (second <= 5 && second > 0 && second !== state.lastTickSecond && !speechIsPlaying()) {
         state.lastTickSecond = second;
         tone("tick");

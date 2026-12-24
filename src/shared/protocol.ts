@@ -63,6 +63,10 @@ export interface LobbySnapshot {
   serverNow: number;
   teams: TeamStanding[];
   tvWatching?: boolean;
+  /** When the current phase ends. Optional so older clients can ignore it. */
+  phaseEndsAt?: number | null;
+  roundIndex?: number;
+  roundTotal?: number;
 }
 
 export interface RevealAttempt {

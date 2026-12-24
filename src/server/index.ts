@@ -74,12 +74,13 @@ const timings: Timings = TEST
       countdownMs: 800,
       listenPadMs: 200,
       revealMs: 900,
-      leaderboardMs: 2500,
+      leaderboardMs: 3500,
       preloadMs: 250,
       readyGraceMs: 2500,
       submitGraceMs: 200,
       disconnectGraceMs: 1500,
       finaleMs: 2400,
+      timesUpMs: 400,
     }
   : DEFAULT_TIMINGS;
 
@@ -168,6 +169,9 @@ function snapshot(room: GameRoom, youId: string): LobbySnapshot {
     serverNow: now(),
     teams: teamStandings(room),
     tvWatching: tvWatching(sockets, room.code),
+    phaseEndsAt: room.phaseEndsAt,
+    roundIndex: room.roundIndex,
+    roundTotal: room.settings.rounds,
   };
 }
 

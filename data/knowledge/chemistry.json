@@ -1,0 +1,1154 @@
+[
+  {
+    "id": "chemistry-001",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is the common name for H2O?",
+    "answer": "water",
+    "accept": [],
+    "strict": false,
+    "fact": "Each water molecule is made of two hydrogen atoms bonded to one oxygen atom.",
+    "source": "https://en.wikipedia.org/wiki/Water"
+  },
+  {
+    "id": "chemistry-002",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is the chemical symbol for oxygen?",
+    "answer": "O",
+    "accept": [],
+    "strict": true,
+    "fact": "Oxygen is the eighth element in the periodic table.",
+    "source": "https://en.wikipedia.org/wiki/Oxygen"
+  },
+  {
+    "id": "chemistry-003",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is the chemical symbol for gold?",
+    "answer": "Au",
+    "accept": [],
+    "strict": true,
+    "fact": "The symbol Au comes from aurum, the Latin word for gold.",
+    "source": "https://en.wikipedia.org/wiki/Gold"
+  },
+  {
+    "id": "chemistry-004",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is the chemical symbol for iron?",
+    "answer": "Fe",
+    "accept": [],
+    "strict": true,
+    "fact": "The symbol Fe comes from ferrum, the Latin word for iron.",
+    "source": "https://en.wikipedia.org/wiki/Iron"
+  },
+  {
+    "id": "chemistry-005",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is the chemical symbol for sodium?",
+    "answer": "Na",
+    "accept": [],
+    "strict": true,
+    "fact": "The symbol Na comes from natrium, a Latin name linked to natron, a natural soda.",
+    "source": "https://en.wikipedia.org/wiki/Sodium"
+  },
+  {
+    "id": "chemistry-006",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is the chemical name of table salt?",
+    "answer": "sodium chloride",
+    "accept": [
+      "NaCl"
+    ],
+    "strict": true,
+    "fact": "Sodium chloride forms cubic crystals and dissolves readily in water.",
+    "source": "https://en.wikipedia.org/wiki/Sodium_chloride"
+  },
+  {
+    "id": "chemistry-007",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What pH value is neutral?",
+    "answer": "7",
+    "accept": [
+      "seven"
+    ],
+    "strict": true,
+    "fact": "Pure water at 25 degrees Celsius has a pH of 7.",
+    "source": "https://en.wikipedia.org/wiki/PH"
+  },
+  {
+    "id": "chemistry-008",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is the dense centre of an atom called?",
+    "answer": "nucleus",
+    "accept": [
+      "atomic nucleus"
+    ],
+    "strict": false,
+    "fact": "The nucleus contains protons and neutrons and holds almost all of the atom's mass.",
+    "source": "https://en.wikipedia.org/wiki/Atomic_nucleus"
+  },
+  {
+    "id": "chemistry-009",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "Which particle in an atom has a negative charge?",
+    "answer": "electron",
+    "accept": [
+      "electrons"
+    ],
+    "strict": false,
+    "fact": "Electrons occupy regions around the nucleus called shells or orbitals.",
+    "source": "https://en.wikipedia.org/wiki/Electron"
+  },
+  {
+    "id": "chemistry-010",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "Which particle in an atom's nucleus has a positive charge?",
+    "answer": "proton",
+    "accept": [
+      "protons"
+    ],
+    "strict": false,
+    "fact": "The number of protons is the atomic number that identifies an element.",
+    "source": "https://en.wikipedia.org/wiki/Proton"
+  },
+  {
+    "id": "chemistry-011",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "Which particle in an atom's nucleus has no electric charge?",
+    "answer": "neutron",
+    "accept": [
+      "neutrons"
+    ],
+    "strict": false,
+    "fact": "Atoms of the same element can have different numbers of neutrons.",
+    "source": "https://en.wikipedia.org/wiki/Neutron"
+  },
+  {
+    "id": "chemistry-012",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is the lightest chemical element?",
+    "answer": "hydrogen",
+    "accept": [],
+    "strict": false,
+    "fact": "Hydrogen is the most abundant element in the universe.",
+    "source": "https://en.wikipedia.org/wiki/Hydrogen"
+  },
+  {
+    "id": "chemistry-013",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "Which gas makes up most of Earth's atmosphere?",
+    "answer": "nitrogen",
+    "accept": [
+      "N2"
+    ],
+    "strict": true,
+    "fact": "Nitrogen makes up about 78 per cent of dry air.",
+    "source": "https://en.wikipedia.org/wiki/Nitrogen"
+  },
+  {
+    "id": "chemistry-014",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is water called when it is frozen solid?",
+    "answer": "ice",
+    "accept": [],
+    "strict": false,
+    "fact": "Ice is less dense than liquid water, which is why it floats.",
+    "source": "https://en.wikipedia.org/wiki/Ice"
+  },
+  {
+    "id": "chemistry-015",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "At what temperature in degrees Celsius does pure water boil at sea level?",
+    "answer": "100",
+    "accept": [
+      "one hundred",
+      "100 C",
+      "100 degrees"
+    ],
+    "strict": true,
+    "fact": "Water boils at a lower temperature on a mountain because air pressure is lower.",
+    "source": "https://en.wikipedia.org/wiki/Boiling_point"
+  },
+  {
+    "id": "chemistry-016",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "At what temperature in degrees Celsius does pure water freeze?",
+    "answer": "0",
+    "accept": [
+      "zero",
+      "0 C",
+      "0 degrees"
+    ],
+    "strict": true,
+    "fact": "The Celsius scale was originally set so that water freezes at 0 and boils at 100.",
+    "source": "https://en.wikipedia.org/wiki/Celsius"
+  },
+  {
+    "id": "chemistry-017",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What name is given to a substance with a pH below 7?",
+    "answer": "acid",
+    "accept": [
+      "acids",
+      "acidic"
+    ],
+    "strict": false,
+    "fact": "Lemon juice and vinegar are common household acids.",
+    "source": "https://en.wikipedia.org/wiki/Acid"
+  },
+  {
+    "id": "chemistry-018",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is the chemical formula for water?",
+    "answer": "H2O",
+    "accept": [
+      "H₂O"
+    ],
+    "strict": true,
+    "fact": "The 2 in H2O shows that each molecule contains two hydrogen atoms.",
+    "source": "https://en.wikipedia.org/wiki/Water"
+  },
+  {
+    "id": "chemistry-019",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "Which metal is liquid at room temperature?",
+    "answer": "mercury",
+    "accept": [
+      "quicksilver"
+    ],
+    "strict": false,
+    "fact": "Mercury freezes at about minus 39 degrees Celsius.",
+    "source": "https://en.wikipedia.org/wiki/Mercury_(element)"
+  },
+  {
+    "id": "chemistry-020",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is the hardest naturally occurring substance?",
+    "answer": "diamond",
+    "accept": [],
+    "strict": false,
+    "fact": "Diamond is a form of carbon in which each atom is bonded to four others.",
+    "source": "https://en.wikipedia.org/wiki/Diamond"
+  },
+  {
+    "id": "chemistry-021",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "Which gas is dissolved in fizzy drinks to make them fizz?",
+    "answer": "carbon dioxide",
+    "accept": [
+      "CO2"
+    ],
+    "strict": true,
+    "fact": "Carbon dioxide forms carbonic acid when it dissolves in water.",
+    "source": "https://en.wikipedia.org/wiki/Carbon_dioxide"
+  },
+  {
+    "id": "chemistry-022",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is the chemical symbol for carbon?",
+    "answer": "C",
+    "accept": [],
+    "strict": true,
+    "fact": "Carbon can form four bonds, which lets it build a huge variety of molecules.",
+    "source": "https://en.wikipedia.org/wiki/Carbon"
+  },
+  {
+    "id": "chemistry-023",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is the chemical symbol for helium?",
+    "answer": "He",
+    "accept": [],
+    "strict": true,
+    "fact": "Helium is a noble gas and the second lightest element.",
+    "source": "https://en.wikipedia.org/wiki/Helium"
+  },
+  {
+    "id": "chemistry-024",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is a mixture of a metal with another element called?",
+    "answer": "alloy",
+    "accept": [
+      "alloys"
+    ],
+    "strict": false,
+    "fact": "Bronze is an alloy of copper and tin, and steel is mainly iron with carbon.",
+    "source": "https://en.wikipedia.org/wiki/Alloy"
+  },
+  {
+    "id": "chemistry-025",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What reddish-brown coating forms when iron reacts with oxygen and water?",
+    "answer": "rust",
+    "accept": [
+      "iron oxide",
+      "hydrated iron oxide"
+    ],
+    "strict": false,
+    "fact": "Rust is mainly hydrated iron(III) oxide.",
+    "source": "https://en.wikipedia.org/wiki/Rust"
+  },
+  {
+    "id": "chemistry-026",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is the chemical symbol for silver?",
+    "answer": "Ag",
+    "accept": [],
+    "strict": true,
+    "fact": "The symbol Ag comes from argentum, the Latin word for silver.",
+    "source": "https://en.wikipedia.org/wiki/Silver"
+  },
+  {
+    "id": "chemistry-027",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "Which gas do plants take in and people breathe out in larger amounts?",
+    "answer": "carbon dioxide",
+    "accept": [
+      "CO2"
+    ],
+    "strict": true,
+    "fact": "Carbon dioxide is a greenhouse gas that traps heat in Earth's atmosphere.",
+    "source": "https://en.wikipedia.org/wiki/Carbon_dioxide"
+  },
+  {
+    "id": "chemistry-028",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is the chemical symbol for potassium?",
+    "answer": "K",
+    "accept": [],
+    "strict": true,
+    "fact": "The symbol K comes from kalium, a Latin name related to potash.",
+    "source": "https://en.wikipedia.org/wiki/Potassium"
+  },
+  {
+    "id": "chemistry-029",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "Which sedimentary rock made of calcium carbonate often forms from shells?",
+    "answer": "limestone",
+    "accept": [],
+    "strict": false,
+    "fact": "Limestone fizzes when acid is added because it releases carbon dioxide.",
+    "source": "https://en.wikipedia.org/wiki/Limestone"
+  },
+  {
+    "id": "chemistry-030",
+    "subject": "chemistry",
+    "level": "easy",
+    "question": "What is the chemical symbol for copper?",
+    "answer": "Cu",
+    "accept": [],
+    "strict": true,
+    "fact": "The symbol Cu comes from cuprum, a Latin name linked to Cyprus, a source of copper.",
+    "source": "https://en.wikipedia.org/wiki/Copper"
+  },
+  {
+    "id": "chemistry-031",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is the atomic number of carbon?",
+    "answer": "6",
+    "accept": [
+      "six"
+    ],
+    "strict": true,
+    "fact": "Carbon-12 is the isotope used as the standard for relative atomic mass.",
+    "source": "https://en.wikipedia.org/wiki/Carbon"
+  },
+  {
+    "id": "chemistry-032",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What name is given to the Group 18 elements such as helium and neon?",
+    "answer": "noble gases",
+    "accept": [
+      "noble gas",
+      "inert gases",
+      "inert gas"
+    ],
+    "strict": false,
+    "fact": "Noble gases have full outer electron shells and rarely form compounds.",
+    "source": "https://en.wikipedia.org/wiki/Noble_gas"
+  },
+  {
+    "id": "chemistry-033",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What name is given to the Group 17 elements such as fluorine and chlorine?",
+    "answer": "halogens",
+    "accept": [
+      "halogen"
+    ],
+    "strict": false,
+    "fact": "Halogen means salt-former, because these elements readily form salts with metals.",
+    "source": "https://en.wikipedia.org/wiki/Halogen"
+  },
+  {
+    "id": "chemistry-034",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What name is given to the Group 1 metals such as lithium and sodium?",
+    "answer": "alkali metals",
+    "accept": [
+      "alkali metal"
+    ],
+    "strict": false,
+    "fact": "Alkali metals are soft and react vigorously with water.",
+    "source": "https://en.wikipedia.org/wiki/Alkali_metal"
+  },
+  {
+    "id": "chemistry-035",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What type of bond forms when atoms share a pair of electrons?",
+    "answer": "covalent bond",
+    "accept": [
+      "covalent",
+      "covalent bonding"
+    ],
+    "strict": false,
+    "fact": "Covalent bonds hold together molecules such as water and methane.",
+    "source": "https://en.wikipedia.org/wiki/Covalent_bond"
+  },
+  {
+    "id": "chemistry-036",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What type of bond forms when electrons are transferred from one atom to another?",
+    "answer": "ionic bond",
+    "accept": [
+      "ionic",
+      "ionic bonding",
+      "electrovalent bond"
+    ],
+    "strict": false,
+    "fact": "Ionic compounds such as sodium chloride form giant lattices of ions.",
+    "source": "https://en.wikipedia.org/wiki/Ionic_bonding"
+  },
+  {
+    "id": "chemistry-037",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is a substance that speeds up a reaction without being used up called?",
+    "answer": "catalyst",
+    "accept": [
+      "catalysts"
+    ],
+    "strict": false,
+    "fact": "A catalyst provides an alternative route with a lower activation energy.",
+    "source": "https://en.wikipedia.org/wiki/Catalyst"
+  },
+  {
+    "id": "chemistry-038",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What name is given to a reaction that gives out heat?",
+    "answer": "exothermic",
+    "accept": [
+      "exothermic reaction"
+    ],
+    "strict": false,
+    "fact": "Combustion and many neutralisation reactions are exothermic.",
+    "source": "https://en.wikipedia.org/wiki/Exothermic_reaction"
+  },
+  {
+    "id": "chemistry-039",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What name is given to a reaction that takes in heat?",
+    "answer": "endothermic",
+    "accept": [
+      "endothermic reaction"
+    ],
+    "strict": false,
+    "fact": "Thermal decomposition of limestone is an endothermic reaction.",
+    "source": "https://en.wikipedia.org/wiki/Endothermic_process"
+  },
+  {
+    "id": "chemistry-040",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is the chemical formula for methane?",
+    "answer": "CH4",
+    "accept": [
+      "CH₄"
+    ],
+    "strict": true,
+    "fact": "Methane is the main component of natural gas.",
+    "source": "https://en.wikipedia.org/wiki/Methane"
+  },
+  {
+    "id": "chemistry-041",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is the chemical formula for carbon dioxide?",
+    "answer": "CO2",
+    "accept": [
+      "CO₂"
+    ],
+    "strict": true,
+    "fact": "Carbon dioxide is a linear molecule with two double bonds.",
+    "source": "https://en.wikipedia.org/wiki/Carbon_dioxide"
+  },
+  {
+    "id": "chemistry-042",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What gas is produced in the Haber process?",
+    "answer": "ammonia",
+    "accept": [
+      "NH3"
+    ],
+    "strict": true,
+    "fact": "The Haber process combines nitrogen and hydrogen using an iron catalyst.",
+    "source": "https://en.wikipedia.org/wiki/Haber_process"
+  },
+  {
+    "id": "chemistry-043",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is the reaction between an acid and a base called?",
+    "answer": "neutralisation",
+    "accept": [
+      "neutralization",
+      "neutralisation reaction",
+      "neutralization reaction",
+      "acid-base reaction",
+      "acid base reaction"
+    ],
+    "strict": false,
+    "fact": "Neutralisation of an acid and an alkali produces a salt and water.",
+    "source": "https://en.wikipedia.org/wiki/Neutralization_(chemistry)"
+  },
+  {
+    "id": "chemistry-044",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is a substance that changes colour to show whether a solution is acidic called?",
+    "answer": "indicator",
+    "accept": [
+      "acid-base indicator",
+      "pH indicator"
+    ],
+    "strict": false,
+    "fact": "Litmus turns red in acid and blue in alkali.",
+    "source": "https://en.wikipedia.org/wiki/PH_indicator"
+  },
+  {
+    "id": "chemistry-045",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What separation method uses a filter to remove an insoluble solid from a liquid?",
+    "answer": "filtration",
+    "accept": [
+      "filtering"
+    ],
+    "strict": false,
+    "fact": "The solid left on the filter paper is called the residue.",
+    "source": "https://en.wikipedia.org/wiki/Filtration"
+  },
+  {
+    "id": "chemistry-046",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is the liquid that dissolves a solute called?",
+    "answer": "solvent",
+    "accept": [],
+    "strict": false,
+    "fact": "Water is often called the universal solvent because it dissolves so many substances.",
+    "source": "https://en.wikipedia.org/wiki/Solvent"
+  },
+  {
+    "id": "chemistry-047",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is the substance that dissolves in a solvent called?",
+    "answer": "solute",
+    "accept": [],
+    "strict": false,
+    "fact": "In salt water, salt is the solute and water is the solvent.",
+    "source": "https://en.wikipedia.org/wiki/Solution_(chemistry)"
+  },
+  {
+    "id": "chemistry-048",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is a pure substance made of only one type of atom called?",
+    "answer": "element",
+    "accept": [
+      "chemical element",
+      "elements"
+    ],
+    "strict": false,
+    "fact": "There are 118 confirmed elements in the periodic table.",
+    "source": "https://en.wikipedia.org/wiki/Chemical_element"
+  },
+  {
+    "id": "chemistry-049",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is a substance made of two or more elements chemically joined called?",
+    "answer": "compound",
+    "accept": [
+      "chemical compound",
+      "compounds"
+    ],
+    "strict": false,
+    "fact": "A compound has different properties from the elements that formed it.",
+    "source": "https://en.wikipedia.org/wiki/Chemical_compound"
+  },
+  {
+    "id": "chemistry-050",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What are atoms of the same element with different numbers of neutrons called?",
+    "answer": "isotopes",
+    "accept": [
+      "isotope"
+    ],
+    "strict": false,
+    "fact": "Carbon-12 and carbon-14 are isotopes of carbon.",
+    "source": "https://en.wikipedia.org/wiki/Isotope"
+  },
+  {
+    "id": "chemistry-051",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is the loss of electrons called in a redox reaction?",
+    "answer": "oxidation",
+    "accept": [],
+    "strict": false,
+    "fact": "Oxidation originally meant combining with oxygen, and the meaning was later widened.",
+    "source": "https://en.wikipedia.org/wiki/Redox"
+  },
+  {
+    "id": "chemistry-052",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is the gain of electrons called in a redox reaction?",
+    "answer": "reduction",
+    "accept": [],
+    "strict": false,
+    "fact": "Oxidation and reduction always happen together in a redox reaction.",
+    "source": "https://en.wikipedia.org/wiki/Redox"
+  },
+  {
+    "id": "chemistry-053",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is the process of splitting a compound using electricity called?",
+    "answer": "electrolysis",
+    "accept": [],
+    "strict": false,
+    "fact": "Electrolysis of water produces hydrogen and oxygen.",
+    "source": "https://en.wikipedia.org/wiki/Electrolysis"
+  },
+  {
+    "id": "chemistry-054",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is the chart that arranges elements by atomic number called?",
+    "answer": "periodic table",
+    "accept": [
+      "periodic table of elements"
+    ],
+    "strict": false,
+    "fact": "Dmitri Mendeleev published an early periodic table in 1869.",
+    "source": "https://en.wikipedia.org/wiki/Periodic_table"
+  },
+  {
+    "id": "chemistry-055",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is a very long molecule made of many repeating units called?",
+    "answer": "polymer",
+    "accept": [
+      "polymers"
+    ],
+    "strict": false,
+    "fact": "Polythene is a polymer made from many ethene molecules.",
+    "source": "https://en.wikipedia.org/wiki/Polymer"
+  },
+  {
+    "id": "chemistry-056",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is a compound containing only hydrogen and carbon called?",
+    "answer": "hydrocarbon",
+    "accept": [
+      "hydrocarbons"
+    ],
+    "strict": false,
+    "fact": "Methane, ethane and octane are all hydrocarbons.",
+    "source": "https://en.wikipedia.org/wiki/Hydrocarbon"
+  },
+  {
+    "id": "chemistry-057",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "Which yellow non-metal has the chemical symbol S?",
+    "answer": "sulphur",
+    "accept": [
+      "sulfur"
+    ],
+    "strict": false,
+    "fact": "Sulphur is a yellow non-metal used to make sulphuric acid.",
+    "source": "https://en.wikipedia.org/wiki/Sulfur"
+  },
+  {
+    "id": "chemistry-058",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "Which lightweight metal has the chemical symbol Al?",
+    "answer": "aluminium",
+    "accept": [
+      "aluminum"
+    ],
+    "strict": false,
+    "fact": "Aluminium is the most abundant metal in Earth's crust.",
+    "source": "https://en.wikipedia.org/wiki/Aluminium"
+  },
+  {
+    "id": "chemistry-059",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What is the chemical formula for ammonia?",
+    "answer": "NH3",
+    "accept": [
+      "NH₃"
+    ],
+    "strict": true,
+    "fact": "Ammonia is a pungent gas used to make fertilisers.",
+    "source": "https://en.wikipedia.org/wiki/Ammonia"
+  },
+  {
+    "id": "chemistry-060",
+    "subject": "chemistry",
+    "level": "medium",
+    "question": "What separation method boils a liquid and then condenses the vapour?",
+    "answer": "distillation",
+    "accept": [
+      "simple distillation"
+    ],
+    "strict": false,
+    "fact": "Distillation can separate a solvent from a dissolved solid.",
+    "source": "https://en.wikipedia.org/wiki/Distillation"
+  },
+  {
+    "id": "chemistry-061",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the minimum energy needed to start a reaction called?",
+    "answer": "activation energy",
+    "accept": [],
+    "strict": false,
+    "fact": "Raising the temperature gives more particles enough energy to overcome the activation energy.",
+    "source": "https://en.wikipedia.org/wiki/Activation_energy"
+  },
+  {
+    "id": "chemistry-062",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What principle predicts how a change in conditions shifts an equilibrium?",
+    "answer": "Le Chatelier's principle",
+    "accept": [
+      "Le Chatelier principle",
+      "Chatelier's principle"
+    ],
+    "strict": false,
+    "fact": "If a system at equilibrium is disturbed, it shifts to oppose the change.",
+    "source": "https://en.wikipedia.org/wiki/Le_Chatelier%27s_principle"
+  },
+  {
+    "id": "chemistry-063",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the functional group of an alcohol?",
+    "answer": "hydroxyl",
+    "accept": [
+      "hydroxyl group",
+      "OH",
+      "-OH"
+    ],
+    "strict": true,
+    "fact": "Ethanol is an alcohol with the formula C2H5OH.",
+    "source": "https://en.wikipedia.org/wiki/Alcohol_(chemistry)"
+  },
+  {
+    "id": "chemistry-064",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the functional group of a carboxylic acid?",
+    "answer": "carboxyl",
+    "accept": [
+      "carboxyl group",
+      "COOH",
+      "-COOH"
+    ],
+    "strict": true,
+    "fact": "Ethanoic acid, found in vinegar, is a carboxylic acid.",
+    "source": "https://en.wikipedia.org/wiki/Carboxylic_acid"
+  },
+  {
+    "id": "chemistry-065",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What organic compound is formed when an alcohol reacts with a carboxylic acid?",
+    "answer": "ester",
+    "accept": [
+      "esters"
+    ],
+    "strict": false,
+    "fact": "Many esters have fruity smells and are used in flavourings.",
+    "source": "https://en.wikipedia.org/wiki/Ester"
+  },
+  {
+    "id": "chemistry-066",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the process of breaking large hydrocarbons into smaller ones called?",
+    "answer": "cracking",
+    "accept": [
+      "catalytic cracking",
+      "thermal cracking"
+    ],
+    "strict": false,
+    "fact": "Cracking helps produce more petrol and alkenes from crude oil fractions.",
+    "source": "https://en.wikipedia.org/wiki/Cracking_(chemistry)"
+  },
+  {
+    "id": "chemistry-067",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What industrial method separates crude oil into fractions by boiling point?",
+    "answer": "fractional distillation",
+    "accept": [],
+    "strict": false,
+    "fact": "In a fractionating column, smaller hydrocarbons rise higher before they condense.",
+    "source": "https://en.wikipedia.org/wiki/Fractional_distillation"
+  },
+  {
+    "id": "chemistry-068",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is a different structural form of the same element called?",
+    "answer": "allotrope",
+    "accept": [
+      "allotropes"
+    ],
+    "strict": false,
+    "fact": "Diamond, graphite and graphene are allotropes of carbon.",
+    "source": "https://en.wikipedia.org/wiki/Allotropy"
+  },
+  {
+    "id": "chemistry-069",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the chemical formula for ozone?",
+    "answer": "O3",
+    "accept": [
+      "O₃"
+    ],
+    "strict": true,
+    "fact": "Ozone in the stratosphere absorbs much of the Sun's ultraviolet radiation.",
+    "source": "https://en.wikipedia.org/wiki/Ozone"
+  },
+  {
+    "id": "chemistry-070",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What strong intermolecular force occurs between molecules with O-H or N-H bonds?",
+    "answer": "hydrogen bond",
+    "accept": [
+      "hydrogen bonding",
+      "hydrogen bonds"
+    ],
+    "strict": false,
+    "fact": "Hydrogen bonding gives water its unusually high boiling point.",
+    "source": "https://en.wikipedia.org/wiki/Hydrogen_bond"
+  },
+  {
+    "id": "chemistry-071",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is a Bronsted-Lowry acid?",
+    "answer": "proton donor",
+    "accept": [
+      "H+ donor",
+      "hydrogen ion donor"
+    ],
+    "strict": false,
+    "fact": "A Bronsted-Lowry base is a proton acceptor.",
+    "source": "https://en.wikipedia.org/wiki/Br%C3%B8nsted%E2%80%93Lowry_acid%E2%80%93base_theory"
+  },
+  {
+    "id": "chemistry-072",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is a Lewis acid?",
+    "answer": "electron pair acceptor",
+    "accept": [
+      "electron-pair acceptor"
+    ],
+    "strict": false,
+    "fact": "A Lewis base donates a pair of electrons.",
+    "source": "https://en.wikipedia.org/wiki/Lewis_acids_and_bases"
+  },
+  {
+    "id": "chemistry-073",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the simplest whole-number ratio of atoms in a compound called?",
+    "answer": "empirical formula",
+    "accept": [],
+    "strict": false,
+    "fact": "Glucose has the molecular formula C6H12O6 and the empirical formula CH2O.",
+    "source": "https://en.wikipedia.org/wiki/Empirical_formula"
+  },
+  {
+    "id": "chemistry-074",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What are compounds with the same molecular formula but different structures called?",
+    "answer": "isomers",
+    "accept": [
+      "isomer",
+      "structural isomers"
+    ],
+    "strict": false,
+    "fact": "Butane and methylpropane are isomers with the formula C4H10.",
+    "source": "https://en.wikipedia.org/wiki/Isomer"
+  },
+  {
+    "id": "chemistry-075",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is a family of organic compounds with the same functional group called?",
+    "answer": "homologous series",
+    "accept": [],
+    "strict": false,
+    "fact": "Members of a homologous series differ by a CH2 unit.",
+    "source": "https://en.wikipedia.org/wiki/Homologous_series"
+  },
+  {
+    "id": "chemistry-076",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the polymer made from ethene called in British English?",
+    "answer": "polythene",
+    "accept": [
+      "polyethylene",
+      "polyethene",
+      "PE"
+    ],
+    "strict": false,
+    "fact": "Polythene is an addition polymer used for bags and bottles.",
+    "source": "https://en.wikipedia.org/wiki/Polyethylene"
+  },
+  {
+    "id": "chemistry-077",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the measure of an atom's attraction for bonding electrons called?",
+    "answer": "electronegativity",
+    "accept": [],
+    "strict": false,
+    "fact": "Fluorine is the most electronegative element.",
+    "source": "https://en.wikipedia.org/wiki/Electronegativity"
+  },
+  {
+    "id": "chemistry-078",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the regular arrangement of particles in a solid called?",
+    "answer": "lattice",
+    "accept": [
+      "crystal lattice",
+      "crystalline lattice"
+    ],
+    "strict": false,
+    "fact": "Sodium chloride forms a giant ionic lattice of alternating ions.",
+    "source": "https://en.wikipedia.org/wiki/Crystal_structure"
+  },
+  {
+    "id": "chemistry-079",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the enthalpy change when one mole of a compound forms from its elements called?",
+    "answer": "enthalpy of formation",
+    "accept": [
+      "standard enthalpy of formation",
+      "heat of formation"
+    ],
+    "strict": false,
+    "fact": "The standard enthalpy of formation of an element in its standard state is zero.",
+    "source": "https://en.wikipedia.org/wiki/Standard_enthalpy_of_formation"
+  },
+  {
+    "id": "chemistry-080",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What law says the enthalpy change of a reaction is independent of the route taken?",
+    "answer": "Hess's law",
+    "accept": [
+      "Hess law"
+    ],
+    "strict": false,
+    "fact": "Hess's law is used to find enthalpy changes that are hard to measure directly.",
+    "source": "https://en.wikipedia.org/wiki/Hess%27s_law"
+  },
+  {
+    "id": "chemistry-081",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the aromatic hydrocarbon with formula C6H6 called?",
+    "answer": "benzene",
+    "accept": [],
+    "strict": false,
+    "fact": "Benzene has a ring of six carbon atoms with delocalised electrons.",
+    "source": "https://en.wikipedia.org/wiki/Benzene"
+  },
+  {
+    "id": "chemistry-082",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the process of coating iron with zinc to prevent rusting called?",
+    "answer": "galvanising",
+    "accept": [
+      "galvanizing",
+      "galvanisation",
+      "galvanization"
+    ],
+    "strict": false,
+    "fact": "Zinc also protects iron by corroding in its place if the coating is scratched.",
+    "source": "https://en.wikipedia.org/wiki/Galvanization"
+  },
+  {
+    "id": "chemistry-083",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is a molecule or ion that binds to a central metal ion called?",
+    "answer": "ligand",
+    "accept": [
+      "ligands"
+    ],
+    "strict": false,
+    "fact": "Water and ammonia are common ligands in complex ions.",
+    "source": "https://en.wikipedia.org/wiki/Ligand"
+  },
+  {
+    "id": "chemistry-084",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the industrial process that makes sulphuric acid called?",
+    "answer": "contact process",
+    "accept": [],
+    "strict": false,
+    "fact": "The contact process oxidises sulphur dioxide to sulphur trioxide using a vanadium catalyst.",
+    "source": "https://en.wikipedia.org/wiki/Contact_process"
+  },
+  {
+    "id": "chemistry-085",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What name is given to the number of particles in one mole?",
+    "answer": "Avogadro constant",
+    "accept": [
+      "Avogadro's constant",
+      "Avogadro number",
+      "Avogadro's number"
+    ],
+    "strict": false,
+    "fact": "One mole of a substance contains the Avogadro number of particles.",
+    "source": "https://en.wikipedia.org/wiki/Avogadro_constant"
+  },
+  {
+    "id": "chemistry-086",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the carbon allotrope made of a single layer of hexagonal rings called?",
+    "answer": "graphene",
+    "accept": [],
+    "strict": false,
+    "fact": "Graphene is extremely strong for its thickness and conducts electricity well.",
+    "source": "https://en.wikipedia.org/wiki/Graphene"
+  },
+  {
+    "id": "chemistry-087",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the carbon allotrope whose molecules are shaped like footballs called?",
+    "answer": "buckminsterfullerene",
+    "accept": [
+      "buckyball",
+      "buckyballs",
+      "C60"
+    ],
+    "strict": false,
+    "fact": "Buckminsterfullerene contains 60 carbon atoms arranged in pentagons and hexagons.",
+    "source": "https://en.wikipedia.org/wiki/Buckminsterfullerene"
+  },
+  {
+    "id": "chemistry-088",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "Which metal catalyst is used in the Haber process?",
+    "answer": "iron",
+    "accept": [],
+    "strict": false,
+    "fact": "The Haber process combines nitrogen and hydrogen at high pressure.",
+    "source": "https://en.wikipedia.org/wiki/Haber_process"
+  },
+  {
+    "id": "chemistry-089",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the name of the electrolysis of brine that produces chlorine, hydrogen and sodium hydroxide?",
+    "answer": "chlor-alkali process",
+    "accept": [
+      "chloralkali process",
+      "chlor alkali process"
+    ],
+    "strict": false,
+    "fact": "Brine is a concentrated solution of sodium chloride in water.",
+    "source": "https://en.wikipedia.org/wiki/Chloralkali_process"
+  },
+  {
+    "id": "chemistry-090",
+    "subject": "chemistry",
+    "level": "hard",
+    "question": "What is the state in which forward and reverse reactions occur at the same rate called?",
+    "answer": "dynamic equilibrium",
+    "accept": [
+      "equilibrium"
+    ],
+    "strict": false,
+    "fact": "At dynamic equilibrium the concentrations of reactants and products stay constant.",
+    "source": "https://en.wikipedia.org/wiki/Chemical_equilibrium"
+  }
+]

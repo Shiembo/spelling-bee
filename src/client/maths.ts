@@ -23,8 +23,9 @@ export function gamePickerHtml(game: GameId, id = "game"): string {
   return `
     <p class="kicker">Game</p>
     <div class="tiles" id="${id}">
-      <button class="tile" type="button" data-game="spelling" aria-pressed="${game !== "maths"}">Spelling<small>Hear it and spell it</small></button>
+      <button class="tile" type="button" data-game="spelling" aria-pressed="${game === "spelling"}">Spelling<small>Hear it and spell it</small></button>
       <button class="tile" type="button" data-game="maths" aria-pressed="${game === "maths"}">Quick Maths<small>Fastest right answer</small></button>
+      <button class="tile" type="button" data-game="knowledge" aria-pressed="${game === "knowledge"}">General Knowledge<small>Type what you know</small></button>
     </div>
   `;
 }
@@ -48,6 +49,7 @@ export function mathsLobbyNote(snap: LobbySnapshot): string {
 
 export function mathsCreateHint(game: GameId, difficulty: Difficulty): string {
   if (game === "maths") return mathsDifficultyHint(difficulty);
+  if (game === "knowledge") return difficulty === "easy" ? "Well-known facts" : difficulty === "hard" ? "Harder facts, still one answer" : "A bit more detail";
   return DIFFICULTIES.find((item) => item.id === difficulty)?.hint ?? "";
 }
 

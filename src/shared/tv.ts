@@ -20,6 +20,8 @@ export interface TvRound {
   speakerName: string | null;
   answered?: number;
   answering?: number;
+  prompt?: string;
+  game?: string;
 }
 
 export interface TvReveal {

@@ -1,7 +1,7 @@
 import type { Difficulty } from "./constants.js";
 import { mixQuestion } from "./maths-mix.js";
 
-export type GameId = "spelling" | "maths";
+export type GameId = "spelling" | "maths" | "knowledge";
 export type MathsTopic = "mix" | "bodmas" | "mixed" | "addsub" | "tables" | "division";
 
 export const MATHS_TOPICS: { id: MathsTopic; label: string }[] = [
@@ -37,7 +37,7 @@ export function isMathsTopic(value: string | undefined): value is MathsTopic {
 }
 
 export function isGameId(value: string | undefined): value is GameId {
-  return value === "spelling" || value === "maths";
+  return value === "spelling" || value === "maths" || value === "knowledge";
 }
 
 export function mathsWindowMs(difficulty: Difficulty): number {

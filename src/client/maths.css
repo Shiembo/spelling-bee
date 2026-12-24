@@ -27,9 +27,9 @@
 }
 
 .math-pad button[data-math="enter"] {
-  background: var(--coral);
-  color: white;
-  box-shadow: 0 5px 0 var(--coral-deep);
+  background: #c42d3a;
+  color: #fff8ee;
+  box-shadow: 0 5px 0 #9e2430;
 }
 
 .math-working, .math-first { margin-top: 10px; }

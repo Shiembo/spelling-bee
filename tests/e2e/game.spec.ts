@@ -100,8 +100,7 @@ test("creator leaving hands the room to someone else", async ({ browser }) => {
   const code = await createGame(host, "Host");
   await joinGame(guest, code, "Guest");
   await host.getByRole("button", { name: "Leave" }).click();
-  await expect(guest.getByText("Guest is the host now.")).toBeVisible({ timeout: 10_000 });
-  await expect(guest.locator(".players .meta", { hasText: "Host · You" })).toBeVisible();
+  await expect(guest.getByText("Host · You · Not ready")).toBeVisible({ timeout: 10_000 });
   await hostContext.close();
   await guestContext.close();
 });

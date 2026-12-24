@@ -15,6 +15,7 @@ import {
 import { playDoubleIt } from "../../src/shared/double-it";
 import { requestHint } from "../../src/shared/hints";
 import { beginMathRound, mathsRevealPayload, revealMathRound, submitMathAnswer } from "../../src/shared/maths-engine";
+import { beginKnowledgeRound, knowledgeRevealPayload, submitKnowledgeAnswer } from "../../src/shared/knowledge-engine";
 import { setTeamMode, teamStandings } from "../../src/shared/teams";
 
 const word: WordEntry = {
@@ -160,5 +161,40 @@ describe("Double It", () => {
     expect(room.players[0]!.score).toBeGreaterThan(400);
     void revealMathRound;
     void setReady;
+  });
+
+  it("doubles a General Knowledge score the same way", () => {
+    const now = 1_000;
+    const host = makePlayer("p1", "Ada", "t1", now);
+    const room = createRoom("KNOW1", host, {
+      difficulty: "easy",
+      category: "all",
+      rounds: 3,
+      speakerMode: "everyone",
+      speakerId: null,
+      teamMode: false,
+      teamCount: 2,
+      game: "knowledge",
+      subject: "mix",
+    }, now);
+    const bank = [{
+      id: "k1",
+      subject: "geography",
+      level: "easy" as const,
+      question: "What is the capital of France?",
+      answer: "Paris",
+      accept: [],
+      fact: "Paris is the capital.",
+      strict: false,
+      source: "test",
+    }];
+    playDoubleIt(room, "p1", now);
+    const question = beginKnowledgeRound(room, bank, now, timings, () => 0)!;
+    submitKnowledgeAnswer(room, bank, "p1", question.answer, now, timings);
+    const payload = knowledgeRevealPayload(room, bank)!;
+    expect(payload.attempts[0]?.doubled).toBe(true);
+    expect(payload.attempts[0]?.doublePaid).toBe(true);
+    expect(room.players[0]!.score).toBe(payload.attempts[0]!.points);
+    expect(room.players[0]!.score).toBeGreaterThan(400);
   });
 });
